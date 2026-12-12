@@ -2,6 +2,7 @@ import { LoreImageButton } from './LoreImageButton'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { readFile } from '@tauri-apps/plugin-fs'
+import { generateLoreId } from '../idCounter'
 import {
   createLoreImageValue,
   getLoreFieldText,
@@ -78,12 +79,10 @@ const getImageMimeType = (path: string) => {
 
 export function LoreTemplateEditorModal({
   category,
-  generateId,
   onCancel,
   onSave,
 }: {
   category: LoreCategory | null
-  generateId: () => string
   onCancel: () => void
   onSave: (category: LoreCategory) => void
 }) {
@@ -158,7 +157,7 @@ export function LoreTemplateEditorModal({
   const addElement = (type: LoreFieldType, heightMode?: LoreTemplateElement['heightMode']) => {
     if (type === 'child-of' && local.template.some(field => !field.removed && field.type === 'child-of')) return
     const newEl: LoreTemplateElement = {
-      id: generateId(),
+      id: generateLoreId(),
       type,
       label: type === 'divider' ? undefined : type === 'child-of' ? 'Child Of' : '',
       heightMode,
@@ -245,7 +244,7 @@ export function LoreTemplateEditorModal({
   }
 
   const addSubcategory = () => {
-    const subcategory = { id: generateId(), name: 'New Subcategory' }
+    const subcategory = { id: generateLoreId(), name: 'New Subcategory' }
     setLocal(prev => prev ? { ...prev, subcategories: [...(prev.subcategories ?? []), subcategory] } : prev)
   }
 
@@ -581,7 +580,7 @@ export function LoreTemplateEditorModal({
                             </div>
                           </div>
                         })}
-                        <button type="button" className="lore-template-selection-add" onClick={() => updateSelectionOptions(el.id, options => [...options, { id: generateId(), label: '' }])}><i className="ti ti-plus" aria-hidden="true" /> Entry</button>
+                        <button type="button" className="lore-template-selection-add" onClick={() => updateSelectionOptions(el.id, options => [...options, { id: generateLoreId(), label: '' }])}><i className="ti ti-plus" aria-hidden="true" /> Entry</button>
                       </div>}
                       {el.type === 'derived' && <div className="lore-template-derived-config">
                         <label className="lore-template-derived-source">

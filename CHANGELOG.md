@@ -4,6 +4,9 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.5
 
+- Shift-click Lore, Canvas, or Atlas to open it in a separate window for use on another monitor. Its main-window tab dims while it floats. Shift-click the tab again or close the floating window to dock it.
+- Floating workspaces share the project's live state and follow the app's theme and gradient tint. Scene links bring Write forward, and Lore links can bring the floating Lore window forward. The Lore editors and Presence Chart are available in the floating window.
+
 - Added an interactive Word Cloud to Outline. It counts words in each scene’s most recent non-empty draft, sizes words by frequency, and uses colors suited to the selected theme. Select a word to see its count and highlighted occurrences, then select an excerpt to open the matching scene and draft tab.
 - Added per-manuscript hiding and restoration in the Word Cloud for the current app session. A Hidden Words button appears when there are words to restore. Cached analysis and positioning speed up reopening, and the cloud fades out before rearranging after a word is hidden.
 - Spellcheck now recognizes names from the current project’s Lore entries, including multiword, accented, and hyphenated names. The Dictionary tab lists those words under From Lore and lets both lists scroll independently.

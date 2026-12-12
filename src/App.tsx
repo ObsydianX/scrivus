@@ -5,7 +5,7 @@ import { formatSceneTabTitle, getTabIndexAfterRemoval } from './sceneTabs'
 // ─────────────────────────────────────────────────────────────────────────────
 // Imports
 // ─────────────────────────────────────────────────────────────────────────────
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -108,7 +108,7 @@ import {
   normalizeManuscripts,
 } from './constants'
 import { htmlFragmentText, parseHtmlFragment } from './html'
-import { allocateNextId, getNextIdValue, setNextIdValue } from './idCounter'
+import { allocateNextId, generateLoreId, getNextIdValue, setNextIdValue } from './idCounter'
 import { buildLoreBacklinks, type LoreBacklink } from './loreBacklinks'
 import { normalizeLoreSubcategories } from './loreSubcategories'
 import { escapeAttr } from './text'
@@ -239,6 +239,10 @@ import type {
   ThemeId,
   TreeNode,
 } from './types'
+import { FloatingWorkspaceHost, isFloatingWorkspace, useFloatingWorkspaces, type FloatingWorkspace } from './components/FloatingWorkspaces'
+import { MindMapView } from './components/MindMapView'
+import { AtlasView } from './components/AtlasView'
+import { LoreBookView } from './components/LoreBookView'
 import './App.css'
 import { CommandPalette } from './components/CommandPalette'
 import { normalizeBinderWordCountDisplay, type BinderWordCountDisplay, getBinderWordCounts } from './binderWordCounts'
@@ -348,6 +352,9 @@ export default function App() {
 
 // ── Workspace state ──
   const [workspace, setWorkspace] = useState<Workspace>('editor')
+  const floating = useFloatingWorkspaces(reviewPackage ? null : project?.path ?? null, error => {
+    setAppMessage({ title: 'Floating Workspace', body: String(error), kind: 'error' })
+  })
   const [focusMode, setFocusMode] = useState(false)
 
   // ── Binder states ──
@@ -493,8 +500,6 @@ export default function App() {
   const [confirmDeleteManuscript, setConfirmDeleteManuscript] = useState<Manuscript | null>(null)
   const [expandedEntryId, setExpandedEntryId] = useState<string | null>(null)
   const [loreLinkChoice, setLoreLinkChoice] = useState<LoreLinkChoice | null>(null)
-  const lastLoreMouseBackRef = useRef(0)
-  const loreMouseBackArmedRef = useRef(false)
 
   // ── Compile modal state ──
   const [showCompile, setShowCompile] = useState(false)
@@ -677,6 +682,7 @@ export default function App() {
   const [reviseGlowIntensity, setReviseGlowIntensity] = useState(() => initialSettings.reviseGlow.intensity)
   const [reviseGlowPreview, setReviseGlowPreview] = useState<number | null>(null)
   const [gradientOverlayPreview, setGradientOverlayPreview] = useState<number | null>(null)
+  const tintIntensity = gradientOverlayPreview ?? (gradientOverlayEnabled ? gradientOverlayIntensity : 0)
   const [goals, setGoals] = useState(() => initialSettings.goals)
   const [showGoalModal, setShowGoalModal] = useState(false)
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null)
@@ -771,10 +777,7 @@ export default function App() {
           )
           if (uniqueTargets.length <= 1) {
             const [target] = uniqueTargets
-            setWorkspace('lorebook')
-            setLoreView('entry')
-            setActiveLoreCategoryId(target.categoryId)
-            setExpandedEntryId(target.entryId)
+            openLoreEntryById(target.categoryId, target.entryId)
             setLoreLinkChoice(null)
           } else {
             setLoreLinkChoice({
@@ -1186,52 +1189,6 @@ export default function App() {
     document.addEventListener('mousedown', handler, true)
     return () => document.removeEventListener('mousedown', handler, true)
   }, [])
-
-  useEffect(() => {
-    const handleLoreMouseBack = (event: MouseEvent) => {
-      if (event.button !== 3) return
-      const canNavigateLoreBack = workspace === 'lorebook'
-        && loreView !== 'home'
-        && !loreEntryEditor
-        && !loreTemplateEditor
-        && !confirmDeleteLoreCategory
-        && !confirmDeleteLoreEntry
-
-      const target = event.target as HTMLElement | null
-      const isEditingTarget = Boolean(target?.closest('input, textarea, select, [contenteditable="true"], .modal-overlay'))
-      if (!canNavigateLoreBack || isEditingTarget) {
-        loreMouseBackArmedRef.current = false
-        return
-      }
-
-      event.preventDefault()
-      event.stopPropagation()
-
-      if (event.type === 'mousedown') {
-        loreMouseBackArmedRef.current = true
-        return
-      }
-
-      if (event.type === 'auxclick') return
-      if (!loreMouseBackArmedRef.current) return
-      loreMouseBackArmedRef.current = false
-
-      const now = performance.now()
-      if (now - lastLoreMouseBackRef.current < 650) return
-      lastLoreMouseBackRef.current = now
-
-      setLoreView(loreView === 'entry' ? 'category' : 'home')
-    }
-
-    window.addEventListener('mousedown', handleLoreMouseBack, true)
-    window.addEventListener('mouseup', handleLoreMouseBack, true)
-    window.addEventListener('auxclick', handleLoreMouseBack, true)
-    return () => {
-      window.removeEventListener('mousedown', handleLoreMouseBack, true)
-      window.removeEventListener('mouseup', handleLoreMouseBack, true)
-      window.removeEventListener('auxclick', handleLoreMouseBack, true)
-    }
-  }, [workspace, loreView, loreEntryEditor, loreTemplateEditor, confirmDeleteLoreCategory, confirmDeleteLoreEntry])
 
   useEffect(() => {
     if (!themeMenuOpen) return
@@ -1984,9 +1941,6 @@ export default function App() {
     }, backupSettings.intervalMinutes * 60 * 1000)
     return () => window.clearInterval(interval)
   }, [project?.path, project?.settings.backups.enabled, project?.settings.backups.intervalMinutes])
-
-  // Generates a short unique id for lore entries and fields.
-  const generateLoreId = () => `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
   // Saves the lorebook to disk.
   const saveLoreBook = async (data: LoreBook) => {
@@ -2858,7 +2812,7 @@ export default function App() {
     setActiveLoreCategoryId(categoryId)
     setExpandedEntryId(entry.id)
     setLoreView('entry')
-    setWorkspace('lorebook')
+    if (!floating.focus('lorebook')) setWorkspace('lorebook')
     setEditorContextMenu(null)
   }
 
@@ -2884,7 +2838,7 @@ export default function App() {
   }
 
   const openLoreEntryById = (categoryId: string, entryId: string) => {
-    setWorkspace('lorebook')
+    if (!floating.focus('lorebook')) setWorkspace('lorebook')
     setLoreView('entry')
     setActiveLoreCategoryId(categoryId)
     setExpandedEntryId(entryId)
@@ -7026,6 +6980,7 @@ export default function App() {
 
   const handleWorkspaceChange = (nextWorkspace: Workspace) => {
     if (reviewPackage && nextWorkspace !== 'revision' && nextWorkspace !== 'outline') return
+    if (isFloatingWorkspace(nextWorkspace) && floating.focus(nextWorkspace)) return
     if (workspace === 'editor' && nextWorkspace !== 'editor' && saveTimer.current) {
       clearTimeout(saveTimer.current)
       saveTimer.current = null
@@ -7059,6 +7014,23 @@ export default function App() {
     await selectDoc(id, tabIndex)
   }
 
+  const openFloatingScene = async (id: number, tabIndex?: number) => {
+    // When a floating link points to the current scene, keep the live draft
+    // instead of rereading the file while its autosave may still be in flight.
+    const targetTab = tabIndex ?? (id === activeIdRef.current ? activeTabIndexRef.current : undefined)
+    await openOutlineScene(id, targetTab)
+    if (isTauri()) {
+      const mainWindow = getCurrentWindow()
+      if (await mainWindow.isMinimized()) await mainWindow.unminimize()
+      await mainWindow.setFocus()
+    }
+  }
+
+  const toggleFloatingWorkspace = (id: FloatingWorkspace) => {
+    if (!floating.current(id) && workspace === id) handleWorkspaceChange('editor')
+    void floating.toggle(id)
+  }
+
   const openOutlineCommentsScene = async (id: number) => {
     const firstComment = revisionCommentsRef.current
       .filter(comment => comment.sceneId === id && outlineCountableCommentIds.has(comment.id))
@@ -7072,6 +7044,65 @@ export default function App() {
     setRevisionActiveCommentId(firstComment?.id ?? null)
   }
 
+
+  const loreModals = {
+    template: (
+      <LoreTemplateEditorModal
+        category={loreTemplateEditor}
+        onCancel={() => setLoreTemplateEditor(null)}
+        onSave={saveLoreTemplate}
+      />
+    ),
+    entry: (
+      <LoreEntryEditorModal
+        category={getActiveLoreCategory()}
+        entry={loreEntryEditor}
+        projectPath={projectRef.current?.path ?? null}
+        variables={normalizeProjectSettings(projectRef.current?.settings).variables}
+        variableCategories={normalizeProjectSettings(projectRef.current?.settings).variableCategories}
+        onCancel={() => setLoreEntryEditor(null)}
+        onSave={saveLoreEntry}
+        onPickImage={async (entryId, fieldId, previousImagePaths) => {
+          if (!projectRef.current) return null
+          const selected = await open({
+            title: 'Select image',
+            filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }],
+          })
+          if (!selected || Array.isArray(selected)) return null
+          const imagePath = await copyLoreImage(projectRef.current.path, selected as string, entryId, fieldId)
+          for (const previousImagePath of previousImagePaths ?? []) {
+            if (previousImagePath && previousImagePath !== imagePath) {
+              await deleteLoreImage(projectRef.current.path, previousImagePath)
+            }
+          }
+          return imagePath
+        }}
+        onSaveCroppedImage={(entryId, fieldId, bytes) => {
+          if (!projectRef.current) return Promise.resolve(null)
+          return saveLoreCroppedImage(projectRef.current.path, bytes, entryId, fieldId)
+        }}
+        onDeleteImage={imagePath => {
+          if (!projectRef.current) return Promise.resolve()
+          return deleteLoreImage(projectRef.current.path, imagePath)
+        }}
+      />
+    ),
+    deleteCategory: (
+      <ConfirmDeleteLoreCategoryModal
+        category={confirmDeleteLoreCategory}
+        onCancel={() => setConfirmDeleteLoreCategory(null)}
+        onConfirm={deleteLoreCategory}
+      />
+    ),
+    deleteEntry: (
+      <ConfirmDeleteLoreEntryModal
+        entry={confirmDeleteLoreEntry}
+        categoryId={getActiveLoreCategory()?.id ?? null}
+        onCancel={() => setConfirmDeleteLoreEntry(null)}
+        onConfirm={deleteLoreEntry}
+      />
+    ),
+  }
 
   const renderSharedModals = () => (
     <>
@@ -7478,55 +7509,7 @@ export default function App() {
           onConfirm={() => deleteTab(confirmDeleteTab)}
         />
       )}
-      <LoreTemplateEditorModal
-        category={loreTemplateEditor}
-        generateId={generateLoreId}
-        onCancel={() => setLoreTemplateEditor(null)}
-        onSave={saveLoreTemplate}
-      />
-      <LoreEntryEditorModal
-        category={getActiveLoreCategory()}
-        entry={loreEntryEditor}
-        projectPath={projectRef.current?.path ?? null}
-        variables={normalizeProjectSettings(projectRef.current?.settings).variables}
-        variableCategories={normalizeProjectSettings(projectRef.current?.settings).variableCategories}
-        onCancel={() => setLoreEntryEditor(null)}
-        onSave={saveLoreEntry}
-        onPickImage={async (entryId, fieldId, previousImagePaths) => {
-          if (!projectRef.current) return null
-          const selected = await open({
-            title: 'Select image',
-            filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }],
-          })
-          if (!selected || Array.isArray(selected)) return null
-          const imagePath = await copyLoreImage(projectRef.current.path, selected as string, entryId, fieldId)
-          for (const previousImagePath of previousImagePaths ?? []) {
-            if (previousImagePath && previousImagePath !== imagePath) {
-              await deleteLoreImage(projectRef.current.path, previousImagePath)
-            }
-          }
-          return imagePath
-        }}
-        onSaveCroppedImage={(entryId, fieldId, bytes) => {
-          if (!projectRef.current) return Promise.resolve(null)
-          return saveLoreCroppedImage(projectRef.current.path, bytes, entryId, fieldId)
-        }}
-        onDeleteImage={imagePath => {
-          if (!projectRef.current) return Promise.resolve()
-          return deleteLoreImage(projectRef.current.path, imagePath)
-        }}
-      />
-      <ConfirmDeleteLoreCategoryModal
-        category={confirmDeleteLoreCategory}
-        onCancel={() => setConfirmDeleteLoreCategory(null)}
-        onConfirm={deleteLoreCategory}
-      />
-      <ConfirmDeleteLoreEntryModal
-        entry={confirmDeleteLoreEntry}
-        categoryId={getActiveLoreCategory()?.id ?? null}
-        onCancel={() => setConfirmDeleteLoreEntry(null)}
-        onConfirm={deleteLoreEntry}
-      />
+      {!floating.current('lorebook') && Object.entries(loreModals).map(([name, modal]) => <Fragment key={name}>{modal}</Fragment>)}
       {showCompile && (
         <CompileModal
           loading={compileLoading}
@@ -7568,7 +7551,7 @@ export default function App() {
     return (
       <div id="app" className="app-startup" aria-label="Loading Scrivus">
         <i className="ti ti-feather welcome-icon" aria-hidden="true" />
-        {(gradientOverlayEnabled || (gradientOverlayPreview !== null && gradientOverlayPreview > 0)) && <GradientOverlay animated={gradientOverlayAnimated} intensity={gradientOverlayPreview ?? gradientOverlayIntensity} />}
+        {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
       </div>
     )
   }
@@ -7620,7 +7603,7 @@ export default function App() {
           )}
           <WelcomeUpdateNotice />
         </div>
-        {(gradientOverlayEnabled || (gradientOverlayPreview !== null && gradientOverlayPreview > 0)) && <GradientOverlay animated={gradientOverlayAnimated} intensity={gradientOverlayPreview ?? gradientOverlayIntensity} />}
+        {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
       </div>
     )
   }
@@ -7644,8 +7627,87 @@ export default function App() {
     ? liveWordCounts[activeParent.id]
     : chapterWordCount
 
+  const lorePresence = showLorePresence ? (
+    <LorePresenceModal
+      loreBook={loreBook}
+      backlinks={loreBacklinks}
+      outlineRows={outlineRows}
+      onOpenScene={floating.current('lorebook') ? openFloatingScene : openOutlineScene}
+      onClose={() => setShowLorePresence(false)}
+    />
+  ) : null
+  const workspaceViews = {
+    mindmap: (
+      <MindMapView
+        map={mindMap}
+        scenes={mindMapSceneOptions}
+        onChange={updateMindMap}
+        onOpenScene={floating.current('mindmap') ? openFloatingScene : openOutlineScene}
+        onCreateSceneFromNode={createSceneFromMindMapNode}
+      />
+    ),
+    atlas: (
+      <AtlasView
+        backlinks={loreBacklinks}
+        onOpenScene={floating.current('atlas') ? openFloatingScene : openOutlineScene}
+        atlas={atlas}
+        projectPath={project.path}
+        onChange={updateAtlas}
+        onChooseImage={chooseAtlasImage}
+        onImportMap={importAtlasMap}
+        onDeleteMap={deleteAtlasMap}
+        onReplaceMapImage={replaceAtlasMapImage}
+        loreBook={loreBook}
+        onOpenLoreEntry={openLoreEntryById}
+        onCreateLoreEntry={createLoreEntryFromAtlasMarker}
+      />
+    ),
+    lorebook: (
+      <LoreBookView
+        loreBook={loreBook}
+        loreView={loreView}
+        activeCategoryId={activeLoreCategoryId}
+        expandedEntryId={expandedEntryId}
+        projectPath={project.path}
+        backlinks={loreBacklinks}
+        variables={normalizeProjectSettings(project.settings).variables}
+        onLoreViewChange={setLoreView}
+        onActiveCategoryChange={setActiveLoreCategoryId}
+        onExpandedEntryChange={setExpandedEntryId}
+        onNewCategory={openNewCategoryEditor}
+        onEditCategory={openEditCategoryEditor}
+        onUpdateCategory={updateLoreCategory}
+        onDeleteCategoryRequest={setConfirmDeleteLoreCategory}
+        onNewEntry={openNewEntryEditor}
+        onEditEntry={openEditEntryEditor}
+        onReplaceImage={replaceMissingLoreImage}
+        onExportEntry={exportLoreEntry}
+        onDeleteEntryRequest={setConfirmDeleteLoreEntry}
+        onToggleEntryPinned={toggleLoreEntryPinned}
+        onOpenScene={floating.current('lorebook') ? openFloatingScene : openOutlineScene}
+        onOpenPresence={() => setShowLorePresence(true)}
+      />
+    ),
+  }
+  const selectedWorkspaceView = isFloatingWorkspace(workspace) && !floating.current(workspace)
+    ? workspaceViews[workspace]
+    : null
+
   return (
     <div id="app" className={focusMode ? 'app-workspace editor-focus-mode' : 'app-workspace'} style={{ position: 'relative', ['--revise-glow-opacity' as string]: (reviseGlowPreview ?? (reviseGlowEnabled ? reviseGlowIntensity : 0)) / 100 }}>
+      {(Object.keys(workspaceViews) as (keyof typeof workspaceViews)[]).map(id => {
+        const session = floating.current(id)
+        if (!session) return null
+        return <FloatingWorkspaceHost
+          key={session.label}
+          session={session}
+          surfaces={{
+            [id]: workspaceViews[id],
+            ...(id === 'lorebook' ? { ...loreModals, ...(lorePresence ? { presence: lorePresence } : {}) } : {}),
+          }}
+          appearance={{ theme: previewTheme ?? appTheme, tintIntensity, tintAnimated: gradientOverlayAnimated }}
+        />
+      })}
       <div id="menubar" className="workspace-header">
         <span className="project-title" title={project.name}><i className="ti ti-feather" aria-hidden="true" />{project.name}{reviewPackage && <span className="review-mode-label">Review</span>}</span>
         <div className="app-menus"><MenuBarMenus /></div>
@@ -7657,11 +7719,38 @@ export default function App() {
             ['lorebook', 'Lore', 'ti-book-2'],
             ['mindmap', 'Canvas', 'ti-git-fork'],
             ['atlas', 'Atlas', 'ti-map-2'],
-          ] as const).filter(([id]) => !reviewPackage || id === 'outline' || id === 'revision').map(([id, label, icon]) => (
-            <button key={id} type="button" className={workspace === id ? 'active' : ''} aria-label={label} aria-current={workspace === id ? 'page' : undefined} onClick={() => handleWorkspaceChange(id)} title={label}>
-              <i className={`ti ${icon}`} aria-hidden="true" /><span>{label}</span>
-            </button>
-          ))}
+          ] as const).filter(([id]) => !reviewPackage || id === 'outline' || id === 'revision').map(([id, label, icon]) => {
+            const canFloat = isTauri() && isFloatingWorkspace(id)
+            const detached = canFloat && Boolean(floating.current(id))
+            const title = detached ? `${label} (floating, Shift-click to dock)`
+              : canFloat ? `${label} (Shift-click to float)` : label
+            return (
+              <button
+                key={id}
+                type="button"
+                className={detached ? 'workspace-detached' : workspace === id ? 'active' : ''}
+                aria-label={detached ? `${label} (floating)` : label}
+                aria-current={workspace === id && !detached ? 'page' : undefined}
+                aria-keyshortcuts={canFloat ? 'Shift+Enter' : undefined}
+                onClick={event => {
+                  if (event.shiftKey && canFloat) {
+                    toggleFloatingWorkspace(id)
+                  } else if (!detached) {
+                    handleWorkspaceChange(id)
+                  }
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && event.shiftKey && canFloat) {
+                    event.preventDefault()
+                    if (!event.repeat) toggleFloatingWorkspace(id)
+                  }
+                }}
+                title={title}
+              >
+                <i className={`ti ${icon}`} aria-hidden="true" /><span>{label}</span>
+              </button>
+            )
+          })}
         </nav>
         <span id="save-indicator">
           {reviewPackage ? (reviewPackageBusy ? 'working...' : '') : saveLabel}
@@ -7807,6 +7896,7 @@ export default function App() {
       />
       <WorkspaceShell
         workspace={workspace}
+        workspaceView={selectedWorkspaceView}
         reviewMode={Boolean(reviewPackage)}
         editorState={{
           showEditor,
@@ -7889,49 +7979,6 @@ export default function App() {
             })
           },
           onSceneStatusChange: reviewPackage ? () => { } : updateOutlineSceneStatus,
-        }}
-        mindMapState={{
-          map: mindMap,
-          scenes: mindMapSceneOptions,
-          onChange: updateMindMap,
-          onOpenScene: openOutlineScene,
-          onCreateSceneFromNode: createSceneFromMindMapNode,
-        }}
-        atlasState={{
-          atlas,
-          projectPath: projectRef.current?.path ?? null,
-          onChange: updateAtlas,
-          onChooseImage: chooseAtlasImage,
-          onImportMap: importAtlasMap,
-          onDeleteMap: deleteAtlasMap,
-          onReplaceMapImage: replaceAtlasMapImage,
-          loreBook,
-          onOpenLoreEntry: openLoreEntryById,
-          onCreateLoreEntry: createLoreEntryFromAtlasMarker,
-        }}
-        loreState={{
-          loreBook,
-          loreView,
-          activeLoreCategoryId,
-          expandedEntryId,
-          projectPath: projectRef.current?.path ?? null,
-          backlinks: loreBacklinks,
-          variables: normalizeProjectSettings(project.settings).variables,
-          onLoreViewChange: setLoreView,
-          onActiveLoreCategoryChange: setActiveLoreCategoryId,
-          onExpandedEntryChange: setExpandedEntryId,
-          onNewCategory: openNewCategoryEditor,
-          onEditCategory: openEditCategoryEditor,
-          onUpdateCategory: updateLoreCategory,
-          onDeleteCategoryRequest: setConfirmDeleteLoreCategory,
-          onNewEntry: openNewEntryEditor,
-          onEditEntry: openEditEntryEditor,
-          onReplaceImage: replaceMissingLoreImage,
-          onExportEntry: exportLoreEntry,
-          onDeleteEntryRequest: setConfirmDeleteLoreEntry,
-          onToggleEntryPinned: toggleLoreEntryPinned,
-          onOpenScene: openOutlineScene,
-          onOpenPresence: () => setShowLorePresence(true),
         }}
         revisionState={{
           revisionActiveId,
@@ -8058,16 +8105,8 @@ export default function App() {
         />
       )}
 
-      {showLorePresence && (
-        <LorePresenceModal
-          loreBook={loreBook}
-          backlinks={loreBacklinks}
-          outlineRows={outlineRows}
-          onOpenScene={openOutlineScene}
-          onClose={() => setShowLorePresence(false)}
-        />
-      )}
-      
+      {!floating.current('lorebook') && lorePresence}
+
       <BinderContextMenu
         menu={contextMenu}
         workspace={workspace}
@@ -8104,7 +8143,7 @@ export default function App() {
       />
       {renderSharedModals()}
 
-      {(gradientOverlayEnabled || (gradientOverlayPreview !== null && gradientOverlayPreview > 0)) && <GradientOverlay animated={gradientOverlayAnimated} intensity={gradientOverlayPreview ?? gradientOverlayIntensity} />}
+      {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
     </div>
   )
 

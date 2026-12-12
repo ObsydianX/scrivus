@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "floating-workspaces",
+  "description": "Path and image access for floating workspace views",
+  "windows": ["workspace-*"],
+  "permissions": ["core:path:default", "fs:allow-read-file"]
+}

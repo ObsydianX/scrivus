@@ -1,15 +1,7 @@
-import { useState, type RefObject } from 'react'
+import { useState, type ReactNode, type RefObject } from 'react'
 import { EditorContent, type Editor } from '@tiptap/react'
 import type { WordCloudData } from '../wordCloud'
 import type {
-  Atlas,
-  AtlasImportCandidate,
-  LoreBook,
-  LoreCategory,
-  LoreEntry,
-  MindMap,
-  MindMapNode,
-  MindMapSceneOption,
   OutlineRow,
   RevisionComment,
   SceneTab,
@@ -23,13 +15,9 @@ import {
   SceneTabBar,
   StatusBar,
 } from './EditorChrome'
-import { AtlasView } from './AtlasView'
-import { LoreBookView } from './LoreBookView'
-import { MindMapView } from './MindMapView'
 import { OutlineView } from './OutlineView'
 import { getActiveComments, renderRevisionAnnotatedHtml, RevisionView } from './RevisionView'
 import { countHtmlWords } from '../wordCount'
-import type { LoreBacklink } from '../loreBacklinks'
 import type { ProjectVariables } from '../projectExpressions'
 import { EditorVariableAutocomplete } from './VariableAutocomplete'
 
@@ -103,31 +91,6 @@ type StatusWorkspaceState = {
   onZoomChange: (zoom: number) => void
 }
 
-type LoreWorkspaceState = {
-  loreBook: LoreBook
-  loreView: 'home' | 'category' | 'entry'
-  activeLoreCategoryId: string | null
-  expandedEntryId: string | null
-  projectPath: string | null
-  backlinks: Record<string, LoreBacklink[]>
-  variables: ProjectVariables
-  onLoreViewChange: (view: 'home' | 'category' | 'entry') => void
-  onActiveLoreCategoryChange: (categoryId: string | null) => void
-  onExpandedEntryChange: (entryId: string | null) => void
-  onNewCategory: () => void
-  onEditCategory: (category: LoreCategory) => void
-  onUpdateCategory: (category: LoreCategory) => void
-  onDeleteCategoryRequest: (category: LoreCategory) => void
-  onNewEntry: () => void
-  onEditEntry: (entry: LoreEntry) => void
-  onReplaceImage: (categoryId: string, entryId: string, fieldId: string) => void
-  onExportEntry: (category: LoreCategory, entry: LoreEntry) => void
-  onDeleteEntryRequest: (entry: LoreEntry) => void
-  onToggleEntryPinned: (categoryId: string, entryId: string, pinned: boolean) => void
-  onOpenScene: (id: number) => void
-  onOpenPresence: () => void
-}
-
 type OutlineWorkspaceState = {
   rows: OutlineRow[]
   manuscriptWordCount: number
@@ -141,27 +104,6 @@ type OutlineWorkspaceState = {
   hiddenCloudWords: ReadonlySet<string>
   onHiddenCloudWordChange: (word: string, hidden: boolean) => void
   onSceneStatusChange: (id: number, status: SceneStatus) => void
-}
-
-type MindMapWorkspaceState = {
-  map: MindMap
-  scenes: MindMapSceneOption[]
-  onChange: (map: MindMap) => void
-  onOpenScene: (id: number) => void
-  onCreateSceneFromNode: (node: MindMapNode) => Promise<number | null>
-}
-
-type AtlasWorkspaceState = {
-  atlas: Atlas
-  projectPath: string | null
-  onChange: (atlas: Atlas) => void
-  onChooseImage: () => Promise<AtlasImportCandidate | null>
-  onImportMap: (candidate: AtlasImportCandidate) => Promise<void>
-  onDeleteMap: (mapId: string) => Promise<void>
-  onReplaceMapImage: (mapId: string, candidate: AtlasImportCandidate) => Promise<void>
-  loreBook: LoreBook
-  onOpenLoreEntry: (categoryId: string, entryId: string) => void
-  onCreateLoreEntry: (categoryId: string, name: string) => Promise<{ categoryId: string; entryId: string } | null>
 }
 
 type RevisionWorkspaceState = {
@@ -192,14 +134,12 @@ type RevisionWorkspaceState = {
 
 type WorkspaceShellProps = {
   workspace: Workspace
+  workspaceView: ReactNode
   reviewMode?: boolean
   editorState: EditorWorkspaceState
   tabState: TabWorkspaceState
   statusState: StatusWorkspaceState
   outlineState: OutlineWorkspaceState
-  mindMapState: MindMapWorkspaceState
-  atlasState: AtlasWorkspaceState
-  loreState: LoreWorkspaceState
   revisionState: RevisionWorkspaceState
 }
 
@@ -294,14 +234,12 @@ function EditorSplitView({
 
 export function WorkspaceShell({
   workspace,
+  workspaceView,
   reviewMode = false,
   editorState,
   tabState,
   statusState,
   outlineState,
-  mindMapState,
-  atlasState,
-  loreState,
   revisionState,
 }: WorkspaceShellProps) {
   const {
@@ -377,49 +315,6 @@ export function WorkspaceShell({
   onSceneStatusChange,
   } = outlineState
   const {
-  map: mindMap,
-  scenes: mindMapScenes,
-  onChange: onMindMapChange,
-  onOpenScene: onMindMapOpenScene,
-  onCreateSceneFromNode,
-  } = mindMapState
-  const {
-  atlas,
-  projectPath: atlasProjectPath,
-  onChange: onAtlasChange,
-  onChooseImage: onChooseAtlasImage,
-  onImportMap,
-  onDeleteMap,
-  onReplaceMapImage,
-  loreBook: atlasLoreBook,
-  onOpenLoreEntry: onAtlasOpenLoreEntry,
-  onCreateLoreEntry: onAtlasCreateLoreEntry,
-  } = atlasState
-  const {
-  loreBook,
-  loreView,
-  activeLoreCategoryId,
-  expandedEntryId,
-  projectPath,
-  backlinks: loreBacklinks,
-  variables: loreVariables,
-  onLoreViewChange,
-  onActiveLoreCategoryChange,
-  onExpandedEntryChange,
-  onNewCategory,
-  onEditCategory,
-  onUpdateCategory,
-  onDeleteCategoryRequest,
-  onNewEntry,
-  onEditEntry,
-  onReplaceImage,
-  onExportEntry,
-  onDeleteEntryRequest,
-  onToggleEntryPinned,
-  onOpenScene: onLoreOpenScene,
-  onOpenPresence,
-  } = loreState
-  const {
   revisionActiveId,
   revisionComments,
   revisionActiveCommentId,
@@ -474,32 +369,7 @@ export function WorkspaceShell({
       {workspace === 'editor' && showEditor && (
         <DocumentTitleBar title={titleValue} bookmarked={titleBookmarked} />
       )}
-      {workspace === 'lorebook' && (
-        <LoreBookView
-          loreBook={loreBook}
-          loreView={loreView}
-          activeCategoryId={activeLoreCategoryId}
-          expandedEntryId={expandedEntryId}
-          projectPath={projectPath}
-          backlinks={loreBacklinks}
-          variables={loreVariables}
-          onLoreViewChange={onLoreViewChange}
-          onActiveCategoryChange={onActiveLoreCategoryChange}
-          onExpandedEntryChange={onExpandedEntryChange}
-          onNewCategory={onNewCategory}
-          onEditCategory={onEditCategory}
-          onUpdateCategory={onUpdateCategory}
-          onDeleteCategoryRequest={onDeleteCategoryRequest}
-          onNewEntry={onNewEntry}
-          onEditEntry={onEditEntry}
-          onReplaceImage={onReplaceImage}
-          onExportEntry={onExportEntry}
-          onDeleteEntryRequest={onDeleteEntryRequest}
-          onToggleEntryPinned={onToggleEntryPinned}
-          onOpenScene={onLoreOpenScene}
-          onOpenPresence={onOpenPresence}
-        />
-      )}
+      {workspaceView}
       {workspace === 'outline' && (
         <OutlineView
           rows={rows}
@@ -567,31 +437,6 @@ export function WorkspaceShell({
         </div>
       )}
 
-      {workspace === 'mindmap' && (
-        <MindMapView
-          map={mindMap}
-          scenes={mindMapScenes}
-          onChange={onMindMapChange}
-          onOpenScene={onMindMapOpenScene}
-          onCreateSceneFromNode={onCreateSceneFromNode}
-        />
-      )}
-      {workspace === 'atlas' && (
-        <AtlasView
-          backlinks={loreBacklinks}
-          onOpenScene={onLoreOpenScene}
-          atlas={atlas}
-          projectPath={atlasProjectPath}
-          onChange={onAtlasChange}
-          onChooseImage={onChooseAtlasImage}
-          onImportMap={onImportMap}
-          onDeleteMap={onDeleteMap}
-          onReplaceMapImage={onReplaceMapImage}
-          loreBook={atlasLoreBook}
-          onOpenLoreEntry={onAtlasOpenLoreEntry}
-          onCreateLoreEntry={onAtlasCreateLoreEntry}
-        />
-      )}
 
       {workspace === 'editor' && (showEditor
         ? <>

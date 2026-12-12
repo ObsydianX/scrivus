@@ -55,6 +55,50 @@ type LoreBookViewProps = {
 }
 
 export function LoreBookView(props: LoreBookViewProps) {
+  const { loreView, onLoreViewChange } = props
+  const lastLoreMouseBackRef = useRef(0)
+  const loreMouseBackArmedRef = useRef(false)
+  useEffect(() => {
+    const handleLoreMouseBack = (event: MouseEvent) => {
+      if (event.button !== 3) return
+      const canNavigateLoreBack = loreView !== 'home' && !document.querySelector('.modal-overlay')
+
+      const target = event.target as HTMLElement | null
+      const isEditingTarget = Boolean(target?.closest('input, textarea, select, [contenteditable="true"], .modal-overlay'))
+      if (!canNavigateLoreBack || isEditingTarget) {
+        loreMouseBackArmedRef.current = false
+        return
+      }
+
+      event.preventDefault()
+      event.stopPropagation()
+
+      if (event.type === 'mousedown') {
+        loreMouseBackArmedRef.current = true
+        return
+      }
+
+      if (event.type === 'auxclick') return
+      if (!loreMouseBackArmedRef.current) return
+      loreMouseBackArmedRef.current = false
+
+      const now = performance.now()
+      if (now - lastLoreMouseBackRef.current < 650) return
+      lastLoreMouseBackRef.current = now
+
+      onLoreViewChange(loreView === 'entry' ? 'category' : 'home')
+    }
+
+    window.addEventListener('mousedown', handleLoreMouseBack, true)
+    window.addEventListener('mouseup', handleLoreMouseBack, true)
+    window.addEventListener('auxclick', handleLoreMouseBack, true)
+    return () => {
+      window.removeEventListener('mousedown', handleLoreMouseBack, true)
+      window.removeEventListener('mouseup', handleLoreMouseBack, true)
+      window.removeEventListener('auxclick', handleLoreMouseBack, true)
+    }
+  }, [loreView, onLoreViewChange])
+
   const [hierarchyCategoryId, setHierarchyCategoryId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>(() => {

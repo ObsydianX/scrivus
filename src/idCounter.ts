@@ -11,3 +11,7 @@ export function setNextIdValue(value: number) {
 export function allocateNextId(): number {
   return nextId++
 }
+
+export function generateLoreId(): string {
+  return `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+}
