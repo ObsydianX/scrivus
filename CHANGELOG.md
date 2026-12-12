@@ -2,6 +2,19 @@
 
 All notable Scrivus changes are tracked here.
 
+## 0.3.5
+
+- Added an interactive Word Cloud to Outline. It counts words in each scene’s most recent non-empty draft, sizes words by frequency, and uses colors suited to the selected theme. Select a word to see its count and highlighted occurrences, then select an excerpt to open the matching scene and draft tab.
+- Added per-manuscript hiding and restoration in the Word Cloud for the current app session. A Hidden Words button appears when there are words to restore. Cached analysis and positioning speed up reopening, and the cloud fades out before rearranging after a word is hidden.
+- Spellcheck now recognizes names from the current project’s Lore entries, including multiword, accented, and hyphenated names. The Dictionary tab lists those words under From Lore and lets both lists scroll independently.
+- Widened Compile Manuscript and let long scene names wrap beside their draft selectors. The dialog stays open after a successful DOCX or EPUB export so you can export another chapter in the same session.
+- Widened Export Complete and wrapped long output paths to prevent horizontal scrolling.
+- Fixed Project Search in Revise and cleared pending queries and results when switching projects. Find and Replace is available in Write.
+- Ctrl+F and Ctrl+H now prefill their search fields from manuscript selections of up to 10 words.
+- Find and Replace now shows highlighted excerpts for matches in the selected scope. Its results scrollbar follows the theme, and Undo last Replace All matches the other action buttons.
+- Moved the editing and save indicator to a fixed slot left of Jump To so the toolbar stays steady while writing.
+- Blocked Ctrl+G and Ctrl+Shift+G from opening the browser’s find bar.
+
 ## 0.3.4
 
 - New Feature: Added a Ctrl+K command palette for jumping to scenes, Lore entries, and workspaces.

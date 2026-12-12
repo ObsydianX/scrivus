@@ -3,6 +3,8 @@ import { FolderProgressIcon } from './FolderProgressIcon'
 import { useState, type CSSProperties } from 'react'
 import type { OutlineRow, SceneStatus } from '../types'
 import { RevisionStatusIcon } from './RevisionStatusIcon'
+import { WordCloudModal } from './WordCloudModal'
+import type { WordCloudData } from '../wordCloud'
 
 const STATUS_LABELS: Record<SceneStatus | 'inProgress', string> = {
   draft: 'Draft',
@@ -148,6 +150,9 @@ export function OutlineView({
   onCollapsedFolderIdsChange,
   onOpenScene,
   onOpenCommentsScene,
+  loadWordCloud,
+  hiddenCloudWords,
+  onHiddenCloudWordChange,
   onSceneStatusChange,
   sceneCommentCounts = {},
   readOnly = false,
@@ -157,8 +162,11 @@ export function OutlineView({
   readingWpm: number
   collapsedFolderIds: Set<number>
   onCollapsedFolderIdsChange: (ids: Set<number>) => void
-  onOpenScene: (id: number) => void
+  onOpenScene: (id: number, tabIndex?: number) => void
   onOpenCommentsScene: (id: number) => void
+  loadWordCloud: (signal: AbortSignal) => Promise<WordCloudData>
+  hiddenCloudWords: ReadonlySet<string>
+  onHiddenCloudWordChange: (word: string, hidden: boolean) => void
   onSceneStatusChange: (id: number, status: SceneStatus) => void
   sceneCommentCounts?: Record<number, number>
   readOnly?: boolean
@@ -174,6 +182,7 @@ export function OutlineView({
       : column === 'tags' ? Boolean(row.metadata?.tags.length) : Boolean(row.metadata?.[column])))
   })
   const [expandedSynopsisId, setExpandedSynopsisId] = useState<number | null>(null)
+  const [wordCloudOpen, setWordCloudOpen] = useState(false)
   const toggleColumn = (column: OptionalColumn) => {
     const next = columns.includes(column) ? columns.filter(item => item !== column) : [...columns, column]
     setColumns(next)
@@ -235,6 +244,16 @@ export function OutlineView({
               <i className="ti ti-chevrons-up" aria-hidden="true" />
             </button>
           </div>
+          <button
+            type="button"
+            className="outline-tool-btn"
+            onClick={() => setWordCloudOpen(true)}
+            title="Word Cloud"
+            aria-label="Open Word Cloud"
+            aria-haspopup="dialog"
+          >
+            <i className="ti ti-cloud-star" aria-hidden="true" />
+          </button>
         </div>
         <div className="outline-summary" aria-label="Outline stats">
           <span title="Act folders">{actCount.toLocaleString()} {actCount === 1 ? 'act' : 'acts'}</span>
@@ -376,6 +395,18 @@ export function OutlineView({
 
       {sceneRows.length > 0 && (
         <PacingStrip sceneRows={sceneRows} readingWpm={readingWpm} onOpenScene={onOpenScene} />
+      )}
+      {wordCloudOpen && (
+        <WordCloudModal
+          loadWords={loadWordCloud}
+          hiddenWords={hiddenCloudWords}
+          onHiddenWordChange={onHiddenCloudWordChange}
+          onOpenOccurrence={(sceneId, tabIndex) => {
+            setWordCloudOpen(false)
+            onOpenScene(sceneId, tabIndex)
+          }}
+          onClose={() => setWordCloudOpen(false)}
+        />
       )}
     </div>
   )

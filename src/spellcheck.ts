@@ -1,8 +1,10 @@
 import Typo from 'typo-js'
 import affData from './dictionaries/en_US-large.aff?raw'
 import dicData from './dictionaries/en_US-large.dic?raw'
+import { formatLoreEntryName } from './loreEntryNames'
+import type { LoreBook } from './types'
 
-const WORD_RE = /[A-Za-z]+(?:['\u2019-][A-Za-z]+)*/g
+const WORD_RE = /\p{Script=Latin}[\p{Script=Latin}\p{M}]*(?:['\u2018\u2019\u02bc-]\p{Script=Latin}[\p{Script=Latin}\p{M}]*)*/gu
 const APOSTROPHE_RE = /[\u2018\u2019\u02bc`\u00b4]/g
 const HYPHEN_RE = /[-\u2010\u2011\u2012\u2013\u2014\u2015]+/
 
@@ -19,12 +21,28 @@ export type Spellchecker = {
 }
 
 function normalizeWord(word: string) {
-  return word.toLowerCase().replace(APOSTROPHE_RE, "'")
+  return word.toLowerCase().normalize('NFC').replace(APOSTROPHE_RE, "'")
 }
 
-export function createSpellchecker(projectWords: string[]): Spellchecker {
-  const dictionary = new Typo('en_US', affData, dicData)
-  const customWords = new Set(projectWords.map(normalizeWord))
+export function collectLoreDictionaryWords(loreBook: LoreBook): string[] {
+  const words = new Map<string, string>()
+  for (const category of loreBook.categories) {
+    for (const entry of category.entries) {
+      if (!entry.name.trim()) continue
+      for (const [word] of formatLoreEntryName(entry).matchAll(WORD_RE)) {
+        const normalized = normalizeWord(word)
+        if (normalized.length > 1 && !words.has(normalized)) words.set(normalized, word)
+      }
+    }
+  }
+  return [...words.values()].sort((a, b) => a.localeCompare(b))
+}
+
+let englishDictionary: Typo | undefined
+
+export function createSpellchecker(projectWords: readonly string[], loreWords: readonly string[] = []): Spellchecker {
+  const dictionary = englishDictionary ??= new Typo('en_US', affData, dicData)
+  const customWords = new Set([...projectWords, ...loreWords].map(normalizeWord))
 
   const checkExact = (word: string) => {
     const normalized = normalizeWord(word)

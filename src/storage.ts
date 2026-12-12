@@ -172,14 +172,25 @@ export function generateFileId(): string {
   return id
 }
 
+let sceneWriteRevision = 0
+
+export function getSceneWriteRevision() {
+  return sceneWriteRevision
+}
+
 export async function writeSceneFile(projectPath: string, fileId: string, content: string) {
-  invalidateCompileScene(projectPath, fileId)
-  const scenesDir = await join(projectPath, 'scenes')
-  await mkdir(scenesDir, { recursive: true })
-  const filePath = await join(scenesDir, `${fileId}.md`)
-  await atomicWriteTextFile(filePath, content)
-  invalidateCompileScene(projectPath, fileId)
-  invalidateSceneSearchCache(projectPath, fileId)
+  sceneWriteRevision++
+  try {
+    invalidateCompileScene(projectPath, fileId)
+    const scenesDir = await join(projectPath, 'scenes')
+    await mkdir(scenesDir, { recursive: true })
+    const filePath = await join(scenesDir, `${fileId}.md`)
+    await atomicWriteTextFile(filePath, content)
+    invalidateCompileScene(projectPath, fileId)
+    invalidateSceneSearchCache(projectPath, fileId)
+  } finally {
+    sceneWriteRevision++
+  }
 }
 
 type ReadOptions = { strict?: boolean }

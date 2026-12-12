@@ -19,6 +19,7 @@ export function ProjectSettingsModal({
   activeManuscriptId,
   styles,
   dictionaryWords,
+  loreDictionaryWords,
   projectPath,
   activeTab,
   onTabChange,
@@ -33,6 +34,7 @@ export function ProjectSettingsModal({
   activeManuscriptId: string
   styles: ProjectStyles
   dictionaryWords: string[]
+  loreDictionaryWords: readonly string[]
   projectPath: string | null
   activeTab: 'book' | 'variables' | 'styles' | 'backups' | 'dictionary'
   onTabChange: (tab: 'book' | 'variables' | 'styles' | 'backups' | 'dictionary') => void
@@ -827,7 +829,7 @@ export function ProjectSettingsModal({
             <div className="dictionary-list-wrap">
               {localDictionary.length === 0 ? (
                 <div className="dictionary-empty">
-                  Project dictionary is empty.
+                  No manually added words.
                 </div>
               ) : (
                 <div className="dictionary-list">
@@ -846,6 +848,16 @@ export function ProjectSettingsModal({
                 </div>
               )}
             </div>
+            {loreDictionaryWords.length > 0 && (
+              <details className="dictionary-lore-words">
+                <summary>From Lore ({loreDictionaryWords.length.toLocaleString()})</summary>
+                <div className="dictionary-list">
+                  {loreDictionaryWords.map(word => (
+                    <div className="dictionary-word-row" key={word}>{word}</div>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
         )}
 

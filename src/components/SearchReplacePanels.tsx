@@ -165,15 +165,15 @@ export function FindReplacePanel({
           </button>
         </div>
         <div id="fnr-actions">
-          <button disabled={!find.trim()} onClick={onReplaceOne}>
+          <button type="button" className="fnr-action-btn" disabled={!find.trim()} onClick={onReplaceOne}>
             Replace
           </button>
-          <button disabled={!find.trim()} onClick={onReplaceAll}>
+          <button type="button" className="fnr-action-btn" disabled={!find.trim()} onClick={onReplaceAll}>
             Replace All
           </button>
         </div>
         {undoAvailable && scope === 'manuscript' && (
-          <button className="fnr-undo-btn" onClick={onUndoReplaceAll}>
+          <button type="button" className="fnr-action-btn" onClick={onUndoReplaceAll}>
             Undo last Replace All
           </button>
         )}

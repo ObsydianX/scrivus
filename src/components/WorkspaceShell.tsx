@@ -1,5 +1,6 @@
 import { useState, type RefObject } from 'react'
 import { EditorContent, type Editor } from '@tiptap/react'
+import type { WordCloudData } from '../wordCloud'
 import type {
   Atlas,
   AtlasImportCandidate,
@@ -134,8 +135,11 @@ type OutlineWorkspaceState = {
   sceneCommentCounts: Record<number, number>
   collapsedFolderIds: Set<number>
   onCollapsedFolderIdsChange: (ids: Set<number>) => void
-  onOpenScene: (id: number) => void
+  onOpenScene: (id: number, tabIndex?: number) => void
   onOpenCommentsScene: (id: number) => void
+  loadWordCloud: (signal: AbortSignal) => Promise<WordCloudData>
+  hiddenCloudWords: ReadonlySet<string>
+  onHiddenCloudWordChange: (word: string, hidden: boolean) => void
   onSceneStatusChange: (id: number, status: SceneStatus) => void
 }
 
@@ -367,6 +371,9 @@ export function WorkspaceShell({
   onCollapsedFolderIdsChange: onOutlineCollapsedFolderIdsChange,
   onOpenScene,
   onOpenCommentsScene,
+  loadWordCloud,
+  hiddenCloudWords,
+  onHiddenCloudWordChange,
   onSceneStatusChange,
   } = outlineState
   const {
@@ -503,6 +510,9 @@ export function WorkspaceShell({
           onCollapsedFolderIdsChange={onOutlineCollapsedFolderIdsChange}
           onOpenScene={onOpenScene}
           onOpenCommentsScene={onOpenCommentsScene}
+          loadWordCloud={loadWordCloud}
+          hiddenCloudWords={hiddenCloudWords}
+          onHiddenCloudWordChange={onHiddenCloudWordChange}
           onSceneStatusChange={onSceneStatusChange}
           readOnly={reviewMode}
         />

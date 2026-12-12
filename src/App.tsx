@@ -125,8 +125,10 @@ import { createImportedProjectOnDisk, createProjectOnDisk, projectPackageFolderN
 import { migrateProjectData } from './projectMigrations'
 import { clearProjectSearchCache, searchProject, type SearchResult } from './search'
 import { appendFindReplaceMatches, findMatchOffsets, type FindReplaceMatch } from './findReplacePreview'
+import { buildWordCloudData, latestWordCloudDraft, type WordCloudData } from './wordCloud'
+import { mapConcurrent } from './asyncPool'
 import { parseSceneTabs, serializeSceneTabs, softDeleteTab } from './sceneTabs'
-import { createSpellchecker, findWordAt, type Spellchecker } from './spellcheck'
+import { collectLoreDictionaryWords, createSpellchecker, findWordAt, type Spellchecker } from './spellcheck'
 import { SCRIVUS_GITHUB_URL, checkForScrivusUpdate } from './updates'
 import {
   addToRecentProjects,
@@ -145,6 +147,7 @@ import {
   saveLoreCroppedImage,
   readReviewSnapshots,
   readSceneFile,
+  getSceneWriteRevision,
   saveDefaultStyles,
   saveProjectToDisk,
   saveRecentProjects,
@@ -266,6 +269,8 @@ type LoreLinkChoice = {
 // Main application component
 // ─────────────────────────────────────────────────────────────────────────────
 
+const EMPTY_HIDDEN_CLOUD_WORDS: ReadonlySet<string> = new Set()
+
 export default function App() {
   // #region === STATE ===
   const SIDE_PANEL_LOCK_WIDTH = 960
@@ -365,6 +370,8 @@ export default function App() {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const saveLabelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const projectRef = useRef<Project | null>(null)
+  const wordCloudCacheRef = useRef<{ key: string; data: WordCloudData } | null>(null)
+  const [hiddenCloudWords, setHiddenCloudWords] = useState<Map<string, ReadonlySet<string>>>(() => new Map())
   const treeRef = useRef<TreeNode[]>([])
   const activeIdRef = useRef<number | null>(null)
   const fileMenuRef = useRef<HTMLDivElement>(null)
@@ -471,6 +478,7 @@ export default function App() {
 
   // ── Lore Book state ──
   const [loreBook, setLoreBook] = useState<LoreBook>({ categories: [] })
+  const loreDictionaryWords = useMemo(() => collectLoreDictionaryWords(loreBook), [loreBook])
   const loreBookRef = useRef<LoreBook>({ categories: [] })
   const loreLinkMatchesRef = useRef<LoreLinkMatch[]>([])
   const [loreBacklinks, setLoreBacklinks] = useState<Record<string, LoreBacklink[]>>({})
@@ -883,6 +891,35 @@ export default function App() {
       index === activeTabIndexRef.current ? { ...tab, content: bodyHtmlRef.current } : tab)
   }
 
+  const loadWordCloud = async (signal: AbortSignal): Promise<WordCloudData> => {
+    signal.throwIfAborted()
+    const activeProject = projectRef.current
+    if (!activeProject) return buildWordCloudData([])
+    const docs = getActiveManuscriptDocs(activeProject, treeRef.current)
+    const sceneWriteRevision = getSceneWriteRevision()
+    const key = JSON.stringify([
+      activeProject.path, activeProject.activeManuscriptId, editorContentVersion, sceneWriteRevision,
+      docs.map(doc => [doc.id, doc.file, doc.title]),
+    ])
+    if (wordCloudCacheRef.current?.key === key) return wordCloudCacheRef.current.data
+
+    const activeDoc = docs.find(doc => doc.id === activeIdRef.current)
+    const liveTabs = activeDoc && !isTrashPreview ? getSceneCountTabs(activeDoc) : null
+    const sceneDrafts = await mapConcurrent(docs, async doc => {
+      signal.throwIfAborted()
+      const tabs = doc === activeDoc && liveTabs
+        ? liveTabs
+        : parseSceneTabs(await readSceneFile(activeProject.path, doc.file, { strict: true }))
+      const draft = latestWordCloudDraft(tabs)
+      return draft ? { ...draft, sceneId: doc.id, sceneTitle: doc.title } : null
+    })
+    signal.throwIfAborted()
+    const drafts = sceneDrafts.filter(draft => draft !== null)
+    const data = buildWordCloudData(drafts)
+    if (sceneWriteRevision === getSceneWriteRevision()) wordCloudCacheRef.current = { key, data }
+    return data
+  }
+
   const refreshOutlineRows = useCallback(async () => {
     if (!projectRef.current) {
       setOutlineRows([])
@@ -1056,11 +1093,11 @@ export default function App() {
 
   useEffect(() => {
     projectDictionaryRef.current = projectDictionary
-    spellcheckerRef.current = createSpellchecker(projectDictionary)
+    spellcheckerRef.current = createSpellchecker(projectDictionary, loreDictionaryWords)
     if (editor) {
       editor.view.dispatch(editor.state.tr.setMeta(spellcheckPluginKey, true))
     }
-  }, [projectDictionary, editor])
+  }, [projectDictionary, loreDictionaryWords, editor])
 
   useEffect(() => {
     const seen = new Set<string>()
@@ -1737,6 +1774,7 @@ export default function App() {
 
   // Opens a scene from the binder and loads its content into TipTap.
   const selectDoc = async (id: number, requestedTabIndex?: number) => {
+    const useLiveDraft = requestedTabIndex !== undefined && id === activeIdRef.current && !isTrashPreview
     clearSaveTimers()
     saveActive()
     setIsTrashPreview(false)
@@ -1747,7 +1785,7 @@ export default function App() {
     setBinderSelectionAnchorId(id)
     const node = findNode(treeRef.current, id)
     if (node && node.type === 'doc' && projectRef.current) {
-      const raw = await readSceneFile(projectRef.current.path, node.file)
+      const raw = useLiveDraft ? rawFileRef.current : await readSceneFile(projectRef.current.path, node.file)
       rawFileRef.current = raw
       const tabs = parseSceneTabs(raw)
       sceneWordCountsRef.current[node.file] = countLatestRevisionWords(tabs)
@@ -1770,6 +1808,7 @@ export default function App() {
 
       setActiveTabIndex(safeIndex)
       activeTabIndexRef.current = safeIndex
+      if (requestedTabIndex !== undefined) sceneActiveTabRef.current[id] = safeIndex
       setEditorSplitTabIndex(safeSplitIndex)
 
       const content = tabs[safeIndex]?.content ?? ''
@@ -3436,6 +3475,7 @@ export default function App() {
 
   // Flushes pending changes and returns to the welcome screen.
   const closeProject = () => {
+    wordCloudCacheRef.current = null
     clearSaveTimers()
     if (mindMapSaveTimerRef.current) {
       clearTimeout(mindMapSaveTimerRef.current)
@@ -4754,6 +4794,7 @@ export default function App() {
   }
   // Hydrates project state from project.json and restores the last active scene.
   const loadProjectData = async (data: Record<string, unknown>, path: string) => {
+    wordCloudCacheRef.current = null
     clearSaveStatus()
     clearProjectSearchCache()
     const loadedStyles = normalizeProjectStyles(data.styles as Partial<ProjectStyles> | undefined)
@@ -6159,7 +6200,7 @@ export default function App() {
       if (!ctrlOrMeta) return
 
       const target = event.target as Element | null
-      const inModal = Boolean(target?.closest('.modal-overlay'))
+      const inModal = Boolean(target?.closest('.modal-overlay, dialog[open]'))
       const command = (() => {
         if (event.altKey && !event.shiftKey && key === 'p') return 'project-settings'
         if (!event.altKey && !event.shiftKey && key === 'p') return 'preferences'
@@ -7013,9 +7054,9 @@ export default function App() {
     if (nextWorkspace !== 'editor') setFocusMode(false)
   }
 
-  const openOutlineScene = async (id: number) => {
-    setWorkspace('editor')
-    await selectDoc(id)
+  const openOutlineScene = async (id: number, tabIndex?: number) => {
+    setWorkspace(reviewPackage ? 'revision' : 'editor')
+    await selectDoc(id, tabIndex)
   }
 
   const openOutlineCommentsScene = async (id: number) => {
@@ -7060,6 +7101,7 @@ export default function App() {
           activeManuscriptId={project.activeManuscriptId}
           styles={styles}
           dictionaryWords={projectDictionary}
+          loreDictionaryWords={loreDictionaryWords}
           projectPath={project.path}
           activeTab={projectSettingsTab}
           onTabChange={setProjectSettingsTab}
@@ -7591,6 +7633,7 @@ export default function App() {
   // ───────────────────────────────────────────────────────────────────────────
   // Use the same live revision counts for every manuscript surface. Separate
   // async recounts can lag behind an edit or revision change.
+  const cloudManuscriptKey = JSON.stringify([project.path, project.activeManuscriptId])
   const liveWordCounts = getBinderWordCounts(outlineRows, isTrashPreview ? null : activeId, wordCount, outlineWordCountsRef.current)
   const liveOutlineRows = outlineRows.map(row => ({ ...row, wordCount: liveWordCounts[row.id] ?? row.wordCount }))
   const liveManuscriptWordCount = outlineRows.length
@@ -7832,6 +7875,19 @@ export default function App() {
           onCollapsedFolderIdsChange: setOutlineCollapsedFolderIds,
           onOpenScene: openOutlineScene,
           onOpenCommentsScene: openOutlineCommentsScene,
+          loadWordCloud,
+          hiddenCloudWords: hiddenCloudWords.get(cloudManuscriptKey) ?? EMPTY_HIDDEN_CLOUD_WORDS,
+          onHiddenCloudWordChange: (word, hidden) => {
+            setHiddenCloudWords(previous => {
+              const words = new Set(previous.get(cloudManuscriptKey))
+              if (hidden) words.add(word)
+              else words.delete(word)
+              const next = new Map(previous)
+              if (words.size) next.set(cloudManuscriptKey, words)
+              else next.delete(cloudManuscriptKey)
+              return next
+            })
+          },
           onSceneStatusChange: reviewPackage ? () => { } : updateOutlineSceneStatus,
         }}
         mindMapState={{
