@@ -1886,10 +1886,11 @@ body,
 
 /* Inline save state text. */
 #save-indicator {
+  flex: 0 0 64px;
   font-size: 11px;
   color: var(--text-muted);
-  padding: 0 6px;
-  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* Centers and constrains the manuscript content area. */
@@ -5101,8 +5102,10 @@ mark.fnr-highlight {
 }
 
 /* Scrollable list of search results. */
-#search-results {
+#search-results,
+#fnr-results {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 4px 0;
 }
@@ -5121,10 +5124,23 @@ mark.fnr-highlight {
 }
 
 /* Individual search hit. */
-.search-result {
+.search-result,
+.fnr-result {
   padding: 8px 12px;
-  cursor: pointer;
   border-bottom: 1px solid #1e1e1e;
+}
+
+.search-result {
+  cursor: pointer;
+}
+
+.fnr-result {
+  border-color: var(--border-main);
+}
+
+.fnr-result .search-result-excerpt {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .search-result:hover {
@@ -5312,6 +5328,12 @@ mark.fnr-highlight {
   color: #858585;
   font-style: italic;
   min-height: 28px;
+}
+
+.fnr-preview-message {
+  padding: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 /* #endregion */

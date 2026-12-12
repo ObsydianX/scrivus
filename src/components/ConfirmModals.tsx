@@ -7,6 +7,7 @@ export type AppMessage = {
   title: string
   body: string
   kind: 'info' | 'warning' | 'error'
+  wide?: boolean
   action?: { label: string; onClick: () => void }
 }
 
@@ -120,9 +121,11 @@ export function ConfirmEmptyTrashModal({
 export function AppMessageModal({
   message,
   onClose,
+  aboveCompile = false,
 }: {
   message: AppMessage | null
   onClose: () => void
+  aboveCompile?: boolean
 }) {
   if (!message) return null
   const colors = {
@@ -132,13 +135,13 @@ export function AppMessageModal({
   }
   const c = colors[message.kind]
   return (
-    <div className="modal-overlay" style={{ zIndex: 200 }}>
-      <div className="modal-box" style={{ width: 380, borderColor: c.border }}>
+    <div className={aboveCompile ? 'modal-overlay modal-overlay-top' : 'modal-overlay'} style={aboveCompile ? undefined : { zIndex: 200 }}>
+      <div className="modal-box" style={{ width: message.wide ? 560 : 380, borderColor: c.border }}>
         <div className="modal-message-header">
           <i className={`ti ${c.icon}`} style={{ color: c.iconColor }} aria-hidden="true" />
           <p className="modal-title">{message.title}</p>
         </div>
-        <p className="modal-danger-text">{message.body}</p>
+        <p className="modal-danger-text" style={{ overflowWrap: 'anywhere' }}>{message.body}</p>
         <div className="modal-footer">
           {message.action && (
             <button className="welcome-btn" onClick={() => { message.action?.onClick(); onClose() }}>

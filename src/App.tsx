@@ -124,6 +124,7 @@ import {
 import { createImportedProjectOnDisk, createProjectOnDisk, projectPackageFolderName, readProjectJson } from './projectFiles'
 import { migrateProjectData } from './projectMigrations'
 import { clearProjectSearchCache, searchProject, type SearchResult } from './search'
+import { appendFindReplaceMatches, findMatchOffsets, type FindReplaceMatch } from './findReplacePreview'
 import { parseSceneTabs, serializeSceneTabs, softDeleteTab } from './sceneTabs'
 import { createSpellchecker, findWordAt, type Spellchecker } from './spellcheck'
 import { SCRIVUS_GITHUB_URL, checkForScrivusUpdate } from './updates'
@@ -158,7 +159,7 @@ import {
   writeSceneFile,
 } from './storage'
 import { parseWordDocxProject } from './wordImport'
-import { countHtmlWords, countLatestRevisionWords } from './wordCount'
+import { countHtmlWords, countLatestRevisionWords, countTextWords } from './wordCount'
 import { buildEpub, type EpubCoverImage } from './epubCompile'
 import {
   DEFAULT_WORLD_BUNDLE_SELECTION,
@@ -325,7 +326,7 @@ export default function App() {
   // ── Editor stats and trash state ──
   const [wordCount, setWordCount] = useState(0)
   const [, setCharCount] = useState(0)
-  const [, refreshEditorState] = useState(0)
+  const [editorContentVersion, refreshEditorState] = useState(0)
   const [trashItems, setTrashItems] = useState<TrashItem[]>([])
   const [trashOpen, setTrashOpen] = useState(false)
   const [trashExpanded, setTrashExpanded] = useState<Set<string>>(new Set())
@@ -409,6 +410,10 @@ export default function App() {
   const [fnrStatus, setFnrStatus] = useState('')
   const fnrInputRef = useRef<HTMLInputElement>(null)
   const [fnrVersion, setFnrVersion] = useState(0)
+  const [fnrPreview, setFnrPreview] = useState<{
+    matches: FindReplaceMatch[]
+    message?: string
+  }>({ matches: [] })
 
   // ── Find-and-replace undo snapshot ──
   const [fnrUndoSnapshot, setFnrUndoSnapshot] = useState<{ fileId: string; content: string }[]>([])
@@ -1276,13 +1281,12 @@ export default function App() {
   }, [fnrFind, showFnR, editor, fnrVersion])
 
   useEffect(() => {
-    if (!import.meta.env.PROD) return
-
     const handler = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase()
       const isReloadShortcut = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && key === 'r')
       const isDevtoolsShortcut = e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key))
-      if (!isReloadShortcut && !isDevtoolsShortcut) return
+      const isBrowserFindShortcut = (e.ctrlKey || e.metaKey) && !e.altKey && key === 'g'
+      if (!isBrowserFindShortcut && !(import.meta.env.PROD && (isReloadShortcut || isDevtoolsShortcut))) return
       e.preventDefault()
       e.stopPropagation()
     }
@@ -1732,7 +1736,7 @@ export default function App() {
   }, [project?.path])
 
   // Opens a scene from the binder and loads its content into TipTap.
-  const selectDoc = async (id: number) => {
+  const selectDoc = async (id: number, requestedTabIndex?: number) => {
     clearSaveTimers()
     saveActive()
     setIsTrashPreview(false)
@@ -1749,7 +1753,7 @@ export default function App() {
       sceneWordCountsRef.current[node.file] = countLatestRevisionWords(tabs)
       setSceneTabs(tabs)
       sceneTabsRef.current = tabs
-      const rememberedIndex = sceneActiveTabRef.current[id]
+      const rememberedIndex = requestedTabIndex ?? sceneActiveTabRef.current[id]
       const safeIndex =
         rememberedIndex !== undefined && rememberedIndex >= 0 && rememberedIndex < tabs.length
           ? rememberedIndex
@@ -2964,6 +2968,13 @@ export default function App() {
     setSearchLoading(false)
   }
 
+  const resetProjectSearch = () => {
+    cancelPendingSearch()
+    setShowSearch(false)
+    setSearchQuery('')
+    setSearchResults([])
+  }
+
   // Searches manuscript, notes, and trash for a text query after typing settles.
   const runSearch = (query: string) => {
     if (searchDebounceRef.current !== null) {
@@ -3075,12 +3086,40 @@ export default function App() {
     })
   }
 
+  const jumpToRevisionSearchMatch = (query: string) => {
+    const body = document.getElementById('revision-body')
+    const scroll = revisionScrollRef.current
+    if (!body || !scroll || !query) return
+    const start = (body.textContent ?? '').toLowerCase().indexOf(query.toLowerCase())
+    if (start < 0) return
+
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    const end = start + query.length
+    let offset = 0
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text
+      const nextOffset = offset + node.length
+      if (start >= offset && start < nextOffset) range.setStart(node, start - offset)
+      if (end <= nextOffset) {
+        range.setEnd(node, end - offset)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+        scroll.scrollTop += range.getBoundingClientRect().top - scroll.getBoundingClientRect().top - scroll.clientHeight / 3
+        return
+      }
+      offset = nextOffset
+    }
+  }
+
   // Opens a selected search result, previewing trash results read-only.
   const openSearchResult = async (result: SearchResult) => {
     if (result.isTrash) {
       // Preview trash scene
       const doc = result.trashNode ? collectDocs(result.trashNode).find(d => d.file === result.fileId) : null
       if (doc) {
+        if (workspace === 'revision') setWorkspace('editor')
         await previewTrashScene(doc)
         if (result.tabIndex === 0) scheduleSearchMatchJump(searchQuery)
       }
@@ -3089,6 +3128,11 @@ export default function App() {
     // Open normal scene
     const node = findNode(treeRef.current, result.docId)
     if (node && node.type === 'doc') {
+      if (workspace === 'revision') {
+        await selectDoc(result.docId, result.tabIndex)
+        requestAnimationFrame(() => requestAnimationFrame(() => jumpToRevisionSearchMatch(searchQuery)))
+        return
+      }
       await selectDoc(result.docId)
       switchToSearchResultTab(result)
       scheduleSearchMatchJump(searchQuery)
@@ -3112,6 +3156,7 @@ export default function App() {
     }
     setFnrUndoSnapshot([])
     setFnrStatus('Replace undone.')
+    setFnrVersion(v => v + 1)
   }
 
   // Local cleanup helper for temporary find-and-replace highlight marks.
@@ -3161,16 +3206,10 @@ export default function App() {
 
     for (const textNode of textNodes) {
       const original = textNode.nodeValue ?? ''
-      const lower = original.toLowerCase()
-
       let searchFrom = 0
-      let matchIndex = lower.indexOf(needle, searchFrom)
-
-      if (matchIndex === -1) continue
-
       const fragment = document.createDocumentFragment()
 
-      while (matchIndex !== -1) {
+      for (const matchIndex of findMatchOffsets(original, needle, find.length)) {
         fragment.appendChild(document.createTextNode(original.slice(searchFrom, matchIndex)))
         fragment.appendChild(document.createTextNode(replaceWith))
 
@@ -3178,8 +3217,6 @@ export default function App() {
         searchFrom = matchIndex + find.length
 
         if (onlyFirst) break
-
-        matchIndex = lower.indexOf(needle, searchFrom)
       }
 
       fragment.appendChild(document.createTextNode(original.slice(searchFrom)))
@@ -3411,6 +3448,7 @@ export default function App() {
       if (projectRef.current) writeAtlasFile(projectRef.current.path, atlasRef.current)
     }
     saveActive()
+    resetProjectSearch()
     setProject(null)
     projectRef.current = null
     setOutlineCollapsedFolderIds(new Set())
@@ -3751,16 +3789,16 @@ export default function App() {
 
   // Reports a finished export and offers to reveal the file.
   const reportExportComplete = (outputPath: string) => {
-    setShowCompile(false)
-    showMessage(
-      `Exported to ${outputPath}`,
-      'Export Complete',
-      'info',
-      {
+    setAppMessage({
+      title: 'Export Complete',
+      body: `Exported to ${outputPath}`,
+      kind: 'info',
+      wide: true,
+      action: {
         label: 'Show in Folder',
         onClick: () => revealItemInDir(outputPath)
-      }
-    )
+      },
+    })
   }
 
   const hasWorldBundleSelection = (selection: WorldBundleSelection) =>
@@ -4684,6 +4722,7 @@ export default function App() {
       const loadedLoreBook = await readLoreBookFile(newProj.path)
       const loadedMindMap = await readCanvasFile(newProj.path)
       const loadedAtlas = await readAtlasFile(newProj.path)
+      resetProjectSearch()
       setProject(newProj)
       projectRef.current = newProj
       sceneWordCountsRef.current = {}
@@ -4761,6 +4800,7 @@ export default function App() {
     sessionWordDeltaRef.current = 0
     setSessionWordDelta(0)
     setSessionStartedAt(Date.now())
+    resetProjectSearch()
     setProject(loadedProject)
     setOutlineCollapsedFolderIds(new Set())
     projectRef.current = loadedProject
@@ -5991,8 +6031,70 @@ export default function App() {
       ? normalizeSceneMetadata(activeNode.metadata)
       : null
 
+  const canUseProjectSearch = Boolean(project && !reviewPackage && !focusMode &&
+    (workspace === 'editor' || workspace === 'revision'))
+  const canUseFindReplace = canUseProjectSearch && workspace === 'editor'
+  const showFindReplace = showFnR && canUseFindReplace
+
+  useEffect(() => {
+    if (!showFindReplace || !project || !fnrFind.trim()) {
+      setFnrPreview({ matches: [] })
+      return
+    }
+
+    setFnrPreview({ matches: [], message: 'Finding matches…' })
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      const matches: FindReplaceMatch[] = []
+      let truncated = false
+      try {
+        if (fnrScope === 'scene') {
+          if (showEditor) {
+            truncated = appendFindReplaceMatches(matches, titleValue, stripFnrHighlights(bodyHtmlRef.current), fnrFind)
+          }
+        } else {
+          for (const doc of getActiveManuscriptDocs(project, tree)) {
+            const content = await readSceneFile(project.path, doc.file)
+            if (cancelled) return
+            truncated = appendFindReplaceMatches(matches, doc.title, content, fnrFind)
+            if (truncated) break
+          }
+        }
+        if (!cancelled) {
+          setFnrPreview({ matches, message: truncated ? `Showing the first ${matches.length} matches.` : undefined })
+        }
+      } catch {
+        if (!cancelled) setFnrPreview({ matches: [], message: 'Could not load the match preview.' })
+      }
+    }, 250)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [showFindReplace, project, tree, fnrFind, fnrScope, fnrVersion, showEditor, activeId, activeTabIndex, titleValue, editorContentVersion])
+
+  const getSelectedSearchText = () => {
+    const selection = window.getSelection()
+    const selectionSource = selection?.rangeCount === 1 && !selection.isCollapsed
+      ? selection.getRangeAt(0).commonAncestorContainer
+      : null
+    const source = workspace === 'revision'
+      ? document.getElementById('revision-body')
+      : [editor?.view.dom, document.getElementById('editor-split-body')]
+        .find(element => element?.contains(selectionSource))
+
+    let text = selectionSource && source?.contains(selectionSource) ? selection?.toString().trim() ?? '' : ''
+    // Revise moves the selected text into the comment composer on mouseup.
+    if (!text && workspace === 'revision' && document.activeElement?.matches('.revision-comment--pending textarea')) {
+      text = revisionPendingComment?.quote ?? ''
+    }
+    const maxSearchSelectionWords = 10
+    if (countTextWords(text) > maxSearchSelectionWords) return ''
+    return text.replace(/[\r\n]+/g, ' ')
+  }
+
   const openProjectSearchPanel = () => {
-    if (!project || workspace !== 'editor' || focusMode) return
+    if (!canUseProjectSearch) return
     setEditMenuOpen(false)
     setShowFnR(false)
     setShowSearch(true)
@@ -6000,7 +6102,7 @@ export default function App() {
   }
 
   const openFindReplacePanel = () => {
-    if (!project || workspace !== 'editor' || focusMode) return
+    if (!canUseFindReplace) return
     setEditMenuOpen(false)
     setShowSearch(false)
     setShowFnR(true)
@@ -6008,25 +6110,31 @@ export default function App() {
   }
 
   const toggleProjectSearchPanel = () => {
-    if (!project || workspace !== 'editor' || focusMode) return
-    setEditMenuOpen(false)
-    setShowFnR(false)
-    setShowSearch(open => {
-      if (open) return false
-      setTimeout(() => searchInputRef.current?.focus(), 50)
-      return true
-    })
+    if (!canUseProjectSearch) return
+    const text = getSelectedSearchText()
+    if (showSearch && !text) {
+      setShowSearch(false)
+      return
+    }
+    if (text) {
+      setSearchQuery(text)
+      runSearch(text)
+    }
+    openProjectSearchPanel()
   }
 
   const toggleFindReplacePanel = () => {
-    if (!project || workspace !== 'editor' || focusMode) return
-    setEditMenuOpen(false)
-    setShowSearch(false)
-    setShowFnR(open => {
-      if (open) return false
-      setTimeout(() => fnrInputRef.current?.focus(), 50)
-      return true
-    })
+    if (!canUseFindReplace) return
+    const text = getSelectedSearchText()
+    if (showFnR && !text) {
+      setShowFnR(false)
+      return
+    }
+    if (text) {
+      setFnrFind(text)
+      setFnrStatus('')
+    }
+    openFindReplacePanel()
   }
 
   const openPreferencesPanel = () => {
@@ -6100,7 +6208,7 @@ export default function App() {
 
     window.addEventListener('keydown', handler, true)
     return () => window.removeEventListener('keydown', handler, true)
-  }, [project, workspace, focusMode, saveActive])
+  }, [project, workspace, focusMode, saveActive, canUseProjectSearch, canUseFindReplace, editor, showSearch, showFnR, revisionPendingComment])
 
   const manuscriptSceneIds = useMemo(() => {
     return getActiveManuscriptDocs(project, tree).map(doc => doc.id)
@@ -6472,6 +6580,7 @@ export default function App() {
       onPreferences={openPreferencesPanel}
       onSearch={openProjectSearchPanel}
       onFindReplace={openFindReplacePanel}
+      canUseFindReplace={canUseFindReplace}
       onAbout={() => { setHelpMenuOpen(false); setShowAbout(true) }}
       onCheckForUpdates={() => { void checkForUpdates() }}
     />
@@ -7269,6 +7378,7 @@ export default function App() {
       <AppMessageModal
         message={appMessage}
         onClose={() => setAppMessage(null)}
+        aboveCompile={showCompile}
       />
       <ProjectRecoveryModal
         target={projectRecovery}
@@ -7379,6 +7489,7 @@ export default function App() {
         <CompileModal
           loading={compileLoading}
           busy={reviewPackageBusy}
+          inert={Boolean(appMessage)}
           chapters={compileChapters}
           format={compileFormat}
           frontMatter={compileFrontMatter}
@@ -7509,14 +7620,14 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <span id="save-indicator">
+          {reviewPackage ? (reviewPackageBusy ? 'working...' : '') : saveLabel}
+        </span>
         <CommandPalette items={[
           ...(['editor', 'revision', 'outline', 'lorebook', 'mindmap', 'atlas'] as const).filter(id => !reviewPackage || id === 'revision' || id === 'outline').map(id => ({ id: `workspace-${id}`, label: ({ editor: 'Write', revision: 'Revise', outline: 'Outline', lorebook: 'Lore', mindmap: 'Canvas', atlas: 'Atlas' })[id], detail: 'Workspace', icon: 'ti-layout', run: () => handleWorkspaceChange(id) })),
           ...outlineRows.filter(row => row.type === 'scene').map(row => ({ id: `scene-${row.id}`, label: row.title, detail: `${row.chapter} · Scene · ${row.metadata?.synopsis || ''}`, icon: 'ti-file-text', run: () => { if (reviewPackage) { setWorkspace('revision'); void selectRevisionDoc(row.id) } else { void openOutlineScene(row.id) } } })),
           ...(!reviewPackage ? loreBook.categories.flatMap(category => category.entries.map(entry => ({ id: `lore-${category.id}-${entry.id}`, label: entry.name, detail: `${category.name} · Lore · ${entry.keywords?.join(' ') || ''}`, icon: 'ti-book-2', run: () => openLoreEntryById(category.id, entry.id) }))) : []),
         ]} />
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', paddingRight: 8 }}>
-          {reviewPackage ? (reviewPackageBusy ? 'working...' : '') : saveLabel}
-        </span>
         <div className="workspace-focus-slot">
           {workspace === 'editor' && (
             <button
@@ -7542,6 +7653,7 @@ export default function App() {
         projectOpen={!!project}
         reviewMode={Boolean(reviewPackage)}
         showFnR={showFnR}
+        canUseFindReplace={canUseFindReplace}
         showSearch={showSearch}
         tree={visibleBinderTree}
         manuscripts={project.manuscripts}
@@ -7568,6 +7680,7 @@ export default function App() {
         onAddManuscript={addManuscript}
         onDeleteActiveManuscript={requestDeleteActiveManuscript}
         onToggleFindReplace={() => {
+          if (!canUseFindReplace) return
           if (showFnR) {
             setShowFnR(false)
             setFnrFind('')
@@ -7576,19 +7689,13 @@ export default function App() {
             setFnrUndoSnapshot([])
           } else {
             setShowFnR(true)
-            cancelPendingSearch()
-            setShowSearch(false)
-            setSearchQuery('')
-            setSearchResults([])
+            resetProjectSearch()
             setTimeout(() => fnrInputRef.current?.focus(), 50)
           }
         }}
         onToggleSearch={() => {
           if (showSearch) {
-            cancelPendingSearch()
-            setShowSearch(false)
-            setSearchQuery('')
-            setSearchResults([])
+            resetProjectSearch()
           } else {
             setShowSearch(true)
             setShowFnR(false)
@@ -7625,7 +7732,7 @@ export default function App() {
         onRestoreFromTrash={restoreFromTrash}
       />
       <SearchPanel
-        open={showSearch && workspace === 'editor' && !focusMode}
+        open={showSearch && canUseProjectSearch}
         query={searchQuery}
         results={searchResults}
         loading={searchLoading}
@@ -7634,16 +7741,17 @@ export default function App() {
           setSearchQuery(value)
           runSearch(value)
         }}
-        onClose={() => { cancelPendingSearch(); setShowSearch(false); setSearchQuery(''); setSearchResults([]) }}
+        onClose={resetProjectSearch}
         onOpenResult={openSearchResult}
       />
 
       <FindReplacePanel
-        open={showFnR && workspace === 'editor' && !focusMode}
+        open={showFindReplace}
         find={fnrFind}
         replace={fnrReplace}
         scope={fnrScope}
         status={fnrStatus}
+        preview={fnrPreview}
         undoAvailable={fnrUndoSnapshot.length > 0}
         inputRef={fnrInputRef}
         onFindChange={value => { setFnrFind(value); setFnrStatus('') }}

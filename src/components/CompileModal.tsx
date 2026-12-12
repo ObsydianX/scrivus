@@ -22,6 +22,7 @@ function isRowInFolderRange(chapters: CompileChapterEntry[], parentIndex: number
 type CompileModalProps = {
   loading: boolean
   busy?: boolean
+  inert?: boolean
   chapters: CompileChapterEntry[]
   format: CompileFormat
   frontMatter: boolean
@@ -47,6 +48,7 @@ type CompileModalProps = {
 export function CompileModal({
   loading,
   busy = false,
+  inert = false,
   chapters,
   format,
   frontMatter,
@@ -185,6 +187,7 @@ export function CompileModal({
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         zIndex: 2000,
       }}
+      inert={inert}
       onClick={busy ? undefined : onClose}
     >
       <div
@@ -192,7 +195,7 @@ export function CompileModal({
           background: 'var(--panel-bg)',
           border: '1px solid var(--border-main)',
           borderRadius: 6,
-          width: 860,
+          width: 1020,
           height: '85vh',
           userSelect: 'none',
           maxWidth: '95vw',
@@ -398,7 +401,7 @@ export function CompileModal({
               </div>
 
               <div style={{
-                width: 260, flexShrink: 0,
+                width: 'clamp(260px, 38vw, 420px)', flexShrink: 0,
                 display: 'flex', flexDirection: 'column',
                 overflow: 'hidden',
               }}>
@@ -585,8 +588,8 @@ export function CompileModal({
                           <span style={{
                             color: scene.included ? 'var(--text-soft)' : 'var(--text-muted)',
                             opacity: scene.included ? 1 : 0.5,
-                            fontSize: 11, flex: 1,
-                            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                            fontSize: 11, flex: 1, minWidth: 0,
+                            overflowWrap: 'anywhere',
                           }}>
                             {scene.label}
                           </span>

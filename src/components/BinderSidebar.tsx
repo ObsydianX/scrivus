@@ -49,6 +49,7 @@ type BinderSidebarProps = {
   projectOpen: boolean
   reviewMode?: boolean
   showFnR: boolean
+  canUseFindReplace: boolean
   showSearch: boolean
   tree: TreeNode[]
   manuscripts: Manuscript[]
@@ -136,6 +137,7 @@ export function BinderSidebar({
   projectOpen,
   reviewMode = false,
   showFnR,
+  canUseFindReplace,
   showSearch,
   tree,
   manuscripts,
@@ -434,9 +436,9 @@ export function BinderSidebar({
           )}
           <button
             title="Find and replace"
-            className={showFnR ? 'active' : ''}
+            className={showFnR && canUseFindReplace ? 'active' : ''}
             onClick={onToggleFindReplace}
-            disabled={!projectOpen || reviewMode}
+            disabled={!canUseFindReplace}
           >
             <i className="ti ti-replace" aria-hidden="true" />
           </button>

@@ -43,6 +43,7 @@ export function AppMenus({
   onPreferences,
   onSearch,
   onFindReplace,
+  canUseFindReplace,
   onAbout,
   onCheckForUpdates,
   reviewMode,
@@ -90,6 +91,7 @@ export function AppMenus({
   onPreferences: () => void
   onSearch: () => void
   onFindReplace: () => void
+  canUseFindReplace: boolean
   onAbout: () => void
   onCheckForUpdates: () => void
 }) {
@@ -148,7 +150,7 @@ export function AppMenus({
             <button onClick={onSearch} disabled={!projectOpen || reviewMode}>
               <MenuLabel label="Search Project..." shortcut="Ctrl+F" />
             </button>
-            <button onClick={onFindReplace} disabled={!projectOpen || reviewMode}>
+            <button onClick={onFindReplace} disabled={!canUseFindReplace}>
               <MenuLabel label="Find & Replace..." shortcut="Ctrl+H" />
             </button>
           </div>

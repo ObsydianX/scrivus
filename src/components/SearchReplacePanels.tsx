@@ -1,5 +1,10 @@
 import type { RefObject } from 'react'
 import type { SearchResult } from '../search'
+import type { FindReplaceMatch } from '../findReplacePreview'
+
+function MatchExcerpt({ before, match, after }: Omit<FindReplaceMatch, 'title'>) {
+  return <>{before}<mark>{match}</mark>{after}</>
+}
 
 export function SearchPanel({
   open,
@@ -64,11 +69,11 @@ export function SearchPanel({
                 const idx = result.excerpt.toLowerCase().indexOf(q)
                 if (idx === -1) return result.excerpt
                 return (
-                  <>
-                    {result.excerpt.slice(0, idx)}
-                    <mark>{result.excerpt.slice(idx, idx + query.length)}</mark>
-                    {result.excerpt.slice(idx + query.length)}
-                  </>
+                  <MatchExcerpt
+                    before={result.excerpt.slice(0, idx)}
+                    match={result.excerpt.slice(idx, idx + query.length)}
+                    after={result.excerpt.slice(idx + query.length)}
+                  />
                 )
               })()}
             </div>
@@ -86,6 +91,7 @@ export function FindReplacePanel({
   replace,
   scope,
   status,
+  preview,
   undoAvailable,
   inputRef,
   onFindChange,
@@ -101,6 +107,7 @@ export function FindReplacePanel({
   replace: string
   scope: 'scene' | 'manuscript'
   status: string
+  preview: { matches: FindReplaceMatch[]; message?: string }
   undoAvailable: boolean
   inputRef: RefObject<HTMLInputElement | null>
   onFindChange: (value: string) => void
@@ -171,7 +178,22 @@ export function FindReplacePanel({
           </button>
         )}
       </div>
-      <div id="fnr-status">{status}</div>
+      {status && <div id="fnr-status" role="status">{status}</div>}
+      {find.trim() && (
+        <section id="fnr-results" aria-label="Matches to replace">
+          {preview.matches.map(({ title, before, match, after }, index) => (
+            <div className="fnr-result" key={index}>
+              <div className="search-result-title" title={title}>{title}</div>
+              <div className="search-result-excerpt"><MatchExcerpt before={before} match={match} after={after} /></div>
+            </div>
+          ))}
+          {preview.message ? (
+            <div className="fnr-preview-message" role="status">{preview.message}</div>
+          ) : preview.matches.length === 0 && (
+            <div className="fnr-preview-message" role="status">No matches found</div>
+          )}
+        </section>
+      )}
     </div>
   )
 }
