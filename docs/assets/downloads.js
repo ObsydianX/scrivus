@@ -42,6 +42,11 @@ function renderMarkdown(container, markdown) {
     }
     if (pre) { pre.append(document.createTextNode(line + '\n')); continue; }
     if (!line.trim()) { list = paragraph = null; continue; }
+    if (/^\s*(?:#{1,6}\s*|---+\s*)$/.test(line)) {
+      if (container.childNodes.length && container.lastElementChild?.localName !== 'hr') container.append(node('hr'));
+      list = paragraph = null;
+      continue;
+    }
     const heading = line.match(/^(#{1,6})\s+(.+)/);
     const item = line.match(/^\s*(?:[-*+] |\d+\. )(.+)/);
     if (heading) {
@@ -66,15 +71,52 @@ function platform(name) {
   if (/\.(appimage|deb|rpm)$/i.test(name) || /linux.*\.(?:zip|tar\.gz)$/i.test(name)) return 'Linux';
   return null;
 }
-function architecture(name) {
-  if (/aarch64|arm64/i.test(name)) return 'ARM64 / Apple silicon';
-  if (/x86_64|amd64|x64/i.test(name)) return '64-bit Intel / AMD';
-  if (/i686|x86(?!_64)|ia32/i.test(name)) return '32-bit Intel / AMD';
-  return 'See filename for architecture';
-}
 function fileSize(bytes) {
   if (!Number.isFinite(bytes) || bytes < 0) return 'Size unavailable';
-  return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MiB' : Math.ceil(bytes / 1024) + ' KiB';
+  return Math.max(1, Math.round(bytes / 1000000)) + ' MB';
+}
+function chip(name) {
+  if (/aarch64|arm64/i.test(name)) return 'arm64';
+  if (/x86_64|amd64|x64/i.test(name)) return 'x64';
+  if (/i686|ia32|(?:^|_)x86(?:_|\.)/i.test(name)) return 'x86';
+  return 'other';
+}
+function formatLabel(asset, os) {
+  const name = asset.name;
+  const cpu = chip(name);
+  const suffix = cpu === 'arm64' ? ' (ARM64)' : cpu === 'x86' ? ' (32-bit)' : '';
+  if (os === 'Windows') return (/\.msi$/i.test(name) ? 'MSI installer (.msi)' : /\.msix$/i.test(name) ? 'Windows package (.msix)' : 'Windows installer (.exe)') + suffix;
+  if (os === 'macOS') return (cpu === 'arm64' ? 'Apple silicon' : cpu === 'x64' ? 'Intel' : 'Mac') + (/\.dmg$/i.test(name) ? ' disk image (.dmg)' : /\.pkg$/i.test(name) ? ' installer (.pkg)' : /\.zip$/i.test(name) ? ' archive (.zip)' : ' archive (.tar.gz)');
+  return (/\.deb$/i.test(name) ? 'Debian and Ubuntu (.deb)' : /\.rpm$/i.test(name) ? 'Fedora and openSUSE (.rpm)' : /\.appimage$/i.test(name) ? 'AppImage' : 'Linux archive') + suffix;
+}
+function renderPlatform(os, assets) {
+  const card = node('section', undefined, 'platform'); card.append(node('h2', os === 'macOS' ? 'Mac' : os));
+  const selected = new Set();
+  const options = os === 'Windows' ? [['Download for Windows', a => chip(a.name) === 'x64' && /-setup\.exe$/i.test(a.name), 'Open the file and follow the installer.']]
+    : os === 'macOS' ? [['Download for Apple silicon', a => chip(a.name) === 'arm64' && /\.dmg$/i.test(a.name)], ['Download for Intel Macs', a => chip(a.name) === 'x64' && /\.dmg$/i.test(a.name)]]
+    : [['Download for Linux', a => chip(a.name) === 'x64' && /\.appimage$/i.test(a.name), 'AppImage, for 64-bit Intel and AMD computers.']];
+  for (const [label, matches, help] of options) {
+    const asset = assets.find(matches); if (!asset) continue;
+    selected.add(asset);
+    const option = node('div', undefined, 'download-option');
+    const link = node('a', label, 'button' + (label.includes('Intel Macs') ? ' secondary' : '')); link.href = safeURL(asset.browser_download_url);
+    option.append(link, node('p', fileSize(asset.size) + (help ? '. ' + help : '.'))); card.append(option);
+  }
+  if (!assets.length) card.append(node('p', 'No compiled download is available for this platform in this release.'));
+  if (os === 'Windows') card.append(node('p', 'If Windows shows a blue warning, choose More info, then Run anyway.'));
+  if (os === 'macOS') {
+    card.append(node('p', 'Not sure which? Open the Apple menu and choose About This Mac. If it says “Chip”, pick Apple silicon.'));
+    const notice = node('p', 'Scrivus builds are not currently signed or notarized by Apple. macOS may display security warnings when opening the application. ', 'notice');
+    const help = node('a', 'See how to open it'); help.href = '#mac-help'; notice.append(help); card.append(notice);
+  }
+  if (os === 'Linux') card.append(node('p', 'Linux builds are currently untested. Compatibility and stability cannot be guaranteed.', 'notice'));
+  const others = assets.filter(a => !selected.has(a));
+  if (others.length) {
+    const details = node('details'); details.append(node('summary', 'Other formats')); const list = node('div', undefined, 'other-formats');
+    for (const asset of others) { const link = node('a', formatLabel(asset, os) + ' · ' + fileSize(asset.size)); link.href = safeURL(asset.browser_download_url); list.append(link); }
+    details.append(list); card.append(details);
+  }
+  return card;
 }
 function showStatus(message, retry = false) {
   const status = document.querySelector('#release-status');
@@ -94,22 +136,14 @@ async function loadRelease() {
     if (!response.ok) throw new Error(response.status === 403 || response.status === 429 ? 'GitHub’s public API limit has been reached.' : 'GitHub could not provide release information.');
     const release = await response.json();
     if (release.draft || release.prerelease || !release.tag_name || !Array.isArray(release.assets)) { showStatus('No published stable release is available yet.'); return; }
-    document.querySelector('#release-version').textContent = 'Scrivus ' + release.tag_name;
     const date = new Date(release.published_at);
-    document.querySelector('#release-date').textContent = 'Latest stable release' + (Number.isNaN(date.getTime()) ? '' : ' · Released ' + date.toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'}));
-    document.querySelector('#release-link').href = safeURL(release.html_url) || RELEASES;
+    const version = release.tag_name.replace(/^v/i, '');
+    document.querySelector('#release-date').textContent = 'Free, with no account. Version ' + version + (Number.isNaN(date.getTime()) ? '.' : ', released ' + date.toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric', timeZone:'UTC'}) + '.');
+    document.querySelector('#notes-heading').textContent = 'New in ' + version;
     const grid = document.querySelector('#download-assets'); grid.replaceChildren();
     for (const os of ['Windows', 'macOS', 'Linux']) {
-      const card = node('section', undefined, 'platform'); card.append(node('h3', os));
       const assets = release.assets.filter(a => typeof a.name === 'string' && platform(a.name) === os && a.state !== 'new' && safeURL(a.browser_download_url));
-      if (!assets.length) card.append(node('p', 'No compiled download is available for this platform in this release.'));
-      for (const asset of assets) {
-        const row = node('div', undefined, 'asset'); const link = node('a', asset.name); link.href = safeURL(asset.browser_download_url);
-        row.append(link, node('small', architecture(asset.name) + ' · ' + fileSize(asset.size))); card.append(row);
-      }
-      if (os === 'macOS') card.append(node('p', 'Scrivus builds are not currently signed or notarized by Apple. macOS may display security warnings when opening the application.', 'notice'));
-      if (os === 'Linux') card.append(node('p', 'Linux builds are currently untested. Compatibility and stability cannot be guaranteed.', 'notice'));
-      grid.append(card);
+      grid.append(renderPlatform(os, assets));
     }
     renderMarkdown(document.querySelector('#release-notes'), release.body || 'No release notes were provided. See the full project changelog below.');
     document.querySelector('#release-status').hidden = true;
@@ -118,4 +152,13 @@ async function loadRelease() {
     showStatus((error.name === 'AbortError' ? 'The request to GitHub timed out.' : error.message || 'Release information could not be loaded.') + ' You can download directly from GitHub Releases.', true);
   } finally { clearTimeout(timeout); }
 }
+const copyButton = document.querySelector('#copy-command');
+if (copyButton) copyButton.addEventListener('click', async () => {
+  const status = document.querySelector('#copy-status');
+  try {
+    await navigator.clipboard.writeText(document.querySelector('#mac-command').textContent);
+    status.textContent = 'Command copied.';
+    copyButton.textContent = 'Copied';
+  } catch { status.textContent = 'Could not copy. Select the command above and copy it manually.'; }
+});
 loadRelease();

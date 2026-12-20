@@ -76,10 +76,6 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: Scrivus v__VERSION__
-          releaseBody: |
-            Scrivus release build.
-
-            Download the installer for your operating system from the assets below.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
