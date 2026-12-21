@@ -553,15 +553,15 @@ export function AtlasView({
         </PanelFrame>
       </ToolbarFrame>
 
-      {activeMap && <WorkspaceViewControls className="atlas-view-dock" buttonClassName="atlas-tool-btn" label="Map view controls"
+      {activeMap && <WorkspaceViewControls className="atlas-view-dock" buttonClassName="atlas-tool-btn" label={t('controls.view.atlas')}
         zoom={activeMap.viewport.zoom}
         onZoomOut={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom - 0.12 })}
         onZoomIn={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom + 0.12 })}
         onReset={() => updateViewport({ x: activeMap.imageWidth / 2, y: activeMap.imageHeight / 2, zoom: 1 })}
         onFit={() => updateViewport(fitAtlasMap(activeMap.imageWidth, activeMap.imageHeight, canvasSize.width, canvasSize.height))}
-        fitLabel="Fit map"
+        fitLabel={t('controls.view.fitMap')}
       />}
-      {activeMap && imageSrc && <CanvasMinimap key={activeMap.id} className="atlas-minimap" label="Atlas minimap" storageKey="scrivus-atlas-minimap-collapsed" mapImage={{ src: imageSrc, width: activeMap.imageWidth, height: activeMap.imageHeight }} nodes={activeMap.markers.filter(marker => !activeHiddenMarkerKinds.has(marker.kind)).map(marker => {
+      {activeMap && imageSrc && <CanvasMinimap key={activeMap.id} className="atlas-minimap" label={t('controls.minimap.atlas')} storageKey="scrivus-atlas-minimap-collapsed" mapImage={{ src: imageSrc, width: activeMap.imageWidth, height: activeMap.imageHeight }} nodes={activeMap.markers.filter(marker => !activeHiddenMarkerKinds.has(marker.kind)).map(marker => {
         const size = Math.max(activeMap.imageWidth, activeMap.imageHeight) / 60
         return { id: marker.id, x: marker.x - size / 2, y: marker.y - size / 2, width: size, height: size, color: 'cyan' }
       })} edges={[]} selectedId={selectedMarkerId} viewport={activeMap.viewport} view={{ x: activeMap.viewport.x - canvasSize.width / activeMap.viewport.zoom / 2, y: activeMap.viewport.y - canvasSize.height / activeMap.viewport.zoom / 2, width: canvasSize.width / activeMap.viewport.zoom, height: canvasSize.height / activeMap.viewport.zoom }} onNavigate={updateViewport} />}

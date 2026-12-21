@@ -6,6 +6,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const result = await build({ entryPoints: ['src/localization/index.ts'], bundle: true, platform: 'node', format: 'esm', write: false })
 const { t, richText, defaultLocale } = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
 assert.equal(defaultLocale, 'en')
+const navigationBuild = await build({ entryPoints: ['src/navigationLabels.ts'], bundle: true, platform: 'node', format: 'esm', write: false })
+const { workspaceLabel } = await import('data:text/javascript;base64,' + Buffer.from(navigationBuild.outputFiles[0].text).toString('base64'))
+for (const [id, label] of Object.entries({ editor: 'Write', revision: 'Revise', outline: 'Outline', lorebook: 'Lore', mindmap: 'Canvas', atlas: 'Atlas' })) assert.equal(workspaceLabel(id), label)
+assert.equal(t('navigation.palette.sceneDetail', { chapter: 'User {name}', synopsis: '<literal synopsis>' }), 'User {name} · Scene · <literal synopsis>')
+assert.equal(t('navigation.workspaces.dock', { name: 'Lore' }), 'Lore (floating, Shift-click to dock)')
 const catalogBuild = await build({ entryPoints: ['src/localization/en.ts'], bundle: true, platform: 'node', format: 'esm', write: false })
 const { en } = await import('data:text/javascript;base64,' + Buffer.from(catalogBuild.outputFiles[0].text).toString('base64'))
 for (const [key, value] of Object.entries(en)) {

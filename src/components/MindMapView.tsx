@@ -1,4 +1,5 @@
 import { WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
+import { t } from '../localization'
 import { PopupOverlay } from './Overlay'
 import { PanelFrame, ToolbarFrame } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -697,13 +698,13 @@ export function MindMapView({
 
       <div id="mindmap-canvas-wrap" ref={canvasRef}>
         <CanvasMinimap nodes={minimapNodes} edges={map.edges} viewport={viewport} view={{ x: viewX, y: viewY, width: viewWidth, height: viewHeight }} selectedId={selectedNodeId} onNavigate={updateViewport} />
-        <WorkspaceViewControls className="canvas-zoom-dock" buttonClassName="mindmap-tool-btn" label="Canvas view controls"
+        <WorkspaceViewControls className="canvas-zoom-dock" buttonClassName="mindmap-tool-btn" label={t('controls.view.canvas')}
           zoom={viewport.zoom}
           onZoomOut={() => updateViewport({ ...viewport, zoom: viewport.zoom - 0.1 })}
           onZoomIn={() => updateViewport({ ...viewport, zoom: viewport.zoom + 0.1 })}
           onReset={() => updateViewport({ x: 0, y: 0, zoom: 1 })}
           onFit={() => updateViewport(fitCanvasBounds(getCanvasBounds(minimapNodes), canvasSize.width, canvasSize.height))}
-          fitLabel="Fit all nodes" fitDisabled={!map.nodes.length}
+          fitLabel={t('controls.view.fitNodes')} fitDisabled={!map.nodes.length}
         />
         {map.nodes.length === 0 && (
           <div className="mindmap-empty">

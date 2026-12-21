@@ -1,4 +1,5 @@
 import { t, richText } from './localization'
+import { workspaceLabel } from './navigationLabels'
 import { ModalOverlay, PopupOverlay, OverlayHost } from './components/Overlay'
 import { deleteLoreEntryImages } from './storage'
 import { createLoreImageValue, getLoreImageFullWidth, getLoreImageIgnoreEntryCrop, shouldHideLoreImageInEntry } from './loreImages'
@@ -6597,8 +6598,8 @@ export default function App() {
         <button
           className="theme-menu-trigger"
           onClick={openThemeMenu}
-          title="Theme"
-          aria-label="Theme"
+          title={t('navigation.theme.title')}
+          aria-label={t('navigation.theme.title')}
           aria-expanded={themeMenuOpen}
         >
           <span className="theme-menu-trigger-swatches" aria-hidden="true">
@@ -6613,7 +6614,7 @@ export default function App() {
               <div
                 key={columnIndex === 0 ? 'dark' : 'light'}
                 className="theme-menu-column"
-                aria-label={columnIndex === 0 ? 'Dark themes' : 'Light themes'}
+                aria-label={t(columnIndex === 0 ? 'navigation.theme.dark' : 'navigation.theme.light')}
               >
                 {themes.map(theme => (
                   <button
@@ -6647,15 +6648,15 @@ export default function App() {
         ? ' failed'
         : ''
     const title = welcomeUpdateStatus.status === 'available'
-      ? 'Update Available'
+      ? t('navigation.updates.available')
       : welcomeUpdateStatus.status === 'current'
-        ? 'Latest Version Up to Date'
+        ? t('navigation.updates.current')
         : welcomeUpdateStatus.status === 'checking'
-          ? 'Checking for Updates'
-          : 'Update Check Unavailable'
+          ? t('navigation.updates.checking')
+          : t('navigation.updates.failed')
     const versionText = welcomeUpdateStatus.status === 'available'
-      ? `Scrivus ${welcomeUpdateStatus.currentVersion} -> ${welcomeUpdateStatus.latestVersion}`
-      : `Scrivus Version ${welcomeUpdateStatus.currentVersion}`
+      ? t('navigation.updates.versions', { current: welcomeUpdateStatus.currentVersion, latest: welcomeUpdateStatus.latestVersion })
+      : t('navigation.updates.version', { current: welcomeUpdateStatus.currentVersion })
 
     const content = (
       <>
@@ -7568,7 +7569,7 @@ export default function App() {
   // ───────────────────────────────────────────────────────────────────────────
   if (!startupLoaded) {
     return (
-      <div id="app" className="app-startup" aria-label="Loading Scrivus">
+      <div id="app" className="app-startup" aria-label={t('navigation.welcome.loading')}>
         <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
         {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
         <OverlayHost />
@@ -7588,26 +7589,26 @@ export default function App() {
 
         <div className="welcome-scroll">
           <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
-          <p className="welcome-label">No project open</p>
+          <p className="welcome-label">{t('navigation.welcome.noProject')}</p>
           <div className={`welcome-action-stack${recentProjects.length ? ' welcome-actions-spaced' : ''}`}>
             <div className="welcome-actions">
               <button className="welcome-btn" onClick={startNewProject}>
-                <i className="ti ti-folder-plus" aria-hidden="true" /> New project
+                <i className="ti ti-folder-plus" aria-hidden="true" /> {t('navigation.welcome.newProject')}
               </button>
               <button className="welcome-btn" onClick={openProject}>
-                <i className="ti ti-folder-open" aria-hidden="true" /> Open project
+                <i className="ti ti-folder-open" aria-hidden="true" /> {t('navigation.welcome.openProject')}
               </button>
               <button className="welcome-btn" onClick={startImportWordDoc}>
-                <i className="ti ti-file-import" aria-hidden="true" /> Import from Word Doc
+                <i className="ti ti-file-import" aria-hidden="true" /> {t('navigation.welcome.importWord')}
               </button>
               <button className="welcome-btn" onClick={() => { void openReviewPackage() }}>
-                <i className="ti ti-file-check" aria-hidden="true" /> Open review package
+                <i className="ti ti-file-check" aria-hidden="true" /> {t('navigation.welcome.openReview')}
               </button>
             </div>
           </div>
           {recentProjects.length > 0 && (
             <div className="welcome-recent">
-              <p className="welcome-recent-heading">Recent projects</p>
+              <p className="welcome-recent-heading">{t('navigation.welcome.recent')}</p>
               <div className="welcome-recent-list">
                 {recentProjects.map(r => (
                   <button key={r.path} className="welcome-recent-item" onClick={() => openProjectByPath(r.path)}>
@@ -7730,27 +7731,28 @@ export default function App() {
         />
       })}
       <div id="menubar" className="workspace-header">
-        <span className="project-title" title={project.name}><i className="ti ti-feather" aria-hidden="true" />{project.name}{reviewPackage && <span className="review-mode-label">Review</span>}</span>
+        <span className="project-title" title={project.name}><i className="ti ti-feather" aria-hidden="true" />{project.name}{reviewPackage && <span className="review-mode-label">{t('navigation.workspaces.review')}</span>}</span>
         <div className="app-menus"><MenuBarMenus /></div>
-        <nav className="workspace-navigation" aria-label="Workspaces">
+        <nav className="workspace-navigation" aria-label={t('navigation.workspaces.label')}>
           {([
-            ['editor', 'Write', 'ti-pencil'],
-            ['revision', 'Revise', 'ti-message-circle'],
-            ['outline', 'Outline', 'ti-list-details'],
-            ['lorebook', 'Lore', 'ti-book-2'],
-            ['mindmap', 'Canvas', 'ti-git-fork'],
-            ['atlas', 'Atlas', 'ti-map-2'],
-          ] as const).filter(([id]) => !reviewPackage || id === 'outline' || id === 'revision').map(([id, label, icon]) => {
+            ['editor', 'ti-pencil'],
+            ['revision', 'ti-message-circle'],
+            ['outline', 'ti-list-details'],
+            ['lorebook', 'ti-book-2'],
+            ['mindmap', 'ti-git-fork'],
+            ['atlas', 'ti-map-2'],
+          ] as const).filter(([id]) => !reviewPackage || id === 'outline' || id === 'revision').map(([id, icon]) => {
+            const label = workspaceLabel(id)
             const canFloat = isTauri() && isFloatingWorkspace(id)
             const detached = canFloat && Boolean(floating.current(id))
-            const title = detached ? `${label} (floating, Shift-click to dock)`
-              : canFloat ? `${label} (Shift-click to float)` : label
+            const title = detached ? t('navigation.workspaces.dock', { name: label })
+              : canFloat ? t('navigation.workspaces.float', { name: label }) : label
             return (
               <button
                 key={id}
                 type="button"
                 className={detached ? 'workspace-detached' : workspace === id ? 'active' : ''}
-                aria-label={detached ? `${label} (floating)` : label}
+                aria-label={detached ? t('navigation.workspaces.floating', { name: label }) : label}
                 aria-current={workspace === id && !detached ? 'page' : undefined}
                 aria-keyshortcuts={canFloat ? 'Shift+Enter' : undefined}
                 onClick={event => {
@@ -7777,21 +7779,21 @@ export default function App() {
           {reviewPackage ? (reviewPackageBusy ? 'working...' : '') : saveLabel}
         </span>
         <CommandPalette items={[
-          ...(['editor', 'revision', 'outline', 'lorebook', 'mindmap', 'atlas'] as const).filter(id => !reviewPackage || id === 'revision' || id === 'outline').map(id => ({ id: `workspace-${id}`, label: ({ editor: 'Write', revision: 'Revise', outline: 'Outline', lorebook: 'Lore', mindmap: 'Canvas', atlas: 'Atlas' })[id], detail: 'Workspace', icon: 'ti-layout', run: () => handleWorkspaceChange(id) })),
-          ...outlineRows.filter(row => row.type === 'scene').map(row => ({ id: `scene-${row.id}`, label: row.title, detail: `${row.chapter} · Scene · ${row.metadata?.synopsis || ''}`, icon: 'ti-file-text', run: () => { if (reviewPackage) { setWorkspace('revision'); void selectRevisionDoc(row.id) } else { void openOutlineScene(row.id) } } })),
-          ...(!reviewPackage ? loreBook.categories.flatMap(category => category.entries.map(entry => ({ id: `lore-${category.id}-${entry.id}`, label: entry.name, detail: `${category.name} · Lore · ${entry.keywords?.join(' ') || ''}`, icon: 'ti-book-2', run: () => openLoreEntryById(category.id, entry.id) }))) : []),
+          ...(['editor', 'revision', 'outline', 'lorebook', 'mindmap', 'atlas'] as const).filter(id => !reviewPackage || id === 'revision' || id === 'outline').map(id => ({ id: `workspace-${id}`, label: workspaceLabel(id), detail: t('navigation.palette.workspace'), icon: 'ti-layout', run: () => handleWorkspaceChange(id) })),
+          ...outlineRows.filter(row => row.type === 'scene').map(row => ({ id: `scene-${row.id}`, label: row.title, detail: t('navigation.palette.sceneDetail', { chapter: row.chapter, synopsis: row.metadata?.synopsis || '' }), icon: 'ti-file-text', run: () => { if (reviewPackage) { setWorkspace('revision'); void selectRevisionDoc(row.id) } else { void openOutlineScene(row.id) } } })),
+          ...(!reviewPackage ? loreBook.categories.flatMap(category => category.entries.map(entry => ({ id: `lore-${category.id}-${entry.id}`, label: entry.name, detail: t('navigation.palette.loreDetail', { category: category.name, keywords: entry.keywords?.join(' ') || '' }), icon: 'ti-book-2', run: () => openLoreEntryById(category.id, entry.id) }))) : []),
         ]} />
         <div className="workspace-focus-slot">
           {workspace === 'editor' && (
             <button
               type="button"
               className="workspace-focus-button"
-              title="Focus mode"
+              title={t('navigation.focus.title')}
               aria-pressed={focusMode}
               onClick={() => setFocusMode(true)}
             >
               <i className="ti ti-arrows-maximize" aria-hidden="true" />
-              <span>Focus</span>
+              <span>{t('navigation.focus.label')}</span>
             </button>
           )}
         </div>

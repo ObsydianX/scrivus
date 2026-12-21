@@ -33,6 +33,7 @@
     "check:localization": "node scripts/check-localization.mjs",
     "check:dialog-cleanup": "node scripts/check-dialog-cleanup.mjs",
     "check:remaining-dialogs": "node scripts/check-remaining-dialogs.mjs",
+    "check:navigation": "node scripts/check-navigation.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

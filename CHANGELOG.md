@@ -4,6 +4,8 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Localized navigation menus, welcome/update-indicator text, workspace switching and float/dock hints, command-palette controls/details, quick-theme labels, and shared view/minimap/image controls. Workspace names share one label mapping; IDs, shortcuts, and actions are unchanged. English remains the default.
+
 - Changed: Localized Draft Comparison, Word Cloud, Lore Presence, and Atlas import/replace/delete dialog text, tooltips, accessibility labels, and plural summaries in the English catalog. English remains the default; user-authored text and stored identifiers are preserved.
 
 - Changed: Finished fixed dialog/context-menu styling cleanup: menu separators and destructive states, preview indentation, Lore popup readiness, and Save-button presentation are CSS-owned. Expanded English localization to dialog components and shared tab, Binder, spellcheck, and editor menus, including local option/accessibility labels.

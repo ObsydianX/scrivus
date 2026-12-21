@@ -1,3 +1,4 @@
+import { t } from '../localization'
 import { useRef, useState, type PointerEvent } from 'react'
 import type { MindMapEdge, MindMapViewport } from '../types'
 import { MIN_CANVAS_ZOOM, MAX_CANVAS_ZOOM } from '../constants'
@@ -16,7 +17,7 @@ export function fitCanvasBounds(bounds: CanvasBounds, width: number, height: num
   return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, zoom: Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, Math.min(Math.max(1, width - 128) / bounds.width, Math.max(1, height - 128) / bounds.height))) }
 }
 
-export function CanvasMinimap({ nodes, edges, viewport, view, selectedId, onNavigate, mapImage, label = 'Canvas minimap', storageKey = 'scrivus-canvas-minimap-collapsed', className = '' }: { nodes: MiniNode[]; edges: MindMapEdge[]; viewport: MindMapViewport; view: CanvasBounds; selectedId: string | null; onNavigate: (viewport: MindMapViewport) => void; mapImage?: { src: string; width: number; height: number }; label?: string; storageKey?: string; className?: string }) {
+export function CanvasMinimap({ nodes, edges, viewport, view, selectedId, onNavigate, mapImage, label = t('controls.minimap.canvas'), storageKey = 'scrivus-canvas-minimap-collapsed', className = '' }: { nodes: MiniNode[]; edges: MindMapEdge[]; viewport: MindMapViewport; view: CanvasBounds; selectedId: string | null; onNavigate: (viewport: MindMapViewport) => void; mapImage?: { src: string; width: number; height: number }; label?: string; storageKey?: string; className?: string }) {
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem(storageKey) === '1' } catch { return false }
   })
@@ -37,8 +38,8 @@ export function CanvasMinimap({ nodes, edges, viewport, view, selectedId, onNavi
       const next = !value
       try { localStorage.setItem(storageKey, next ? '1' : '0') } catch { /* Session preference still works. */ }
       return next
-    })}><i className="ti ti-map" aria-hidden="true" /><span>Minimap</span><i className={`ti ti-chevron-${collapsed ? 'up' : 'down'}`} aria-hidden="true" /></button>
-    {!collapsed && <svg viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`} role="group" aria-label={`${label}. Click or drag to navigate; arrow keys pan.`} tabIndex={0}
+    })}><i className="ti ti-map" aria-hidden="true" /><span>{t("controls.minimap.minimap")}</span><i className={`ti ti-chevron-${collapsed ? 'up' : 'down'}`} aria-hidden="true" /></button>
+    {!collapsed && <svg viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`} role="group" aria-label={t('controls.minimap.instructions', { label })} tabIndex={0}
       onPointerDown={event => {
         if (event.button !== 0) return
         const matrix = event.currentTarget.getScreenCTM()

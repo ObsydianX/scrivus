@@ -1,3 +1,4 @@
+import { t } from '../localization'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { ToolbarFrame } from './PanelFrame'
 
@@ -19,10 +20,10 @@ export function WorkspaceViewControls({
 }) {
   return (
     <ToolbarFrame className={`workspace-view-controls ${className}`} role="toolbar" aria-label={label}>
-      <button className={buttonClassName} onClick={onZoomOut} title="Zoom out" aria-label="Zoom out"><i className="ti ti-minus" aria-hidden="true" /></button>
+      <button className={buttonClassName} onClick={onZoomOut} title={t("controls.view.zoom.out")} aria-label={t("controls.view.zoom.out")}><i className="ti ti-minus" aria-hidden="true" /></button>
       <span>{Math.round(zoom * 100)}%</span>
-      <button className={buttonClassName} onClick={onZoomIn} title="Zoom in" aria-label="Zoom in"><i className="ti ti-plus" aria-hidden="true" /></button>
-      <button className={buttonClassName} onClick={onReset} title="Reset view" aria-label="Reset view"><i className="ti ti-focus-centered" aria-hidden="true" /></button>
+      <button className={buttonClassName} onClick={onZoomIn} title={t("controls.view.zoom.in")} aria-label={t("controls.view.zoom.in")}><i className="ti ti-plus" aria-hidden="true" /></button>
+      <button className={buttonClassName} onClick={onReset} title={t("controls.view.reset.view")} aria-label={t("controls.view.reset.view")}><i className="ti ti-focus-centered" aria-hidden="true" /></button>
       <button className={buttonClassName} disabled={fitDisabled} onClick={onFit} title={fitLabel} aria-label={fitLabel}><i className="ti ti-maximize" aria-hidden="true" /></button>
     </ToolbarFrame>
   )

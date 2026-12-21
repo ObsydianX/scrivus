@@ -11,10 +11,29 @@ backup dialogs, Compile, Project Settings (including its variables panel),
 Preferences, Styles, New Project, Lore template/entry editors, and the shared
 tab/Binder/spellcheck/editor context menus. This includes their local display-only
 option labels, tooltips, placeholders, and accessibility text. It does not migrate
-the rest of the workspaces, App's main navigation, native/Rust messages, or the
+the rest of the workspaces, native/Rust messages, or the
 dynamic error/status messages produced by unrelated application services. Shared
 controls supplied by other modules remain a separate localization boundary.
 There is no language selector or browser-language detection in this pass.
+
+Navigation coverage now includes AppMenus, welcome/startup and update-indicator
+text, workspace tab labels and float/dock hints, quick-theme labels, Focus, and
+the command palette. Workspace display names are shared through navigationLabels.ts;
+palette scene/Lore details use complete messages around user-authored values.
+Shared controls include zoom/reset/fit labels, Canvas/Atlas view-control labels,
+minimap labels/instructions, and missing/view-image controls. Workspace field
+labels, status descriptions and other caller-supplied control text remain part of
+their respective workspace passes. Workspace IDs, icon identifiers, shortcuts,
+storage keys, actions, recent project names/paths, and user search data retain
+their existing values. The update indicator still performs its existing action;
+this pass does not implement an updater.
+
+`npm run check:navigation` compares 13 menu/palette/shared-control states with
+components at 59bce00 across three themes (39 comparisons), including disabled and
+review-mode menu states. It also checks the real isolated welcome screen, menu
+callbacks, Ctrl+K/filter/Enter behavior, zoom/reset/fit callback routing, disabled
+Fit, minimap keyboard panning/collapse, and missing-image replacement. The check
+opens no user project files and captures no screenshots.
 
 Additional dialog coverage includes Draft Comparison, Word Cloud (including
 loading/failure/empty states, occurrences and hidden-word controls), Lore Presence,
