@@ -1,3 +1,4 @@
+import { WorkspaceHeader, WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay, ModalOverlay } from './Overlay'
 import { ToolbarFrame } from './PanelFrame'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -488,23 +489,20 @@ export function AtlasView({
         <div className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label="Selected place">
           {selectedMarker && (
             <>
-              <header><span>{getMarkerKind(selectedMarker.kind).label}</span><h2>{selectedMarker.label || 'Unnamed place'}</h2><button className="atlas-tool-btn" title="Close place card" aria-label="Close place card" onClick={() => setSelectedMarkerId(null)}><i className="ti ti-x" aria-hidden="true" /></button></header>
-              <label className="atlas-field">
-                <span>Label</span>
+              <WorkspaceHeader layout="stacked"><span>{getMarkerKind(selectedMarker.kind).label}</span><h2>{selectedMarker.label || 'Unnamed place'}</h2><button className="atlas-tool-btn" title="Close place card" aria-label="Close place card" onClick={() => setSelectedMarkerId(null)}><i className="ti ti-x" aria-hidden="true" /></button></WorkspaceHeader>
+              <WorkspaceField label="Label" className="atlas-field">
                 <input value={selectedMarker.label} onChange={event => updateMarker(selectedMarker.id, { label: event.target.value })} />
-              </label>
-              <label className="atlas-field atlas-field-short">
-                <span>Type</span>
+              </WorkspaceField>
+              <WorkspaceField label="Type" className="atlas-field atlas-field-short">
                 <select value={selectedMarker.kind} onChange={event => updateMarker(selectedMarker.id, { kind: event.target.value as AtlasMarkerKind })}>
                   {MARKER_KINDS.map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
                 </select>
-              </label>
-              <label className="atlas-field atlas-field-short">
-                <span>Visibility</span>
+              </WorkspaceField>
+              <WorkspaceField label="Visibility" className="atlas-field atlas-field-short">
                 <select value={selectedMarker.visibility} onChange={event => updateMarker(selectedMarker.id, { visibility: event.target.value as AtlasMarkerVisibility })}>
                   {VISIBILITY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
-              </label>
+              </WorkspaceField>
               <div className="atlas-toolbar-spacer" />
               {selectedMarkerLoreLink ? (
                 <section className="atlas-linked-lore">
@@ -554,13 +552,14 @@ export function AtlasView({
         </div>
       </ToolbarFrame>
 
-      {activeMap && <div className="atlas-view-dock" role="toolbar" aria-label="Map view controls">
-        <button className="atlas-tool-btn" onClick={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom - 0.12 })} title="Zoom out" aria-label="Zoom out"><i className="ti ti-minus" aria-hidden="true" /></button>
-        <span>{Math.round(activeMap.viewport.zoom * 100)}%</span>
-        <button className="atlas-tool-btn" onClick={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom + 0.12 })} title="Zoom in" aria-label="Zoom in"><i className="ti ti-plus" aria-hidden="true" /></button>
-        <button className="atlas-tool-btn" onClick={() => updateViewport({ x: activeMap.imageWidth / 2, y: activeMap.imageHeight / 2, zoom: 1 })} title="Reset view" aria-label="Reset view"><i className="ti ti-focus-centered" aria-hidden="true" /></button>
-        <button className="atlas-tool-btn" onClick={() => updateViewport(fitAtlasMap(activeMap.imageWidth, activeMap.imageHeight, canvasSize.width, canvasSize.height))} title="Fit map" aria-label="Fit map"><i className="ti ti-maximize" aria-hidden="true" /></button>
-      </div>}
+      {activeMap && <WorkspaceViewControls className="atlas-view-dock" buttonClassName="atlas-tool-btn" label="Map view controls"
+        zoom={activeMap.viewport.zoom}
+        onZoomOut={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom - 0.12 })}
+        onZoomIn={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom + 0.12 })}
+        onReset={() => updateViewport({ x: activeMap.imageWidth / 2, y: activeMap.imageHeight / 2, zoom: 1 })}
+        onFit={() => updateViewport(fitAtlasMap(activeMap.imageWidth, activeMap.imageHeight, canvasSize.width, canvasSize.height))}
+        fitLabel="Fit map"
+      />}
       {activeMap && imageSrc && <CanvasMinimap key={activeMap.id} className="atlas-minimap" label="Atlas minimap" storageKey="scrivus-atlas-minimap-collapsed" mapImage={{ src: imageSrc, width: activeMap.imageWidth, height: activeMap.imageHeight }} nodes={activeMap.markers.filter(marker => !activeHiddenMarkerKinds.has(marker.kind)).map(marker => {
         const size = Math.max(activeMap.imageWidth, activeMap.imageHeight) / 60
         return { id: marker.id, x: marker.x - size / 2, y: marker.y - size / 2, width: size, height: size, color: 'cyan' }
@@ -578,12 +577,12 @@ export function AtlasView({
             if (activeMap) setMapSelectorMenu({ x: event.clientX, y: event.clientY })
           }}
         >
-          <div className="atlas-sidebar-toggle">
+          <WorkspaceHeader className="atlas-sidebar-toggle">
             <span>Places</span>
             <button title={sidebarOpen ? 'Collapse Atlas binder' : 'Expand Atlas binder'} aria-label={sidebarOpen ? 'Collapse Atlas binder' : 'Expand Atlas binder'} aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(open => !open)}>
               <i className={sidebarOpen ? 'ti ti-chevrons-left' : 'ti ti-chevrons-right'} aria-hidden="true" />
             </button>
-          </div>
+          </WorkspaceHeader>
           <label className="atlas-map-overlay-picker">
             <span>Map</span>
             {activeMap && renamingMapId === activeMap.id ? (

@@ -109,3 +109,31 @@ Counts are an audit snapshot, not a requirement to move every inline attribute.
 Pointer coordinates, measured bounds, crop positions, user-specified colors, zoom,
 and calculated CSS variables remain runtime inputs. Fixed appearance and state
 variants should be expressed in `App.css` rather than repeated inline objects.
+
+## Workspace-internal panel audit
+
+`src/components/WorkspaceControls.tsx` shares the view-control dock, labeled fields,
+and row/stacked content headers. Their presentation belongs to `App.css`. The
+components keep native toolbar, header, label, input, and button semantics without
+adding intermediate layout wrappers.
+
+| Workspace | Shared pieces | Specialized pieces retained |
+| --- | --- | --- |
+| Lore | Entry-browser header frame | Category navigation, entry grouping, detail layout, hierarchy, presence chart, rich field content |
+| Canvas | Zoom/reset/fit dock and selection-property fields | Graph gestures, edge routing, node editing, color legend, minimap, fit calculation and zoom bounds |
+| Atlas | Zoom/reset/fit dock, place fields, Places header and stacked place-card header | Map selection, marker gestures, image sampling, Lore links, minimap, fit calculation and zoom bounds |
+
+Canvas retains its 0.1 zoom step and origin reset. Atlas retains its 0.12 step and
+image-center reset. Each supplies its own fit action. Canvas disables Fit when
+there are no nodes; Atlas renders the dock only when a map is active.
+
+These panels have different responsibilities and should not be forced into one
+large configurable component. Share repeated structure and controls; keep graph,
+map, and Lore behavior in their existing workspace components. Shell responsive
+policy remains in `workspaceLayout.ts`; measuring a canvas for its own content is
+a workspace responsibility.
+
+`npm run check:workspaces` verifies shared control callback routing, disabled Fit,
+zoom display, and implicit input labels in a temporary fixture, then captures Lore,
+Canvas, and Atlas screenshots. It uses the same development WebView connection as
+the other browser checks and does not save project data from its fixture.

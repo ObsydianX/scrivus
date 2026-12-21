@@ -11,6 +11,7 @@ All notable Scrivus changes are tracked here.
 - Developer: Added a development-only layer inspector (Ctrl+Alt+Shift+L) and layout regression checks with screenshot capture.
 - Changed: Centralized overlay stacking in App.css and added a shared overlay host for dialogs, context menus, and hints. Popups follow their owning dialog's layer, and workspace containers no longer clip global overlays.
 - Developer: Extended layer inspection to menus, dialogs, and hints; added overlay regression checks and documented remaining inline-style cleanup candidates.
+- Changed: Shared Canvas and Atlas view-control docks and property fields, plus workspace content-header frames. Preserved each workspace's zoom, reset, fit, and editing behavior while consolidating their styling in App.css.
 
 ## 0.3.5
 

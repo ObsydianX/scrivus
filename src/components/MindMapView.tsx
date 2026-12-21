@@ -1,3 +1,4 @@
+import { WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay } from './Overlay'
 import { ToolbarFrame } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -625,36 +626,31 @@ export function MindMapView({
         <div className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label="Selection properties">
           {selectedNode ? (
             <>
-              <label className="mindmap-field mindmap-field-short">
-                <span>Kind</span>
+              <WorkspaceField label="Kind" className="mindmap-field mindmap-field-short">
                 <select value={selectedNode.kind} onChange={event => updateNode(selectedNode.id, { kind: event.target.value as MindMapNodeKind })}>
                   {NODE_KINDS.map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
                 </select>
-              </label>
-              <label className="mindmap-field mindmap-field-short">
-                <span>Color</span>
+              </WorkspaceField>
+              <WorkspaceField label="Color" className="mindmap-field mindmap-field-short">
                 <select value={selectedNode.color} onChange={event => updateNode(selectedNode.id, { color: event.target.value as MindMapNodeColor })}>
                   {NODE_COLORS.map(color => <option key={color.value} value={color.value}>{getColorLabel(color.value)}</option>)}
                 </select>
-              </label>
-              <label className="mindmap-field mindmap-field-color-label">
-                <span>Label</span>
+              </WorkspaceField>
+              <WorkspaceField label="Label" className="mindmap-field mindmap-field-color-label">
                 <input
                   value={map.colorLabels?.[selectedNode.color] ?? ''}
                   placeholder={getDefaultColorLabel(selectedNode.color)}
                   onChange={event => updateColorLabel(selectedNode.color, event.target.value)}
                 />
-              </label>
-              <label className="mindmap-field mindmap-field-title">
-                <span>Title</span>
+              </WorkspaceField>
+              <WorkspaceField label="Title" className="mindmap-field mindmap-field-title">
                 <input
                   value={selectedNode.title ?? ''}
                   placeholder="Node title"
                   onChange={event => updateNode(selectedNode.id, { title: event.target.value })}
                 />
-              </label>
-              <label className="mindmap-field">
-                <span>Scene</span>
+              </WorkspaceField>
+              <WorkspaceField label="Scene" className="mindmap-field">
                 <select
                   value={selectedNode.linkedSceneId ?? ''}
                   onChange={event => updateNode(selectedNode.id, {
@@ -665,7 +661,7 @@ export function MindMapView({
                   <option value="">Unlinked</option>
                   {scenes.map(scene => <option key={scene.id} value={scene.id}>{getSceneLabel(scene)}</option>)}
                 </select>
-              </label>
+              </WorkspaceField>
               <button className="mindmap-tool-btn" onClick={() => connectNode(selectedNode.id)} title="Connect selected node">
                 <i className="ti ti-route" aria-hidden="true" />
                 <span>{connectionStartId === selectedNode.id ? 'Pick target' : 'Connect'}</span>
@@ -701,13 +697,14 @@ export function MindMapView({
 
       <div id="mindmap-canvas-wrap" ref={canvasRef}>
         <CanvasMinimap nodes={minimapNodes} edges={map.edges} viewport={viewport} view={{ x: viewX, y: viewY, width: viewWidth, height: viewHeight }} selectedId={selectedNodeId} onNavigate={updateViewport} />
-        <div className="canvas-zoom-dock" role="toolbar" aria-label="Canvas view controls">
-          <button className="mindmap-tool-btn" onClick={() => updateViewport({ ...viewport, zoom: viewport.zoom - 0.1 })} title="Zoom out" aria-label="Zoom out"><i className="ti ti-minus" aria-hidden="true" /></button>
-          <span>{Math.round(viewport.zoom * 100)}%</span>
-          <button className="mindmap-tool-btn" onClick={() => updateViewport({ ...viewport, zoom: viewport.zoom + 0.1 })} title="Zoom in" aria-label="Zoom in"><i className="ti ti-plus" aria-hidden="true" /></button>
-          <button className="mindmap-tool-btn" onClick={() => updateViewport({ x: 0, y: 0, zoom: 1 })} title="Reset view" aria-label="Reset view"><i className="ti ti-focus-centered" aria-hidden="true" /></button>
-          <button className="mindmap-tool-btn" disabled={!map.nodes.length} onClick={() => updateViewport(fitCanvasBounds(getCanvasBounds(minimapNodes), canvasSize.width, canvasSize.height))} title="Fit all nodes" aria-label="Fit all nodes"><i className="ti ti-maximize" aria-hidden="true" /></button>
-        </div>
+        <WorkspaceViewControls className="canvas-zoom-dock" buttonClassName="mindmap-tool-btn" label="Canvas view controls"
+          zoom={viewport.zoom}
+          onZoomOut={() => updateViewport({ ...viewport, zoom: viewport.zoom - 0.1 })}
+          onZoomIn={() => updateViewport({ ...viewport, zoom: viewport.zoom + 0.1 })}
+          onReset={() => updateViewport({ x: 0, y: 0, zoom: 1 })}
+          onFit={() => updateViewport(fitCanvasBounds(getCanvasBounds(minimapNodes), canvasSize.width, canvasSize.height))}
+          fitLabel="Fit all nodes" fitDisabled={!map.nodes.length}
+        />
         {map.nodes.length === 0 && (
           <div className="mindmap-empty">
             <i className="ti ti-git-fork" aria-hidden="true" />

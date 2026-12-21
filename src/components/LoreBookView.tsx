@@ -1,3 +1,4 @@
+import { WorkspaceHeader } from './WorkspaceControls'
 import { ModalOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -201,11 +202,11 @@ export function LoreBookView(props: LoreBookViewProps) {
         <footer className="lore-presence-footer"><button className="lore-nav-row" onClick={props.onOpenPresence}><i className="ti ti-chart-bar" aria-hidden="true" />Presence chart</button></footer>
       </nav>
       <section className="lore-entry-browser" aria-label="Lore entries">
-        <header><h2>{search ? 'Search results' : category?.name || 'Entries'}</h2>{category && <>
+        <WorkspaceHeader><h2>{search ? 'Search results' : category?.name || 'Entries'}</h2>{category && <>
           <button title="Edit category" aria-label="Edit category" onClick={() => props.onEditCategory(category)}><i className="ti ti-edit" aria-hidden="true" /></button>
           <button title={canShowHierarchy ? 'Show hierarchy' : 'Hierarchy requires nested subcategories'} aria-label="Show hierarchy" disabled={!canShowHierarchy} onClick={() => setHierarchyCategoryId(category.id)}><i className="ti ti-hierarchy" aria-hidden="true" /></button>
           <button className="lore-add-entry" title="Add entry" aria-label="Add entry" onClick={props.onNewEntry}><i className="ti ti-plus" aria-hidden="true" /></button>
-        </>}</header>
+        </>}</WorkspaceHeader>
         <div className="lore-entry-browser-scroll">
           {groups.map(group => <section key={`${group.cat.id}:${group.id}`} className={`lorebook-entry-group-${group.color}`}>
             <h3><span className="lore-subcategory-dot" aria-hidden="true" />{search ? `${group.cat.name} / ` : ''}{group.name}</h3>
