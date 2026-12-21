@@ -35,20 +35,20 @@ body,
 
 :root,
 :root[data-theme='dark'] {
-  --app-bg: #1e1e1e;
-  --panel-bg: #252526;
-  --panel-bg-2: #2d2d2d;
-  --editor-bg: #1e1e1e;
-  --editor-paper: #1e1e1e;
-  --text-main: #d4d4d4;
-  --text-muted: #858585;
-  --text-soft: #cccccc;
-  --border-main: #131313;
-  --border-soft: #494949;
-  --accent: #094771;
-  --accent-text: #ffffff;
+  --app-bg: #131417;
+  --panel-bg: #17181c;
+  --panel-bg-2: #23252b;
+  --editor-bg: #131417;
+  --editor-paper: #131417;
+  --text-main: #e8e4da;
+  --text-muted: #aaa69e;
+  --text-soft: #cdc9c0;
+  --border-main: #292b31;
+  --border-soft: #3a3d45;
+  --accent: #77cbbd;
+  --accent-text: #10221f;
   --danger: #cc8888;
-  --input-bg: #1e1e1e;
+  --input-bg: #141519;
   --status-bg: #007acc;
   --status-border: #005a9e;
   --status-text: #ffffff;
@@ -11681,19 +11681,7 @@ button.welcome-update-notice:focus-visible {
 /* Shared visual foundation. Prose continues to use the project's style settings. */
 :root,
 :root[data-theme='dark'] {
-  --app-bg: #131417;
-  --panel-bg: #17181c;
-  --panel-bg-2: #23252b;
-  --editor-bg: #131417;
-  --editor-paper: #131417;
-  --input-bg: #141519;
-  --text-main: #e8e4da;
-  --text-soft: #cdc9c0;
-  --text-muted: #aaa69e;
-  --border-main: #292b31;
-  --border-soft: #3a3d45;
-  --accent: #77cbbd;
-  --accent-text: #10221f;
+  /* Keep teal as the fallback across themes; high-contrast themes override it. */
   --revision-status-complete: #77cbbd;
 }
 
