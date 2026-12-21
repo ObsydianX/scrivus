@@ -8,6 +8,8 @@ async function main() {
       loader: 'tsx',
       contents: String.raw`
         import assert from 'node:assert/strict'
+        import { readFileSync, readdirSync } from 'node:fs'
+        import { ModalOverlay, PopupOverlay } from './src/components/Overlay'
         import React from 'react'
         import { renderToStaticMarkup } from 'react-dom/server'
         import { getBinderWordCounts, normalizeBinderWordCountDisplay, showBinderWordCount } from './src/binderWordCounts'
@@ -263,6 +265,16 @@ async function main() {
         assert.ok(html.includes('A difficult arrival'))
         assert.ok(html.includes('<th>POV</th>'))
         assert.ok(!html.includes('<th>Location</th>'))
+        // Semantic overlay roles survive portals and inherit their React owner's level.
+        const ownerPopup = renderToStaticMarkup(<ModalOverlay layer="editor"><PopupOverlay kind="autocomplete">Suggestions</PopupOverlay></ModalOverlay>)
+        assert(ownerPopup.includes('data-overlay-layer="editor" data-overlay-kind="autocomplete"'))
+        assert(renderToStaticMarkup(<ModalOverlay className="modal-overlay modal-overlay-top" />).includes('data-overlay-layer="top-dialog"'))
+        assert(renderToStaticMarkup(<ModalOverlay className="modal-overlay modal-overlay-blocking" />).includes('data-overlay-layer="blocking"'))
+        const appCss = readFileSync('src/App.css', 'utf8')
+        assert(!/z-index:\s*\d/.test(appCss), 'Stacking values must use named CSS layers')
+        for (const file of ['src/App.tsx', ...readdirSync('src/components').filter(name => name.endsWith('.tsx')).map(name => 'src/components/' + name)]) {
+          assert(!/zIndex\s*:/.test(readFileSync(file, 'utf8')), file + ' must not own a numeric stacking policy')
+        }
         // Tool changes must preserve reserved manuscript geometry at every supported width.
         for (const width of [750, 900, 959, 960, 1280, 1920]) {
           const normal = resolveWorkspaceLayout(width, 'editor', false, null)

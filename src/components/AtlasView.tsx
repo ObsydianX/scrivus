@@ -1,3 +1,4 @@
+import { PopupOverlay, ModalOverlay } from './Overlay'
 import { ToolbarFrame } from './PanelFrame'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { join } from '@tauri-apps/api/path'
@@ -771,7 +772,7 @@ export function AtlasView({
 
 
         {mapSelectorMenu && activeMap && (
-          <div
+          <PopupOverlay
             className="atlas-context-menu atlas-map-selector-menu"
             data-gradient-include=""
             style={{ left: mapSelectorMenu.x, top: mapSelectorMenu.y }}
@@ -786,12 +787,12 @@ export function AtlasView({
               <i className="ti ti-pencil" aria-hidden="true" />
               <span>Rename map</span>
             </button>
-          </div>
+          </PopupOverlay>
         )}
 
 
         {contextMenu && (
-          <div
+          <PopupOverlay
             className="atlas-context-menu"
             data-gradient-include=""
             style={{ left: contextMenu.x, top: contextMenu.y }}
@@ -881,10 +882,10 @@ export function AtlasView({
                 </button>
               </>
             )}
-          </div>
+          </PopupOverlay>
         )}
         {loreActionMenu && (
-          <div
+          <PopupOverlay
             className="atlas-context-menu atlas-lore-action-menu"
             data-gradient-include=""
             style={{ left: loreActionMenu.x, top: loreActionMenu.y }}
@@ -928,12 +929,12 @@ export function AtlasView({
                   </div>
                 </div>
               ))}
-          </div>
+          </PopupOverlay>
         )}
       </div>
 
       {importCandidate && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box atlas-import-modal">
             <div className="modal-title">Import Atlas Map</div>
             <div className="atlas-import-summary">
@@ -962,10 +963,10 @@ export function AtlasView({
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {replaceCandidate && activeMap && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box atlas-import-modal">
             <div className="modal-title">Replace Atlas Map Image</div>
             <div className="modal-body">This will replace the image for {activeMap.name} and permanently delete the previous image file. Existing markers will remain.</div>
@@ -1004,10 +1005,10 @@ export function AtlasView({
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {confirmDeleteMap && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box modal-danger" style={{ width: 440 }}>
             <p className="modal-title">Delete Atlas Map</p>
             <p className="modal-danger-text">
@@ -1018,7 +1019,7 @@ export function AtlasView({
               <button className="welcome-btn modal-btn-danger" onClick={deleteActiveMap}>Delete Map</button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
     </div>
   )

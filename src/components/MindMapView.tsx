@@ -1,3 +1,4 @@
+import { PopupOverlay } from './Overlay'
 import { ToolbarFrame } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CanvasMinimap, fitCanvasBounds, getCanvasBounds } from './CanvasMinimap'
@@ -915,7 +916,7 @@ export function MindMapView({
           </g>
         </svg>
         {contextMenu && (
-          <div className="mindmap-context-menu" style={{ left: contextMenu.x, top: contextMenu.y }}>
+          <PopupOverlay className="mindmap-context-menu" style={{ left: contextMenu.x, top: contextMenu.y }}>
             {contextMenu.type === 'canvas' && (
               <button onClick={addNodeFromContext}>
                 <i className="ti ti-plus" aria-hidden="true" />
@@ -954,7 +955,7 @@ export function MindMapView({
                 <span>Remove reroute point</span>
               </button>
             )}
-          </div>
+          </PopupOverlay>
         )}
       </div>
     </div>

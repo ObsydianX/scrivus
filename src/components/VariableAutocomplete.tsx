@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { createPortal } from 'react-dom'
+import { PopupOverlay } from './Overlay'
 import type { Editor } from '@tiptap/react'
 import type { ProjectVariableCategory } from '../types'
 import { evaluateProjectExpression, type ProjectVariables } from '../projectExpressions'
@@ -82,9 +82,9 @@ function SuggestionPopup({ completion, selectedIndex, rect, onSelect }: {
     Math.max(viewportPadding, rect.left),
     Math.max(viewportPadding, window.innerWidth - Math.max(210, rect.width) - viewportPadding),
   )
-  return createPortal(
-    <div
-      className={`variable-autocomplete-popup${opensAbove ? ' opens-above' : ''}`}
+  return (
+    <PopupOverlay
+      kind="autocomplete" className={`variable-autocomplete-popup${opensAbove ? ' opens-above' : ''}`}
       role="listbox"
       style={{ left: popupLeft, top: popupTop, minWidth: Math.max(210, rect.width) }}
     >
@@ -103,8 +103,7 @@ function SuggestionPopup({ completion, selectedIndex, rect, onSelect }: {
           <small>{suggestion.detail}</small>
         </button>
       ))}
-    </div>,
-    document.body,
+    </PopupOverlay>
   )
 }
 

@@ -1,3 +1,4 @@
+import { ModalOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
@@ -309,7 +310,7 @@ function LoreBookContent({
   }
 
   const imageViewerModal = imageViewer && (
-    <div className="modal-overlay lore-image-viewer-overlay" style={{ zIndex: 180 }} onClick={() => setImageViewer(null)}>
+    <ModalOverlay layer="image" className="modal-overlay lore-image-viewer-overlay" onClick={() => setImageViewer(null)}>
       <div className="lore-image-viewer" onClick={event => event.stopPropagation()}>
         <div className="lore-image-viewer-toolbar">
           <button type="button" className="lorebook-edit-btn" onClick={() => setViewerZoom(zoom => Math.max(0.25, zoom - 0.25))}>
@@ -376,7 +377,7 @@ function LoreBookContent({
           />
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 
   if (loreView === 'category' || loreView === 'entry') {
@@ -1037,7 +1038,7 @@ function LoreHierarchyModal({
   }
 
   return (
-    <div className="modal-overlay lore-hierarchy-overlay" style={{ zIndex: 175 }} onClick={onClose}>
+    <ModalOverlay layer="hierarchy" className="modal-overlay lore-hierarchy-overlay" onClick={onClose}>
       <div className="lore-hierarchy-modal" onClick={event => event.stopPropagation()}>
         <div className="lore-hierarchy-toolbar">
           <strong>{category.name} Hierarchy</strong>
@@ -1139,6 +1140,6 @@ function LoreHierarchyModal({
           </div>
         )}
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

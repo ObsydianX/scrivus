@@ -1,3 +1,4 @@
+import { ModalOverlay } from './Overlay'
 import { Fragment, useEffect, useMemo } from 'react'
 import { diffDraftParagraphs } from '../draftDiff'
 import { htmlToPlainLines } from '../text'
@@ -46,7 +47,7 @@ export function DraftDiffModal({
   ))
 
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box draft-diff-modal">
         <p className="modal-title">Compare Drafts — {sceneTitle}</p>
 
@@ -136,6 +137,6 @@ export function DraftDiffModal({
           <button className="modal-btn" onClick={onClose}>Close</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

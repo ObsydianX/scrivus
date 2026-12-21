@@ -1,3 +1,4 @@
+import { ModalOverlay, PopupOverlay, OverlayHost } from './components/Overlay'
 import { deleteLoreEntryImages } from './storage'
 import { createLoreImageValue, getLoreImageFullWidth, getLoreImageIgnoreEntryCrop, shouldHideLoreImageInEntry } from './loreImages'
 import { formatSceneTabTitle, getTabIndexAfterRemoval } from './sceneTabs'
@@ -245,7 +246,6 @@ import { MindMapView } from './components/MindMapView'
 import { AtlasView } from './components/AtlasView'
 import { LoreBookView } from './components/LoreBookView'
 import './App.css'
-import './workspaceLayout.css'
 import { resolveWorkspaceLayout, useWorkspaceViewport } from './workspaceLayout'
 import { CommandPalette } from './components/CommandPalette'
 import { normalizeBinderWordCountDisplay, type BinderWordCountDisplay, getBinderWordCounts } from './binderWordCounts'
@@ -6819,7 +6819,7 @@ export default function App() {
     }
 
     return (
-      <div className="modal-overlay">
+      <ModalOverlay className="modal-overlay">
         <div className="modal-box goal-modal">
           <p className="modal-title">Writing Goals</p>
           <div className="goal-modal-grid">
@@ -6953,16 +6953,16 @@ export default function App() {
             <button className="welcome-btn" onClick={saveGoals}>Save</button>
           </div>
           {heatmapTooltip && (
-            <div
+            <PopupOverlay kind="tooltip"
               className="goal-heatmap-tooltip"
               style={{ left: heatmapTooltip.x + 12, top: heatmapTooltip.y + 12 }}
             >
               <strong>{heatmapTooltip.dateKey}</strong>
               <span>{heatmapTooltip.words.toLocaleString()} {heatmapTooltip.words === 1 ? 'word' : 'words'}</span>
-            </div>
+            </PopupOverlay>
           )}
         </div>
-      </div>
+      </ModalOverlay>
     )
   }
 
@@ -7095,13 +7095,13 @@ export default function App() {
   const renderSharedModals = () => (
     <>
       {(openingProject || creatingProject) && (
-        <div className="modal-overlay modal-overlay-blocking">
+        <ModalOverlay className="modal-overlay modal-overlay-blocking">
           <div className="modal-box opening-project-modal">
             <p className="opening-project-title">
               {creatingProject ? 'Creating project' : 'Opening project'}<span className="compile-loading-ellipsis" aria-hidden="true">...</span>
             </p>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {showNewProject && !creatingProject && (
         <NewProjectModal
@@ -7165,7 +7165,7 @@ export default function App() {
           activeTab={stylesTab}
           onTabChange={setStylesTab}
           onCancel={() => setShowStyles(false)}
-          overlayZIndex={showCompile ? 2100 : undefined}
+          overlayLayer={showCompile ? 'compile-settings' : undefined}
           onApply={local => {
             setStyles(local)
             setProject(prev => prev ? { ...prev, styles: local } : prev)
@@ -7198,7 +7198,7 @@ export default function App() {
         onConfirm={id => { deleteNode(id); setConfirmBinDelete(null) }}
       />
       {confirmBulkBinDelete && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box" style={{ width: 380 }}>
             <p className="modal-title">Move to trash?</p>
             <p className="modal-danger-text">
@@ -7217,10 +7217,10 @@ export default function App() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {bulkRenameTarget && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box" style={{ width: 420 }}>
             <p className="modal-title">Bulk rename selected scenes</p>
             <p className="modal-danger-text">
@@ -7250,10 +7250,10 @@ export default function App() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {loreLinkChoice && (
-        <div className="lore-link-choice-layer" onMouseDown={() => setLoreLinkChoice(null)}>
+        <PopupOverlay className="lore-link-choice-layer" onMouseDown={() => setLoreLinkChoice(null)}>
           <div
             className="lore-link-choice-popover"
             style={{
@@ -7280,10 +7280,10 @@ export default function App() {
               ))}
             </div>
           </div>
-        </div>
+        </PopupOverlay>
       )}
       {confirmDeleteManuscript && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box modal-danger" style={{ width: 420 }}>
             <p className="modal-title">Delete manuscript?</p>
             <p className="modal-danger-text">
@@ -7299,10 +7299,10 @@ export default function App() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {showExportWorld && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box world-bundle-modal">
             <p className="modal-title">Export World</p>
             <p className="modal-danger-text">
@@ -7342,10 +7342,10 @@ export default function App() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {pendingReviewChapters && (
-        <div className="modal-overlay modal-overlay-top">
+        <ModalOverlay className="modal-overlay modal-overlay-top">
           <div className="modal-box" style={{ width: 420 }}>
             <p className="modal-title">Create Review Package</p>
             <p className="modal-danger-text">
@@ -7385,10 +7385,10 @@ export default function App() {
               )}
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       {worldImportBundle && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box world-bundle-modal">
             <p className="modal-title">Import World</p>
             <p className="modal-danger-text">
@@ -7434,7 +7434,7 @@ export default function App() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
       <AppMessageModal
         message={appMessage}
@@ -7540,6 +7540,7 @@ export default function App() {
       <div id="app" className="app-startup" aria-label="Loading Scrivus">
         <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
         {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
+        <OverlayHost />
       </div>
     )
   }
@@ -7592,6 +7593,7 @@ export default function App() {
           <WelcomeUpdateNotice />
         </div>
         {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
+        <OverlayHost />
       </div>
     )
   }
@@ -8137,6 +8139,7 @@ export default function App() {
 
       {import.meta.env.DEV && <LayoutDebug />}
       {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
+      <OverlayHost />
     </div>
   )
 

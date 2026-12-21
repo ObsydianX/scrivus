@@ -15,8 +15,9 @@ Menus, dialogs, and the visual gradient remain separate overlays.
 
 - `src/workspaceLayout.ts` owns shell dimensions, the compact-width threshold,
   reserved writing space, and workspace panel visibility.
-- `src/workspaceLayout.css` owns shared frame structure, panel placement, header
-  clearance, focus-mode placement, and development layer visibility.
+- `src/App.css` is the styling authority. Its Workspace Layout and Overlay Layers
+  sections own frame presentation, panel placement, header clearance, focus-mode
+  placement, stacking values, and development layer visibility.
 - `PanelFrame`, `PanelHeader`, and `ToolbarFrame` in `src/components/PanelFrame.tsx`
   provide reusable structure. Existing IDs keep content-specific styles working.
 - `App.tsx` stores requested panel states and wires content/actions to the layout.
@@ -43,16 +44,33 @@ New shell panels should use the shared frame and be placed by the layout policy.
 Do not add their own window listeners, breakpoint decisions, or header offsets.
 Content-specific controls, gestures, and scrolling remain in workspace components.
 
-The shell names its panel and header stacking levels centrally. Existing internal
-workspace, menu, dialog, and gradient stacking contexts retain their current rules;
-this is not a wholesale migration of every overlay in the application.
+## Overlay ownership
+
+`src/components/Overlay.tsx` supplies an `OverlayHost` in each app window,
+`ModalOverlay` for dialogs, and `PopupOverlay` for context menus and hints. The
+host uses `display: contents`, preserving the app's inherited styling without
+introducing a clipping box or stacking context. Portals move overlay DOM out of
+workspace containers while keeping React ownership and events intact.
+
+Callers choose semantic roles rather than numeric z-index values. `App.css`
+defines shell panels/header, popovers, normal dialogs, Lore editors, hierarchy,
+images, confirmations, recovery, blocking dialogs, Compile, Compile settings,
+top dialogs, gradient effects, and developer inspection levels in that order.
+An owner's popup is one level above that owner; hints and autocomplete are two
+levels above it. A popup in a Lore editor therefore remains below its confirmation.
+
+Workspace-local decoration, sticky headers, and controls use named local levels.
+Lore, Canvas, Atlas, and Outline isolate that ordering from global overlays.
+Anchored header menus retain their anchor and outside-click handling. The command
+palette retains the browser's native modal top layer and dismissal behavior.
 
 Margin appearance and context-menu behavior are unchanged in this stage.
 
 ## Inspection and checks
 
 In a development build, Ctrl+Alt+Shift+L opens the layer inspector. Toggle the
-writing surface, side panels, toolbars/tabs, header, and gradient independently.
+writing surface, side panels, toolbars/tabs, header, gradient, menus, dialogs, and
+hints independently. Native command-palette modality remains browser-managed.
 Hiding uses `visibility`, preserving geometry. Closing the inspector restores all
 visibility. The inspector is excluded from production JavaScript.
 
@@ -64,3 +82,30 @@ visibility. The inspector is excluded from production JavaScript.
   a project in Write before running it. It does not edit manuscript text, but
   toggles panels and window-size emulation. Screenshots go to
   `node_modules/panel-review`. Set `SCRIVUS_DEBUG_URL` for another debug address.
+- `npm run check:overlays` checks actual menu/dialog placement, Styles above
+  Compile, context-menu portals, native command-palette modality, and a temporary
+  transformed/overflow-clipped fixture. It verifies owner-relative suggestions and
+  confirmations without editing project text. It uses the same running app and
+  screenshot directory. Both browser checks share `scripts/lib/scrivus-webview.mjs`.
+- `npm run check:overlays:floating` verifies the host and owner-relative Add Element
+  popup in a floating Lore window. It requires a native Tauri development app and
+  an existing Lore category; it cancels the editor and docks the window afterward.
+
+## Inline styling audit
+
+Fixed Compile backdrop/dialog framing and two context-menu frames have moved to
+`App.css`. Numeric stacking policy has been removed from component inline styles.
+These are the next candidates for a separate, appearance-preserving cleanup:
+
+| File | Remaining candidates |
+| --- | --- |
+| `CompileModal.tsx` | 36 wholly static style objects: header/footer, control groups, scene rows, and preview framing. Preview typography that depends on format or user styles should supply CSS variables. |
+| `ConfirmModals.tsx` | 17 wholly static style objects: widths, text wrapping, layout, and emphasis. Message kinds can become CSS variants. |
+| `BinderSidebar.tsx` | 5 wholly static style objects, plus header button orientation and tree-depth spacing. Use collapsed-state classes and a depth variable. |
+| `App.tsx` | 6 wholly static style objects, mainly dialog content and goal controls. Keep live chart coordinates and theme/appearance variables in code. |
+| `ProjectModals.tsx` / `LoreEditorModals.tsx` | Mixed presentation and state: preview fonts, crop geometry, conditional widths, rows, and buttons. Separate static classes from measured/interactive values. |
+
+Counts are an audit snapshot, not a requirement to move every inline attribute.
+Pointer coordinates, measured bounds, crop positions, user-specified colors, zoom,
+and calculated CSS variables remain runtime inputs. Fixed appearance and state
+variants should be expressed in `App.css` rather than repeated inline objects.

@@ -1,16 +1,7 @@
 // Run against a development app launched with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9237.
 // Requires a project open in Write; never edits manuscript content. Screenshots go to node_modules/panel-review.
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-const targets=await fetch((process.env.SCRIVUS_DEBUG_URL ?? 'http://127.0.0.1:9237') + '/json/list').then(r=>r.json());
-const target=targets.find(t=>!t.url.includes('workspace='));
-const socket=new WebSocket(target.webSocketDebuggerUrl);
-await new Promise(r=>socket.addEventListener('open',r,{once:true}));
-let id=0;const pending=new Map();
-socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(m.id){pending.get(m.id)?.(m);pending.delete(m.id);}});
-const send=(method,params={})=>new Promise((resolve,reject)=>{pending.set(++id,m=>m.error?reject(m.error):resolve(m.result));socket.send(JSON.stringify({id,method,params}));});
-const run=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
-const wait=async(fn)=>{for(let i=0;i<100;i++){if(await fn())return;await new Promise(r=>setTimeout(r,100));}throw Error('Timed out');};
-const shot=async name=>{await run('document.fonts.ready.then(()=>true)');await new Promise(r=>setTimeout(r,300));mkdirSync('node_modules/panel-review',{recursive:true});const {data}=await send('Page.captureScreenshot',{format:'png'});writeFileSync('node_modules/panel-review/'+name+'.png',Buffer.from(data,'base64'));console.log('Screenshot: '+name);};
+import { connectScrivus } from './lib/scrivus-webview.mjs'
+const { run, send, wait, shot, close } = await connectScrivus()
 try {
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const click=async selector=>run(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing '+${JSON.stringify(selector)});e.click();})()`);
@@ -65,4 +56,4 @@ await click('.layout-debug [aria-label="Close layer inspector"]');await pause();
 assert(await run(`getComputedStyle(document.querySelector('#sidebar')).visibility==='visible'`),'Closing layer inspector did not restore layers');
 console.log('PASS development layer visibility and restoration');
 
-} finally { await send('Emulation.clearDeviceMetricsOverride').catch(()=>{}); socket.close(); }
+} finally { await send('Emulation.clearDeviceMetricsOverride').catch(()=>{}); close(); }

@@ -1,3 +1,4 @@
+import { ModalOverlay } from './Overlay'
 import { useEffect, useMemo, useState } from 'react'
 import type { LoreBacklink } from '../loreBacklinks'
 import type { LoreBook, OutlineRow } from '../types'
@@ -101,7 +102,7 @@ export function LorePresenceModal({
   const unmentionedCount = rows.length - mentionedRows.length
 
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box lore-presence-modal">
         <p className="modal-title">Presence Chart</p>
 
@@ -194,6 +195,6 @@ export function LorePresenceModal({
           <button className="modal-btn" onClick={onClose}>Close</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

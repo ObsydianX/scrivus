@@ -6,6 +6,9 @@ const layers = [
   ['tools', 'Toolbars and tabs'],
   ['header', 'App header'],
   ['effects', 'Gradient overlay'],
+  ['popovers', 'Menus and popovers'],
+  ['dialogs', 'Dialogs'],
+  ['hints', 'Tooltips and suggestions'],
 ] as const
 
 /** Development-only visibility inspection; deliberately leaves layout intact. */

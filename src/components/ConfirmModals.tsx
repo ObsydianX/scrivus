@@ -1,3 +1,4 @@
+import { ModalOverlay } from './Overlay'
 import { collectDocs } from '../tree'
 import type { ProjectBackup } from '../backups'
 import type { LoreCategory, LoreEntry, TreeNode } from '../types'
@@ -39,7 +40,7 @@ export function ConfirmDeleteModal({
 }) {
   if (!target) return null
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-danger" style={{ width: 380 }}>
         <p className="modal-title">Permanently delete?</p>
         <p className="modal-danger-text">
@@ -52,7 +53,7 @@ export function ConfirmDeleteModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -67,7 +68,7 @@ export function ConfirmBinDeleteModal({
 }) {
   if (!target) return null
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box" style={{ width: 380 }}>
         <p className="modal-title">Move to trash?</p>
         <p className="modal-danger-text">
@@ -80,7 +81,7 @@ export function ConfirmBinDeleteModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -101,7 +102,7 @@ export function ConfirmEmptyTrashModal({
     return acc + 1
   }, 0)
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-danger" style={{ width: 380 }}>
         <p className="modal-title">Empty Trash?</p>
         <p className="modal-danger-text">
@@ -114,7 +115,7 @@ export function ConfirmEmptyTrashModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -135,7 +136,7 @@ export function AppMessageModal({
   }
   const c = colors[message.kind]
   return (
-    <div className={aboveCompile ? 'modal-overlay modal-overlay-top' : 'modal-overlay'} style={aboveCompile ? undefined : { zIndex: 200 }}>
+    <ModalOverlay className={aboveCompile ? 'modal-overlay modal-overlay-top' : 'modal-overlay'} layer={aboveCompile ? 'top-dialog' : 'confirmation'}>
       <div className="modal-box" style={{ width: message.wide ? 560 : 380, borderColor: c.border }}>
         <div className="modal-message-header">
           <i className={`ti ${c.icon}`} style={{ color: c.iconColor }} aria-hidden="true" />
@@ -151,7 +152,7 @@ export function AppMessageModal({
           <button className="welcome-btn" onClick={onClose}>{message.action ? 'Cancel' : 'OK'}</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -168,7 +169,7 @@ export function ProjectRecoveryModal({
 }) {
   if (!target) return null
   return (
-    <div className="modal-overlay" style={{ zIndex: 210 }}>
+    <ModalOverlay layer="recovery" className="modal-overlay">
       <div className="modal-box" style={{ width: 480 }}>
         <div className="modal-message-header">
           <i className="ti ti-alert-triangle" style={{ color: '#ffd54f' }} aria-hidden="true" />
@@ -184,7 +185,7 @@ export function ProjectRecoveryModal({
           <button className="welcome-btn" onClick={onRestoreLatest}>Restore Latest Backup</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -209,7 +210,7 @@ export function AboutModal({
 }) {
   if (!open) return null
   return (
-    <div className="modal-overlay" style={{ zIndex: 200 }}>
+    <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box about-modal">
         <div className="modal-message-header">
           <img src="/scrivus.svg" width="32" height="32" alt="" />
@@ -241,7 +242,7 @@ export function AboutModal({
           <button className="welcome-btn" onClick={onClose}>Close</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -272,7 +273,7 @@ export function RestoreBackupModal({
   if (!open) return null
   const selected = backups.find(backup => backup.name === selectedBackupName)
   return (
-    <div className="modal-overlay" style={{ zIndex: 200 }}>
+    <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box" style={{ width: 560 }}>
         <p className="modal-title">Restore Backup</p>
         <p className="modal-danger-text">
@@ -303,7 +304,7 @@ export function RestoreBackupModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -317,7 +318,7 @@ export function ConfirmDeleteTabModal({
   onConfirm: () => void
 }) {
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-danger" style={{ width: 380 }}>
         <p className="modal-title">Delete tab?</p>
         <p className="modal-danger-text">
@@ -330,7 +331,7 @@ export function ConfirmDeleteTabModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -345,7 +346,7 @@ export function ConfirmDeleteLoreCategoryModal({
 }) {
   if (!category) return null
   return (
-    <div className="modal-overlay" style={{ zIndex: 200 }}>
+    <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box modal-danger" style={{ width: 380 }}>
         <p className="modal-title">Delete category?</p>
         <p className="modal-danger-text">
@@ -358,7 +359,7 @@ export function ConfirmDeleteLoreCategoryModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -375,7 +376,7 @@ export function ConfirmDeleteLoreEntryModal({
 }) {
   if (!entry) return null
   return (
-    <div className="modal-overlay" style={{ zIndex: 200 }}>
+    <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box modal-danger" style={{ width: 380 }}>
         <p className="modal-title">Delete entry?</p>
         <p className="modal-danger-text">
@@ -388,6 +389,6 @@ export function ConfirmDeleteLoreEntryModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

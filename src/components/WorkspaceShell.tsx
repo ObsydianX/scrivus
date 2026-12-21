@@ -1,3 +1,4 @@
+import { PopupOverlay, ModalOverlay } from './Overlay'
 import { useState, type ReactNode, type RefObject } from 'react'
 import { EditorContent, type Editor } from '@tiptap/react'
 import type { WordCloudData } from '../wordCloud'
@@ -218,7 +219,7 @@ function EditorSplitView({
         </div>
       </div>
       {hoverComment && hoverCommentText && (
-        <div
+        <PopupOverlay kind="tooltip"
           className="editor-split-comment-popover"
           style={{
             left: Math.min(hoverComment.x + 14, window.innerWidth - 290),
@@ -226,7 +227,7 @@ function EditorSplitView({
           }}
         >
           <div className="editor-split-comment-text">{hoverCommentText}</div>
-        </div>
+        </PopupOverlay>
       )}
     </div>
   )
@@ -425,7 +426,7 @@ export function WorkspaceShell({
       )}
 
       {confirmDeleteRevisionComment && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box">
             <div className="modal-title">Delete Comment</div>
             <div className="modal-body">This comment will be permanently deleted and cannot be recovered.</div>
@@ -434,7 +435,7 @@ export function WorkspaceShell({
               <button className="welcome-btn" style={{ color: '#cc8888' }} onClick={onConfirmDeleteRevisionComment}>Delete</button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
 

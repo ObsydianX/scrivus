@@ -1,3 +1,4 @@
+import { OverlayHost, ModalOverlay } from './Overlay'
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
@@ -302,13 +303,14 @@ export function FloatingWorkspaceWindow({ session }: { session: string }) {
         <GradientOverlay animated={snapshot.tintAnimated} intensity={snapshot.tintIntensity} />
       )}
       {error && (
-        <div className="modal-overlay">
+        <ModalOverlay className="modal-overlay">
           <div className="modal-box" role="alertdialog" aria-label="Workspace action failed">
             <p>{error}</p>
             <button type="button" onClick={() => setError('')}>Close</button>
           </div>
-        </div>
+        </ModalOverlay>
       )}
+      <OverlayHost />
     </div>
   )
 }

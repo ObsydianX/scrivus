@@ -1,3 +1,4 @@
+import { ModalOverlay, type OverlayLayer } from './Overlay'
 import { useEffect, useRef, useState } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { DEFAULT_BACKUP_SETTINGS, DEFAULT_MANUSCRIPT_ID, DEFAULT_STYLES, normalizeProjectSettings, normalizeProjectStyles } from '../constants'
@@ -253,7 +254,7 @@ export function ProjectSettingsModal({
   }
 
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className={`modal-box project-settings-modal${activeTab === 'variables' ? ' variables-layout' : ''}`}>
         <p className="modal-title">Project Settings</p>
         <div className="modal-tabs">
@@ -939,7 +940,7 @@ export function ProjectSettingsModal({
           <button className="welcome-btn" disabled={missingBackupFolder} onClick={() => onSave(normalizeProjectSettings(local), localManuscripts, localStyles, localDictionary, coverActions)}>Save</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -1078,7 +1079,7 @@ export function PreferencesModal({
   )
 
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box project-settings-modal preferences-modal">
         <p className="modal-title">Preferences</p>
         <div className="modal-tabs">
@@ -1216,7 +1217,7 @@ export function PreferencesModal({
           <button className="welcome-btn" onClick={() => onSave(localTheme, localIncrementNewNodeNumbers, normalizeReadingWpmInput(), normalizeDefaultSceneTargetInput(), localGradientOverlayEnabled, localGradientOverlayAnimated, localGradientOverlayIntensity, localBinderWordCountDisplay, localReviseGlowEnabled, localReviseGlowIntensity)}>Save</button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -1227,7 +1228,7 @@ export function StylesModal({
   onCancel,
   onApply,
   onSaveAsDefault,
-  overlayZIndex,
+  overlayLayer,
 }: {
   styles: ProjectStyles
   activeTab: 'chapter' | 'body'
@@ -1235,7 +1236,7 @@ export function StylesModal({
   onCancel: () => void
   onApply: (styles: ProjectStyles) => void
   onSaveAsDefault: (styles: ProjectStyles) => void
-  overlayZIndex?: number
+  overlayLayer?: OverlayLayer
 }) {
   const [local, setLocal] = useState<ProjectStyles>(styles)
 
@@ -1246,7 +1247,7 @@ export function StylesModal({
   const fonts = ['Georgia', 'Times New Roman', 'Garamond', 'Palatino', 'Arial', 'Helvetica', 'Courier New']
 
   return (
-    <div className="modal-overlay" style={overlayZIndex !== undefined ? { zIndex: overlayZIndex } : undefined}>
+    <ModalOverlay className="modal-overlay" layer={overlayLayer}>
       <div className="modal-box">
         <p className="modal-title">Styles</p>
         <div className="modal-tabs">
@@ -1355,7 +1356,7 @@ export function StylesModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -1375,7 +1376,7 @@ export function NewProjectModal({
   onCreate: () => void
 }) {
   return (
-    <div className="modal-overlay">
+    <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-box-sm">
         <p className="modal-title">New Project</p>
         <div className="modal-field">
@@ -1410,6 +1411,6 @@ export function NewProjectModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

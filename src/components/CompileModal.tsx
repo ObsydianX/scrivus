@@ -1,3 +1,4 @@
+import { ModalOverlay } from './Overlay'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COMPILE_STYLE_PRESETS, LOREM_PREVIEW } from '../constants'
 import type { CompileChapterEntry, CompileFormat, ProjectStyles } from '../types'
@@ -180,31 +181,12 @@ export function CompileModal({
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0,
-        background: 'rgba(0,0,0,0.7)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        zIndex: 2000,
-      }}
+    <ModalOverlay layer="compile" className="modal-overlay compile-overlay"
       inert={inert}
       onClick={busy ? undefined : onClose}
     >
       <div
-        style={{
-          background: 'var(--panel-bg)',
-          border: '1px solid var(--border-main)',
-          borderRadius: 6,
-          width: 1020,
-          height: '85vh',
-          userSelect: 'none',
-          maxWidth: '95vw',
-          maxHeight: '85vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
-          overflow: 'hidden',
-        }}
+        className="compile-dialog"
         onClick={e => e.stopPropagation()}
       >
         <div style={{
@@ -671,6 +653,6 @@ export function CompileModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

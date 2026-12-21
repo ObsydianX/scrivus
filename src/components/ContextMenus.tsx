@@ -1,3 +1,4 @@
+import { PopupOverlay } from './Overlay'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import type { LoreBook, Manuscript, TreeNode } from '../types'
 
@@ -48,14 +49,14 @@ function FloatingContextMenu({
   }, [x, y])
 
   return (
-    <div
+    <PopupOverlay
       ref={ref}
       className={`ctx-menu${className ? ` ${className}` : ''}`}
       style={style}
       onClick={onClick}
     >
       {children}
-    </div>
+    </PopupOverlay>
   )
 }
 
@@ -87,19 +88,7 @@ export function TabContextMenu({
   if (!menu) return null
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: menu.y,
-        left: menu.x,
-        background: '#2d2d2d',
-        border: '1px solid #111',
-        borderRadius: 4,
-        padding: '4px 0',
-        minWidth: 140,
-        zIndex: 1000,
-        boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-      }}
+    <PopupOverlay className="legacy-context-menu tab-context-menu" style={{ top: menu.y, left: menu.x }}
       onClick={e => e.stopPropagation()}
     >
       <button className="ctx-menu-item" onClick={() => onRename(menu.index)}>
@@ -132,7 +121,7 @@ export function TabContextMenu({
       >
         <i className="ti ti-trash" /> Delete
       </button>
-    </div>
+    </PopupOverlay>
   )
 }
 
@@ -172,19 +161,7 @@ export function BinderContextMenu({
   const folderRole = getFolderRole(menu.node)
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: menu.y,
-        left: menu.x,
-        background: '#2d2d2d',
-        border: '1px solid #111',
-        borderRadius: 4,
-        padding: '4px 0',
-        minWidth: 160,
-        zIndex: 1000,
-        boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-      }}
+    <PopupOverlay className="legacy-context-menu binder-context-menu" style={{ top: menu.y, left: menu.x }}
       onClick={e => e.stopPropagation()}
     >
       {canRename && (
@@ -247,7 +224,7 @@ export function BinderContextMenu({
           </button>
         </>
       )}
-    </div>
+    </PopupOverlay>
   )
 }
 

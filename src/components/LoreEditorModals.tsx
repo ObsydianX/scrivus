@@ -1,3 +1,4 @@
+import { ModalOverlay, PopupOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -377,7 +378,7 @@ export function LoreTemplateEditorModal({
   }
 
   return (
-    <div className="modal-overlay" style={{ zIndex: 150 }}>
+    <ModalOverlay layer="editor" className="modal-overlay">
       <div className="modal-box lore-template-modal">
         <div className="lore-template-modal-body">
         <div className="lore-template-header">
@@ -633,7 +634,7 @@ export function LoreTemplateEditorModal({
             <i className="ti ti-plus" aria-hidden="true" /> Add element
           </button>
           {addMenuOpen && (
-              <div
+              <PopupOverlay
                 ref={addMenuRef}
                 className="lore-template-add-menu"
                 style={{
@@ -663,7 +664,7 @@ export function LoreTemplateEditorModal({
                     {option.label}
                   </button>
                 ))}
-              </div>
+              </PopupOverlay>
           )}
         </div>
 
@@ -702,7 +703,7 @@ export function LoreTemplateEditorModal({
         </div>
       </div>
       {hardDeleteTarget && (
-        <div className="modal-overlay" style={{ zIndex: 200 }}>
+        <ModalOverlay layer="confirmation" className="modal-overlay">
           <div className="modal-box modal-danger" style={{ width: 400 }}>
             <p className="modal-title">Permanently delete field?</p>
             <p className="modal-danger-text">
@@ -715,9 +716,9 @@ export function LoreTemplateEditorModal({
               </button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
-    </div>
+    </ModalOverlay>
   )
 }
 
@@ -966,7 +967,7 @@ export function LoreEntryEditorModal({
 
   return (
     <>
-    <div className="modal-overlay" style={{ zIndex: 150 }}>
+    <ModalOverlay layer="editor" className="modal-overlay">
       <div className="modal-box lore-entry-modal">
         <p className="modal-title">{local.id ? 'Edit Entry' : 'New Entry'}</p>
 
@@ -1272,9 +1273,9 @@ export function LoreEntryEditorModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
     {cropEditor && projectPath && (
-      <div className="modal-overlay" style={{ zIndex: 180 }}>
+      <ModalOverlay layer="image" className="modal-overlay">
         <div className="modal-box lore-image-crop-modal">
           <p className="modal-title">Edit Image</p>
           <div className="lore-image-crop-stage">
@@ -1385,7 +1386,7 @@ export function LoreEntryEditorModal({
             </button>
           </div>
         </div>
-      </div>
+      </ModalOverlay>
     )}
     </>
   )
