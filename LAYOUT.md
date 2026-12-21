@@ -159,6 +159,17 @@ and Binder/checklist drag opacity are CSS-owned. Tree traversal and drag/drop
 callbacks remain unchanged. Binder has only its two runtime depth style inputs;
 Inspector has no inline styles. Outline remains the next candidate.
 
+Outline's width/indentation pass is now implemented. App.css defines fixed column
+widths and the synopsis minimum, deriving table minimum width from enabled-column
+data attributes. Column classes preserve native colgroup/table semantics; row
+depth is a custom-property input. OutlineHeader uses ToolbarFrame, so tools can
+be inspected independently of the table. Chart geometry remains runtime data.
+
+`npm run check:outline-layout` compares all 32 optional-column combinations at
+1280px and 750px against Outline at `0ef9752` (64 comparisons). It verifies header,
+column, cell, and indentation geometry and independent toolbar-layer visibility
+using sample rows in an isolated browser, without project I/O or screenshots.
+
 | Priority | Area | Finding and proposed scope |
 | --- | --- | --- |
 | 1 | Binder, Inspector, revision comments | All already use PanelFrame/PanelHeader. Their header-action containers repeat the same inline flex layout, including row/column switching. Share a small header-actions primitive and let App.css derive orientation from the parent collapsed state. Keep collapse/lock callbacks in the caller. |

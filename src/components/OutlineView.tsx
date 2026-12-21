@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from 'react'
 import type { OutlineRow, SceneStatus } from '../types'
 import { RevisionStatusIcon } from './RevisionStatusIcon'
 import { WordCloudModal } from './WordCloudModal'
+import { ToolbarFrame } from './PanelFrame'
 import type { WordCloudData } from '../wordCloud'
 
 const STATUS_LABELS: Record<SceneStatus | 'inProgress', string> = {
@@ -221,7 +222,7 @@ export function OutlineView({
 
   return (
     <div data-layout-layer="writing" id="outline-view">
-      <div id="outline-header">
+      <ToolbarFrame id="outline-header">
         <div className="outline-title-group">
           <h1>Outline</h1>
           <div className="outline-folder-actions" aria-label="Folder display controls">
@@ -265,7 +266,7 @@ export function OutlineView({
           <summary><i className="ti ti-columns" aria-hidden="true" /> Columns</summary>
           <div>{OPTIONAL_COLUMNS.map(column => <label key={column}><input type="checkbox" checked={columns.includes(column)} onChange={() => toggleColumn(column)} />{COLUMN_LABELS[column]}</label>)}</div>
         </details>
-      </div>
+      </ToolbarFrame>
 
       {rows.length === 0 ? (
         <div className="outline-empty">
@@ -274,14 +275,14 @@ export function OutlineView({
         </div>
       ) : (
         <div className="outline-table-wrap">
-          <table className="outline-table" style={{ minWidth: 844 + columns.reduce((width, column) => width + (column === 'comments' ? 96 : column === 'tags' ? 156 : 132), 0) }}>
+          <table className="outline-table" data-comments={columns.includes('comments')} data-pov={columns.includes('pov')} data-location={columns.includes('location')} data-timeline={columns.includes('timeline')} data-tags={columns.includes('tags')}>
             <colgroup>
-              <col style={{ width: 224 }} />
+              <col className="outline-col-scene" />
               <col />{/* Synopsis absorbs available space; utility columns stay compact. */}
-              <col style={{ width: 148 }} />
-              {columns.includes('comments') && <col style={{ width: 96 }} />}
-              <col style={{ width: 200 }} />
-              {OPTIONAL_COLUMNS.filter(column => column !== 'comments' && columns.includes(column)).map(column => <col key={column} style={{ width: column === 'tags' ? 156 : 132 }} />)}
+              <col className="outline-col-status" />
+              {columns.includes('comments') && <col className="outline-col-comments" />}
+              <col className="outline-col-length" />
+              {OPTIONAL_COLUMNS.filter(column => column !== 'comments' && columns.includes(column)).map(column => <col key={column} className={`outline-col-${column}`} />)}
             </colgroup>
             <thead>
               <tr>
@@ -304,7 +305,7 @@ export function OutlineView({
                   onDoubleClick={row.type === 'scene' ? () => onOpenScene(row.id) : undefined}
                 >
                   <td>
-                    <div className="outline-title-cell" style={{ paddingLeft: row.depth * 18 }}>
+                    <div className="outline-title-cell" style={{ '--outline-depth': row.depth } as CSSProperties}>
                       {row.type === 'chapter'
                         ? <>
                           <button

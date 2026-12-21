@@ -4,6 +4,8 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Centralized Outline column widths, minimum table width, and tree indentation in App.css. Outline header controls now use the shared toolbar frame and tools layer.
+
 - Changed: Shared Binder, Inspector, and revision-comments header-action structure. Centralized collapsed orientation, tree/checklist spacing, and drag-state presentation in App.css.
 
 - Changed: Lore category navigation and the entry browser now use shared semantic panel frames and collapse independently to give the entry more room. Pinned entry names truncate to one line with an ellipsis; hovering shows the full name.
