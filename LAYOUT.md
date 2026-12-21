@@ -109,7 +109,7 @@ These are the next candidates for a separate, appearance-preserving cleanup:
 | --- | --- |
 | `CompileModal.tsx` | Completed: all fixed style properties moved to App.css. Five runtime inputs remain for computed preview typography and hierarchy indentation. |
 | `ConfirmModals.tsx` | Completed: no inline styles. Shared size/emphasis classes and message-kind CSS variants own presentation. |
-| `BinderSidebar.tsx` | 5 wholly static style objects, plus header button orientation and tree-depth spacing. Use collapsed-state classes and a depth variable. |
+| `BinderSidebar.tsx` | Completed: fixed spacing, header orientation and drag presentation are CSS-owned; two runtime depth inputs remain. |
 | `App.tsx` | 6 wholly static style objects, mainly dialog content and goal controls. Keep live chart coordinates and theme/appearance variables in code. |
 | `ProjectModals.tsx` / `LoreEditorModals.tsx` | Mixed presentation and state: preview fonts, crop geometry, conditional widths, rows, and buttons. Separate static classes from measured/interactive values. |
 
@@ -157,7 +157,7 @@ orientation from the containing collapsed frame. Binder indentation uses a
 runtime depth custom property; spacer dimensions, end-drop area, trash spacing,
 and Binder/checklist drag opacity are CSS-owned. Tree traversal and drag/drop
 callbacks remain unchanged. Binder has only its two runtime depth style inputs;
-Inspector has no inline styles. Outline remains the next candidate.
+Inspector has no inline styles.
 
 Outline's width/indentation pass is now implemented. App.css defines fixed column
 widths and the synopsis minimum, deriving table minimum width from enabled-column
@@ -192,8 +192,14 @@ coordinates, editor typography/zoom, user colors, progress percentages, chart
 geometry, and minimap viewport geometry. Moving these values into a generic panel
 would spread behavioral authority rather than reduce duplication.
 
-Recommended next pass: priority 1 only, checked in expanded/collapsed and drag
-states. Follow with Outline as a separate pass. Frame variants should preserve
+The table above is the historical candidate list; its Binder, Inspector, revision,
+Outline, Lore-frame, and Canvas/Atlas-card migrations are now complete. Lore's
+navigation indentation formula is also CSS-owned, with depth supplied as a custom
+property. Scene-tab wrapper layout, delete-comment button color, and Atlas's
+delete-map dialog width/emphasis now use CSS classes, retaining existing values.
+The main workspace audit is complete. Minimap is already shared and Project
+Variables needs no frame extraction. Broader dialog/context-menu inline styling
+is the remaining separate review scope. Frame variants should preserve
 semantic tags and should not introduce extra wrappers or workspace placement rules.
 
 ## Theme and scaling verification

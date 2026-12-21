@@ -105,7 +105,7 @@ export function SceneTabBar({
         const isDragging = dragIndex === index
         const isDropTarget = dropIndex === index
         return (
-          <div key={index} style={{ display: 'flex', alignItems: 'stretch' }}>
+          <div key={index} className="scene-tab-wrapper">
             {isDropTarget && dragIndex !== index && (
               <div className="tab-drop-line" />
             )}

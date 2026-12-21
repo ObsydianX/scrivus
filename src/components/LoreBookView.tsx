@@ -196,7 +196,7 @@ export function LoreBookView(props: LoreBookViewProps) {
             </button>
             </div>
             {collapsedCategories[collapseKey(cat.id)] !== true && orderLoreSubcategories(cat.subcategories ?? []).map(sub => (
-              <button key={sub.id} className={`lore-nav-row lore-subcategory lore-subcategory-color-${sub.color ?? 'default'}${cat.id === category?.id && subcategoryId === sub.id ? ' active' : ''}`} style={{ paddingLeft: 28 + sub.depth * 12 }} aria-current={cat.id === category?.id && subcategoryId === sub.id ? 'true' : undefined} onClick={() => selectCategory(cat, sub.id)}>
+              <button key={sub.id} className={`lore-nav-row lore-subcategory lore-subcategory-color-${sub.color ?? 'default'}${cat.id === category?.id && subcategoryId === sub.id ? ' active' : ''}`} style={{ '--lore-nav-depth': sub.depth } as CSSProperties} aria-current={cat.id === category?.id && subcategoryId === sub.id ? 'true' : undefined} onClick={() => selectCategory(cat, sub.id)}>
                 <span className="lore-subcategory-dot" aria-hidden="true" />
                 <span>{sub.name || 'Unnamed subcategory'}</span><small>{cat.entries.filter(entry => entry.subcategoryId === sub.id).length}</small>
               </button>

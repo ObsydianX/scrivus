@@ -432,7 +432,7 @@ export function WorkspaceShell({
             <div className="modal-body">This comment will be permanently deleted and cannot be recovered.</div>
             <div className="modal-footer">
               <button className="welcome-btn" onClick={onClearDeleteRevisionComment}>Cancel</button>
-              <button className="welcome-btn" style={{ color: '#cc8888' }} onClick={onConfirmDeleteRevisionComment}>Delete</button>
+              <button className="welcome-btn dialog-emphasis-danger" onClick={onConfirmDeleteRevisionComment}>Delete</button>
             </div>
           </div>
         </ModalOverlay>

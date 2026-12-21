@@ -11709,7 +11709,7 @@ button.welcome-update-notice:focus-visible {
   background: color-mix(in srgb, var(--accent) 13%, var(--panel-bg));
   border-color: color-mix(in srgb, var(--accent) 28%, var(--border-main));
 }
-.lore-subcategory { font-size: 11px; }
+.lore-subcategory { font-size: 11px; padding-left: calc(28px + var(--lore-nav-depth, 0) * 12px); }
 .lore-subcategory-dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 2px; background: var(--lore-subcategory-color, var(--text-muted)); }
 .lore-entry-browser-scroll h3 { display: flex; align-items: center; gap: 7px; }
 .lore-add { color: var(--accent); margin-top: 6px; }
@@ -12797,10 +12797,13 @@ button.lore-image-missing {
 
 
 /* #region === DIALOG PRESENTATION === */
+.scene-tab-wrapper { display: flex; align-items: stretch; }
+.atlas-delete-dialog { width: 440px; }
 .dialog-size-compact {
   width: 380px;
 }
-.dialog-emphasis-danger {
+.dialog-emphasis-danger,
+.welcome-btn.dialog-emphasis-danger {
   color: #cc8888;
 }
 .dialog-emphasis {

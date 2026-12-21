@@ -1008,10 +1008,10 @@ export function AtlasView({
       )}
       {confirmDeleteMap && (
         <ModalOverlay className="modal-overlay">
-          <div className="modal-box modal-danger" style={{ width: 440 }}>
+          <div className="modal-box modal-danger atlas-delete-dialog">
             <p className="modal-title">Delete Atlas Map</p>
             <p className="modal-danger-text">
-              This will permanently delete <strong style={{ color: '#cc8888' }}>{confirmDeleteMap.name}</strong> and its map image. This cannot be undone.
+              This will permanently delete <strong className="dialog-emphasis-danger">{confirmDeleteMap.name}</strong> and its map image. This cannot be undone.
             </p>
             <div className="modal-footer">
               <button className="welcome-btn" onClick={() => setConfirmDeleteMap(null)}>Cancel</button>

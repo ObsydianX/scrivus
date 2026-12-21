@@ -4,6 +4,8 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Moved Lore navigation indentation, scene-tab wrapper layout, delete-comment button color, and Atlas delete-map dialog width/emphasis into App.css while retaining their existing values.
+
 - Changed: Canvas selection properties and Atlas place cards use a shared property-panel frame for grid structure, scrolling, and card presentation, preserving workspace-specific placement, dimensions, and controls.
 
 - Changed: Centralized Outline column widths, minimum table width, and tree indentation in App.css. Outline header controls now use the shared toolbar frame and tools layer.
