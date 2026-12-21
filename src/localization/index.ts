@@ -1,7 +1,10 @@
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { en } from './en'
+import { createSymbolCatalog } from './symbols'
 
 export const defaultLocale = 'en'
+export const symbolLanguageEnabled = import.meta.env?.VITE_SCRIVUS_TEST_LANGUAGE === 'symbols'
+const catalog = symbolLanguageEnabled ? createSymbolCatalog(en) : en
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(defaultLocale, options).format(value)
 }
@@ -26,7 +29,7 @@ export function selectPluralMessage(forms: PluralMessage, count: number, locale 
 }
 
 function message(key: MessageKey, count?: number): string {
-  const value = en[key]
+  const value = catalog[key]
   if (typeof value === 'string') return value
   if (count === undefined || !Number.isFinite(count)) throw new Error(`Message ${key} requires a finite count`)
   return selectPluralMessage(value, count)

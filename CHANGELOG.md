@@ -4,6 +4,8 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Developer: Added an opt-in symbol test language covering every catalog key and plural form to reveal untranslated UI text. Inline variables, expression examples, rich elements, user content, and saved language settings are preserved; normal launches remain English.
+
 - Changed: Matched Lore's category and entry-browser header buttons to Write and Revise, with borderless styling, consistent hover colors, and collapse controls at the right edge of each header.
 - Developer: Added isolated regression checks for Lore panel collapse and reclaimed entry space, Outline column combinations, Canvas/Atlas property cards, navigation/shared controls, and the remaining dialog states and actions.
 

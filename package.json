@@ -16,6 +16,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:symbols": "node scripts/run-symbol-language.mjs dev",
+    "tauri:dev:symbols": "node scripts/run-symbol-language.mjs tauri-dev",
+    "build:symbols": "node scripts/run-symbol-language.mjs build",
     "build": "tsc && vite build",
     "check:overlays:floating": "node scripts/check-floating-overlays.mjs",
     "check:overlays": "node scripts/check-overlays.mjs",
@@ -31,6 +34,8 @@
     "check:outline-layout": "node scripts/check-outline-layout.mjs",
     "check:property-panels": "node scripts/check-property-panels.mjs",
     "check:localization": "node scripts/check-localization.mjs",
+    "check:symbol-language": "node scripts/check-symbol-language.mjs",
+    "check:symbol-language:ui": "node scripts/check-symbol-language-ui.mjs",
     "check:localization-coverage": "node scripts/check-localization-coverage.mjs",
     "check:workspace-localization": "node scripts/check-workspace-localization.mjs",
     "check:dialog-cleanup": "node scripts/check-dialog-cleanup.mjs",

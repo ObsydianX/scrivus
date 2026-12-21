@@ -4,6 +4,40 @@ App-owned English UI text is extracted into `src/localization/en.ts`. English is
 the default and only enabled locale. There is no language selector or automatic
 browser-language selection until additional translations are supplied.
 
+## Symbol test language
+
+For a visual coverage audit, stop the current development session and run:
+
+```sh
+npm run tauri:dev:symbols
+```
+
+For the browser version use `npm run dev:symbols`. `npm run build:symbols` produces
+a web build with the test pack enabled. Stop that session and launch the usual
+`npm run tauri dev` / `npm run dev`, or run `npm run build` for production assets,
+to return to English. This is a launch/build option, not a saved language setting;
+floating windows receive the same pack through the shared frontend bundle.
+
+`src/localization/symbols.ts` derives every message and plural form from English.
+It replaces non-whitespace literal characters with stable random-looking ASCII
+symbols from `@#$%&^*!~+=?`. It preserves `{placeholder}` names, `{{expression}}`
+examples, whitespace and line breaks, then normal interpolation inserts the
+original runtime values and React elements. Number/date formatting stays English.
+The generated symbols contain no braces, quotes, backslashes or angle brackets
+that could be mistaken for interpolation syntax or markup.
+
+English that remains in the UI is worth inspecting, with the intentional content
+and technical exceptions below in mind (project/scene names, manuscript content,
+font names, keyboard shortcuts, brand names and OS-provided controls/details).
+The pack changes the catalog only; it does not rewrite project data or preferences.
+
+`npm run check:symbol-language` verifies all keys/forms, placeholder/example
+preservation, symbol-only literal text, plural selection, safe rich interpolation,
+and English/unknown-option defaults. `npm run check:symbol-language:ui` checks the
+real masked welcome/Preferences/theme labels, cached startup labels, inline user
+values, zoom display, control callbacks and command-palette keyboard actions in an
+isolated browser without opening user project files or capturing screenshots.
+
 ## Coverage
 
 The catalog covers navigation, welcome/update notices, command-palette details,
