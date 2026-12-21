@@ -1,3 +1,4 @@
+import { t, formatNumber } from '../localization'
 import { PanelFrame, PanelHeader, PanelHeaderActions } from './PanelFrame'
 import { getFolderProgress } from '../folderProgress'
 import { FolderProgressIcon } from './FolderProgressIcon'
@@ -31,10 +32,10 @@ type ConfirmDeleteTarget = {
 }
 
 const STATUS_LABELS: Record<SceneStatus, string> = {
-  draft: 'Draft',
-  revised: 'Revised',
-  needsWork: 'Needs work',
-  complete: 'Complete',
+  draft: t("messages.BinderSidebar.draft"),
+  revised: t("messages.BinderSidebar.revised"),
+  needsWork: t("messages.BinderSidebar.needs.work"),
+  complete: t("messages.BinderSidebar.complete"),
 }
 
 function getFolderRole(node: TreeNode) {
@@ -209,19 +210,16 @@ export function BinderSidebar({
           }}
         >
           <span className="binder-tree-indent" style={{ '--tree-depth': depth } as CSSProperties} />
-          {node.type === 'folder'
-            ? <span className="toggle" onClick={toggleExpand}>
+          {node.type === 'folder' ? <span className="toggle" onClick={toggleExpand}>
               <i className={`ti ti-chevron-${isExpanded ? 'down' : 'right'}`} aria-hidden="true" />
-            </span>
-            : <span className="binder-toggle-spacer" />
-          }
+            </span> : <span className="binder-toggle-spacer" />}
           <span className="item-icon">
             <i className={`ti ti-${manuscript ? 'book-2' : node.type === 'folder' ? 'folder' : 'file-text'}`} aria-hidden="true" />
           </span>
           <span className="item-label">{node.label}</span>
           <span className="item-actions" onClick={e => e.stopPropagation()}>
             <button
-              title="Restore"
+              title={t("ui.binder.restore")}
               onClick={e => {
                 e.stopPropagation()
                 const isChildNode = node.id !== trashItems.find(i => i.sidecarId === sidecarId)?.node.id
@@ -231,7 +229,7 @@ export function BinderSidebar({
               <i className="ti ti-restore" aria-hidden="true" />
             </button>
             <button
-              title="Delete permanently"
+              title={t("ui.binder.delete.permanently")}
               onClick={e => { e.stopPropagation(); onConfirmDeleteChange({ sidecarId, node }) }}
             >
               <i className="ti ti-x" aria-hidden="true" />
@@ -360,10 +358,7 @@ export function BinderSidebar({
             }}
           >
             <span className="binder-tree-indent" style={{ '--tree-depth': depth } as CSSProperties} />
-            {n.type === 'folder'
-              ? <span className="toggle"><i className={`ti ti-chevron-${n.open ? 'down' : 'right'}`} aria-hidden="true" /></span>
-              : <span className="binder-toggle-spacer" />
-            }
+            {n.type === 'folder' ? <span className="toggle"><i className={`ti ti-chevron-${n.open ? 'down' : 'right'}`} aria-hidden="true" /></span> : <span className="binder-toggle-spacer" />}
             {n.type === 'folder' && <span className="item-icon">
               <i className={`ti ti-${n.id === 1 ? 'book-2' :
                 isManuscriptRoot ? 'book-2' :
@@ -377,33 +372,30 @@ export function BinderSidebar({
               <RevisionStatusIcon
                 status={normalizeSceneMetadata(n.metadata).status}
                 className={`binder-status-dot binder-status-${normalizeSceneMetadata(n.metadata).status}`}
-                title={`Status: ${STATUS_LABELS[normalizeSceneMetadata(n.metadata).status]}`}
-                label={`Status: ${STATUS_LABELS[normalizeSceneMetadata(n.metadata).status]}`}
+                title={t("messages.BinderSidebar.status", { value1: String(STATUS_LABELS[normalizeSceneMetadata(n.metadata).status]) })}
+                label={t("messages.BinderSidebar.status", { value1: String(STATUS_LABELS[normalizeSceneMetadata(n.metadata).status]) })}
               />
             )}
-            {renamingId === n.id
-              ? <InlineRenameInput
+            {renamingId === n.id ? <InlineRenameInput
                 id={n.id}
                 label={n.label}
                 onRenameNode={onRenameNode}
                 onRenamingIdChange={onRenamingIdChange}
-              />
-              : <span className="item-label">
+              /> : <span className="item-label">
                 <span className="binder-label-content"><span className="item-label-text">{n.label}</span>
                   {n.type === 'doc' && n.id === activeId && normalizeSceneMetadata(n.metadata).synopsis && <span className="binder-scene-preview" title={normalizeSceneMetadata(n.metadata).synopsis}>{normalizeSceneMetadata(n.metadata).synopsis}</span>}
                 </span>
                 {n.type === 'doc' && n.id === bookmarkedSceneId && (
-                  <span className="binder-bookmark" title="Last opened scene" aria-label="Last opened scene">
+                  <span className="binder-bookmark" title={t("ui.binder.last.opened.scene")} aria-label={t("ui.binder.last.opened.scene")}>
                     <i className="ti ti-bookmark" aria-hidden="true" />
                   </span>
                 )}
-              </span>
-            }
-            {n.type === 'doc' && showBinderWordCount(wordCountDisplay, 'scene', n.id === activeId) && sceneWordCounts[n.id] !== undefined && renamingId !== n.id && <span className="binder-word-count" title={`${sceneWordCounts[n.id].toLocaleString()} words`}>{sceneWordCounts[n.id].toLocaleString()}</span>}
-            {n.type === 'folder' && !isRootContainer && showBinderWordCount(wordCountDisplay, folderRole === 'act' ? 'act' : 'chapter', n.id === activeId) && sceneWordCounts[n.id] !== undefined && renamingId !== n.id && <span className="binder-word-count binder-chapter-word-count" title={`${sceneWordCounts[n.id].toLocaleString()} words`}>{sceneWordCounts[n.id].toLocaleString()}</span>}
+              </span>}
+            {n.type === 'doc' && showBinderWordCount(wordCountDisplay, 'scene', n.id === activeId) && sceneWordCounts[n.id] !== undefined && renamingId !== n.id && <span className="binder-word-count" title={t("messages.BinderSidebar.words", { value1: String(formatNumber(sceneWordCounts[n.id])) })}>{formatNumber(sceneWordCounts[n.id])}</span>}
+            {n.type === 'folder' && !isRootContainer && showBinderWordCount(wordCountDisplay, folderRole === 'act' ? 'act' : 'chapter', n.id === activeId) && sceneWordCounts[n.id] !== undefined && renamingId !== n.id && <span className="binder-word-count binder-chapter-word-count" title={t("messages.BinderSidebar.words", { value1: String(formatNumber(sceneWordCounts[n.id])) })}>{formatNumber(sceneWordCounts[n.id])}</span>}
             {!reviewMode && renamingId !== n.id && (n.type === 'folder' || !isProtected) && (
               <span className="item-actions" onClick={event => event.stopPropagation()}>
-                <button type="button" title={`Actions for ${n.label}`} aria-label={`Actions for ${n.label}`} aria-haspopup="menu"
+                <button type="button" title={t("messages.BinderSidebar.actions.for", { value1: String(n.label) })} aria-label={t("messages.BinderSidebar.actions.for", { value1: String(n.label) })} aria-haspopup="menu"
                   onDoubleClick={event => event.stopPropagation()}
                   onClick={event => {
                     event.stopPropagation()
@@ -426,11 +418,11 @@ export function BinderSidebar({
   return (
     <PanelFrame id="sidebar" hidden={hidden} className={binderOpen ? '' : 'collapsed'}>
       <PanelHeader id="sidebar-header">
-        {binderOpen && <span>Binder</span>}
+        {binderOpen && <span>{t("ui.binder.binder")}</span>}
         <PanelHeaderActions>
           {!binderOpen && (
             <button
-              title={panelLockActive ? 'Binder unavailable at this window width' : 'Expand binder'}
+              title={panelLockActive ? t("messages.BinderSidebar.binder.unavailable.at.this.window.width") : t("messages.BinderSidebar.expand.binder")}
               onClick={() => onBinderOpenChange(true)}
               disabled={panelLockActive}
             >
@@ -438,7 +430,7 @@ export function BinderSidebar({
             </button>
           )}
           <button
-            title="Find and replace"
+            title={t("ui.binder.find.and.replace")}
             className={showFnR && canUseFindReplace ? 'active' : ''}
             onClick={onToggleFindReplace}
             disabled={!canUseFindReplace}
@@ -446,7 +438,7 @@ export function BinderSidebar({
             <i className="ti ti-replace" aria-hidden="true" />
           </button>
           <button
-            title="Search project"
+            title={t("ui.binder.search.project")}
             className={showSearch ? 'active' : ''}
             onClick={onToggleSearch}
             disabled={!projectOpen || reviewMode}
@@ -455,31 +447,37 @@ export function BinderSidebar({
           </button>
           {binderOpen && (
             <>
+
               <button
-                title="Expand all folders"
+                title={t("ui.binder.expand.all.folders")}
                 onClick={onExpandAllFolders}
                 disabled={!projectOpen}
               >
                 <i className="ti ti-chevrons-down" aria-hidden="true" />
               </button>
+
               <button
-                title="Collapse all folders"
+                title={t("ui.binder.collapse.all.folders")}
                 onClick={onCollapseAllFolders}
                 disabled={!projectOpen}
               >
                 <i className="ti ti-chevrons-up" aria-hidden="true" />
               </button>
+
             </>
           )}
           {binderOpen && (
             <>
+
               <div className="sidebar-sep" />
+
               <button
-                title="Collapse binder"
+                title={t("ui.binder.collapse.binder")}
                 onClick={() => onBinderOpenChange(false)}
               >
                 <i className="ti ti-chevrons-left" aria-hidden="true" />
               </button>
+
             </>
           )}
         </PanelHeaderActions>
@@ -491,19 +489,19 @@ export function BinderSidebar({
             <select
               value={activeManuscriptId}
               onChange={e => onActiveManuscriptChange(e.target.value)}
-              title="Active manuscript"
-              aria-label="Active manuscript"
+              title={t("ui.binder.active.manuscript")}
+              aria-label={t("ui.binder.active.manuscript")}
             >
               {manuscripts.map(manuscript => (
-                <option key={manuscript.id} value={manuscript.id}>{manuscript.name || manuscript.title || 'Untitled Manuscript'}</option>
+                <option key={manuscript.id} value={manuscript.id}>{manuscript.name || manuscript.title || t("ui.binder.untitled.manuscript")}</option>
               ))}
             </select>
-            <button title="Add new manuscript" aria-label="Add new manuscript" onClick={onAddManuscript}>
+            <button title={t("ui.binder.add.new.manuscript")} aria-label={t("ui.binder.add.new.manuscript")} onClick={onAddManuscript}>
               <ManuscriptActionIcon action="create" />
             </button>
             <button
-              title={manuscripts.length <= 1 ? 'At least one manuscript is required' : 'Delete active manuscript'}
-              aria-label="Delete active manuscript"
+              title={manuscripts.length <= 1 ? t("messages.BinderSidebar.at.least.one.manuscript.is.required") : t("messages.BinderSidebar.delete.active.manuscript")}
+              aria-label={t("ui.binder.delete.active.manuscript")}
               disabled={manuscripts.length <= 1}
               onClick={onDeleteActiveManuscript}
             >
@@ -541,11 +539,11 @@ export function BinderSidebar({
           <span className="item-icon">
             <i className="ti ti-trash" aria-hidden="true" />
           </span>
-          <span className="item-label">Trash</span>
+          <span className="item-label">{t("ui.binder.trash")}</span>
           {trashItems.length > 0 && (
             <span className="item-actions" onClick={e => e.stopPropagation()}>
               <button
-                title="Empty Trash"
+                title={t("ui.binder.empty.trash")}
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); onConfirmEmptyTrashChange(true) }}
               >
@@ -556,10 +554,7 @@ export function BinderSidebar({
         </div>}
         {!reviewMode && trashOpen && (
           <div>
-            {trashItems.length === 0
-              ? <div className="trash-empty">Empty</div>
-              : trashItems.map(item => renderTrashItem(item.sidecarId, item.node, item.originalFolderId, 1, item.manuscript))
-            }
+            {trashItems.length === 0 ? <div className="trash-empty">{t("ui.binder.empty")}</div> : trashItems.map(item => renderTrashItem(item.sidecarId, item.node, item.originalFolderId, 1, item.manuscript))}
           </div>
         )}
       </div>}

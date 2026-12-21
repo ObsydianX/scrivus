@@ -1,3 +1,4 @@
+import { t } from './localization'
 import { appDataDir, join } from '@tauri-apps/api/path'
 import { copyFile, exists, mkdir, readDir, remove, writeTextFile } from '@tauri-apps/plugin-fs'
 import { mapConcurrent } from './asyncPool'
@@ -42,7 +43,7 @@ async function backupRoot(projectPath: string, projectName: string, customBackup
     const normalizedProjectPath = projectPath.replace(/\\/g, '/').replace(/\/$/, '').toLocaleLowerCase()
     const normalizedRoot = root.replace(/\\/g, '/').replace(/\/$/, '').toLocaleLowerCase()
     if (normalizedRoot === normalizedProjectPath || normalizedRoot.startsWith(`${normalizedProjectPath}/`)) {
-      throw new Error('The backup folder cannot be the project folder or a folder inside it.')
+      throw new Error(t("messages.backups.the.backup.folder.cannot.be.the.project.folder.or.a"))
     }
     await mkdir(root, { recursive: true })
     return root
@@ -76,7 +77,7 @@ async function copyDirectoryContents(source: string, target: string) {
           files.push({ source: sourcePath, target: targetPath })
         }
       } catch (error) {
-        throw new Error(`Could not back up "${sourcePath}": ${String(error)}`)
+        throw new Error(t("messages.backups.could.not.back.up", { value1: String(sourcePath), value2: String(String(error)) }))
       }
     }
   }
@@ -85,7 +86,7 @@ async function copyDirectoryContents(source: string, target: string) {
     try {
       await copyFile(file.source, file.target)
     } catch (error) {
-      throw new Error(`Could not back up "${file.source}": ${String(error)}`)
+      throw new Error(t("messages.backups.could.not.back.up", { value1: String(file.source), value2: String(String(error)) }))
     }
   })
 }

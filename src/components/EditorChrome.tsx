@@ -1,3 +1,4 @@
+import { t, richText, formatNumber } from '../localization'
 import { ToolbarFrame } from './PanelFrame'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Editor } from '@tiptap/react'
@@ -18,7 +19,7 @@ export function DocumentTitleBar({
     <div className="document-title-bar">
       <span>{title}</span>
       {bookmarked && (
-        <span className="document-title-bookmark" title="Last opened scene" aria-label="Last opened scene">
+        <span className="document-title-bookmark" title={t("ui.editor.last.opened.scene")} aria-label={t("ui.editor.last.opened.scene")}>
           <i className="ti ti-bookmark" aria-hidden="true" />
         </span>
       )}
@@ -84,8 +85,8 @@ export function SceneTabBar({
           className="scene-nav-btn"
           disabled={!canSelectPreviousScene}
           onClick={onSelectPreviousScene}
-          title="Previous scene"
-          aria-label="Previous scene"
+          title={t("ui.editor.previous.scene")}
+          aria-label={t("ui.editor.previous.scene")}
         >
           <i className="ti ti-chevron-left" aria-hidden="true" />
         </button>
@@ -94,8 +95,8 @@ export function SceneTabBar({
           className="scene-nav-btn"
           disabled={!canSelectNextScene}
           onClick={onSelectNextScene}
-          title="Next scene"
-          aria-label="Next scene"
+          title={t("ui.editor.next.scene")}
+          aria-label={t("ui.editor.next.scene")}
         >
           <i className="ti ti-chevron-right" aria-hidden="true" />
         </button>
@@ -144,8 +145,7 @@ export function SceneTabBar({
                 onContextMenuChange({ x: e.clientX, y: e.clientY, index })
               }}
             >
-              {renamingIndex === index
-                ? <input
+              {renamingIndex === index ? <input
                   className="tab-rename-input"
                   defaultValue={tab.name}
                   autoFocus
@@ -157,16 +157,14 @@ export function SceneTabBar({
                     if (e.key === 'Escape') onRenamingIndexChange(null)
                   }}
                   onBlur={e => onRenameTab(index, e.target.value)}
-                />
-                : <span className="tab-label">{tab.name}</span>
-              }
+                /> : <span className="tab-label">{tab.name}</span>}
             </div>
           </div>
         )
       })}
       <button
         className="tab-add-btn"
-        title="Add tab"
+        title={t("ui.editor.add.tab")}
         onClick={onAddTab}
       >
         <i className="ti ti-plus" aria-hidden="true" />
@@ -174,13 +172,13 @@ export function SceneTabBar({
       {focusMode && <button
         type="button"
         className="workspace-focus-button focus-exit-button"
-        title={focusMode ? 'Exit focus mode' : 'Focus mode'}
-        aria-label={focusMode ? 'Exit focus mode' : 'Focus mode'}
+        title={focusMode ? t("messages.EditorChrome.exit.focus.mode") : t("messages.EditorChrome.focus.mode")}
+        aria-label={focusMode ? t("messages.EditorChrome.exit.focus.mode") : t("messages.EditorChrome.focus.mode")}
         aria-pressed={focusMode}
         onClick={() => onFocusModeChange(!focusMode)}
       >
         <i className={`ti ${focusMode ? 'ti-arrows-minimize' : 'ti-arrows-maximize'}`} aria-hidden="true" />
-        <span>Focus</span>
+        <span>{t("ui.editor.focus")}</span>
       </button>}
     </div>
   )
@@ -237,7 +235,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('bold') ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleBold().run())}
-          title="Bold"
+          title={t("ui.editor.bold")}
         >
           <i className="ti ti-bold" aria-hidden="true" />
         </button>
@@ -245,7 +243,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('italic') ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleItalic().run())}
-          title="Italic"
+          title={t("ui.editor.italic")}
         >
           <i className="ti ti-italic" aria-hidden="true" />
         </button>
@@ -253,7 +251,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('underline') ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleMark('underline').run())}
-          title="Underline"
+          title={t("ui.editor.underline")}
         >
           <i className="ti ti-underline" aria-hidden="true" />
         </button>
@@ -262,7 +260,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('bulletList') ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleBulletList().run())}
-          title="Bulleted list"
+          title={t("ui.editor.bulleted.list")}
         >
           <i className="ti ti-list" aria-hidden="true" />
         </button>
@@ -270,7 +268,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('orderedList') ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleOrderedList().run())}
-          title="Numbered list"
+          title={t("ui.editor.numbered.list")}
         >
           <i className="ti ti-list-numbers" aria-hidden="true" />
         </button>
@@ -278,7 +276,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('blockquote') ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleBlockquote().run())}
-          title="Block quote"
+          title={t("ui.editor.block.quote")}
         >
           <i className="ti ti-blockquote" aria-hidden="true" />
         </button>
@@ -287,7 +285,7 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('heading', { level: 1 }) ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleHeading({ level: 1 }).run())}
-          title="Heading 1"
+          title={t("ui.editor.heading.1")}
         >
           <i className="ti ti-h-1" aria-hidden="true" />
         </button>
@@ -295,14 +293,14 @@ export function EditorToolbar({
           type="button"
           className={editor?.isActive('heading', { level: 2 }) ? 'active' : ''}
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().toggleHeading({ level: 2 }).run())}
-          title="Heading 2"
+          title={t("ui.editor.heading.2")}
         >
           <i className="ti ti-h-2" aria-hidden="true" />
         </button>
         <button
           type="button"
           onMouseDown={event => runToolbarCommand(event, insertPageBreak)}
-          title="Page break"
+          title={t("ui.editor.page.break")}
         >
           <i className="ti ti-page-break" aria-hidden="true" />
         </button>
@@ -310,14 +308,14 @@ export function EditorToolbar({
         <button
           type="button"
           onMouseDown={event => runToolbarCommand(event, insertSceneBreak)}
-          title="Scene break"
+          title={t("ui.editor.scene.break")}
         >
           <i className="ti ti-separator-horizontal" aria-hidden="true" />
         </button>
         <button
           type="button"
           onMouseDown={event => runToolbarCommand(event, () => editor?.chain().focus().unsetAllMarks().clearNodes().run())}
-          title="Clear formatting"
+          title={t("ui.editor.clear.formatting")}
         >
           <i className="ti ti-eraser" aria-hidden="true" />
         </button>
@@ -326,8 +324,8 @@ export function EditorToolbar({
         <button
           type="button"
           className={typewriterScrolling ? 'active' : ''}
-          title="Typewriter scrolling — keep the caret line centered while typing"
-          aria-label="Typewriter scrolling"
+          title={t("ui.editor.typewriter.scrolling.keep.the.caret.line.centered.while.typing")}
+          aria-label={t("ui.editor.typewriter.scrolling")}
           aria-pressed={typewriterScrolling}
           onClick={() => onTypewriterScrollingChange(!typewriterScrolling)}
         >
@@ -336,8 +334,8 @@ export function EditorToolbar({
         <button
           type="button"
           className={loreLinksEnabled ? 'active' : ''}
-          title="Lore links"
-          aria-label="Lore links"
+          title={t("ui.editor.lore.links")}
+          aria-label={t("ui.editor.lore.links")}
           aria-pressed={loreLinksEnabled}
           onClick={() => onLoreLinksEnabledChange(!loreLinksEnabled)}
         >
@@ -395,14 +393,16 @@ function SprintControl({
     <div className="sprint-control" ref={controlRef}>
       {sprint === null ? (
         <>
+
           <button
             type="button"
             className="sprint-btn"
             onClick={() => setMenuOpen(open => !open)}
-            title="Start a writing sprint"
+            title={t("ui.editor.start.a.writing.sprint")}
           >
-            <i className="ti ti-alarm" aria-hidden="true" /> Sprint
+            {richText("ui.editor.sprint", { part1: (<i className="ti ti-alarm" aria-hidden="true" />) })}
           </button>
+
           {menuOpen && (
             <div className="sprint-dropdown">
               {SPRINT_DURATIONS.map(minutes => (
@@ -414,25 +414,24 @@ function SprintControl({
                     onSprintStart(minutes)
                   }}
                 >
-                  {minutes} min
+                  {richText("ui.editor.min", { part1: (minutes) })}
                 </button>
               ))}
             </div>
           )}
+
         </>
       ) : sprint.finished ? (
-        <span className="sprint-chip sprint-done" title={`${sprint.durationMinutes}-minute sprint finished`}>
-          <i className="ti ti-confetti" aria-hidden="true" />
-          Sprint done · +{sprint.finalWords.toLocaleString()} {sprint.finalWords === 1 ? 'word' : 'words'}
-          <button type="button" className="sprint-dismiss" onClick={onSprintStop} title="Dismiss">
+        <span className="sprint-chip sprint-done" title={t("messages.EditorChrome.minute.sprint.finished", { value1: String(sprint.durationMinutes) })}>
+          {richText("ui.editor.sprint.done", { part1: (<i className="ti ti-confetti" aria-hidden="true" />), part2: (formatNumber(sprint.finalWords)), part3: (sprint.finalWords === 1 ? t("ui.editor.word") : t("ui.editor.words")), part4: (<button type="button" className="sprint-dismiss" onClick={onSprintStop} title={t("ui.editor.dismiss")}>
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </button>) })}
         </span>
       ) : (
-        <span className="sprint-chip sprint-running" title={`${sprint.durationMinutes}-minute sprint · words written so far`}>
+        <span className="sprint-chip sprint-running" title={t("messages.EditorChrome.minute.sprint.words.written.so.far", { value1: String(sprint.durationMinutes) })}>
           <i className="ti ti-alarm" aria-hidden="true" />
-          {formatSprintCountdown(sprint.endsAt - Date.now())} · +{sprintWords.toLocaleString()}
-          <button type="button" className="sprint-dismiss" onClick={onSprintStop} title="Stop sprint">
+          {formatSprintCountdown(sprint.endsAt - Date.now())} · +{formatNumber(sprintWords)}
+          <button type="button" className="sprint-dismiss" onClick={onSprintStop} title={t("ui.editor.stop.sprint")}>
             <i className="ti ti-x" aria-hidden="true" />
           </button>
         </span>
@@ -480,41 +479,41 @@ export function StatusBar({
     ? Math.min(100, Math.round((wordCount / safeTargetWordCount) * 100))
     : 0
   const chapterReadTime = (() => {
-    if (chapterWordCount <= 0) return '--- chapter'
+    if (chapterWordCount <= 0) return t('status.chapterEmpty')
     const minutes = Math.ceil(chapterWordCount / safeReadingWpm)
-    if (minutes < 60) return `~${minutes} min chapter`
+    if (minutes < 60) return t('status.chapterMinutes', { minutes })
     const hours = Math.floor(minutes / 60)
     const mins = minutes % 60
-    return mins > 0 ? `~${hours}h ${mins}m chapter` : `~${hours}h chapter`
+    return mins > 0 ? t('status.chapterHoursMinutes', { hours, minutes: mins }) : t('status.chapterHours', { hours })
   })()
 
   const manuscriptReadTime = (() => {
     const minutes = Math.ceil(manuscriptWordCount / safeReadingWpm)
-    if (minutes < 60) return `~${minutes} min manuscript`
+    if (minutes < 60) return t('status.manuscriptMinutes', { minutes })
     const hours = Math.floor(minutes / 60)
     const mins = minutes % 60
-    return mins > 0 ? `~${hours}h ${mins}m manuscript` : `~${hours}h manuscript`
+    return mins > 0 ? t('status.manuscriptHoursMinutes', { hours, minutes: mins }) : t('status.manuscriptHours', { hours })
   })()
 
   return (
     <div data-layout-layer="writing" id="statusbar" className={onGoalClick ? 'has-goal' : undefined}>
-      <span title="Words in current scene">
-        Scene: {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
+      <span title={t("ui.editor.words.in.current.scene")}>
+        {t('status.sceneCount', { count: wordCount, amount: formatNumber(wordCount) })}
       </span>
       <span className="statusbar-sep">·</span>
-      <span title="Words in current chapter">
-        Chapter: {chapterWordCount > 0 ? `${chapterWordCount.toLocaleString()} ${chapterWordCount === 1 ? 'word' : 'words'}` : '---'}
+      <span title={t("ui.editor.words.in.current.chapter")}>
+        {chapterWordCount > 0 ? t('status.chapterCount', { count: chapterWordCount, amount: formatNumber(chapterWordCount) }) : t('status.chapterCountEmpty')}
       </span>
       <span className="statusbar-sep">·</span>
-      <span title={`Estimated reading time for current chapter at ${safeReadingWpm} wpm`}>
+      <span title={t("messages.EditorChrome.estimated.reading.time.for.current.chapter.at.wpm", { value1: String(safeReadingWpm) })}>
         {chapterReadTime}
       </span>
       <span className="statusbar-sep">·</span>
-      <span title="Total words in Manuscript">
-        Manuscript: {manuscriptWordCount.toLocaleString()} {manuscriptWordCount === 1 ? 'word' : 'words'}
+      <span title={t("ui.editor.total.words.in.manuscript")}>
+        {t('status.manuscriptCount', { count: manuscriptWordCount, amount: formatNumber(manuscriptWordCount) })}
       </span>
       <span className="statusbar-sep">·</span>
-      <span title={`Estimated reading time for full manuscript at ${safeReadingWpm} wpm`}>
+      <span title={t("messages.EditorChrome.estimated.reading.time.for.full.manuscript.at.wpm", { value1: String(safeReadingWpm) })}>
         {manuscriptReadTime}
       </span>
       {onSprintStart && onSprintStop && (
@@ -530,12 +529,10 @@ export function StatusBar({
           type="button"
           className="statusbar-goal"
           onClick={onGoalClick}
-          title={safeTargetWordCount > 0 ? `Scene target: ${safeTargetWordCount.toLocaleString()} words` : 'Set writing goals'}
+          title={safeTargetWordCount > 0 ? t("messages.EditorChrome.scene.target.words", { value1: String(formatNumber(safeTargetWordCount)) }) : t("messages.EditorChrome.set.writing.goals")}
         >
           <span className="statusbar-goal-label">
-            Goal: {safeTargetWordCount > 0
-              ? `${wordCount.toLocaleString()} / ${safeTargetWordCount.toLocaleString()}`
-              : 'Set'}
+            {richText("ui.editor.goal", { part1: (safeTargetWordCount > 0 ? t("ui.editor.message.2", { value1: (formatNumber(wordCount)), value2: (formatNumber(safeTargetWordCount)) }) : t("ui.editor.set")) })}
           </span>
           <span className="statusbar-goal-track" aria-hidden="true">
             <span style={{ width: `${targetProgress}%` }} />

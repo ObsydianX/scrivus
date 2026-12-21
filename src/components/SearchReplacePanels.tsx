@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { PanelFrame, PanelHeader } from './PanelFrame'
 import type { RefObject } from 'react'
 import type { SearchResult } from '../search'
@@ -31,17 +32,16 @@ export function SearchPanel({
   return (
     <PanelFrame id="search-panel">
       <PanelHeader id="search-panel-header">
-        Search
-        <button onClick={onClose}>
+        {richText("ui.search.search", { part1: (<button onClick={onClose}>
           <i className="ti ti-x" aria-hidden="true" />
-        </button>
+        </button>) })}
       </PanelHeader>
       <div id="search-input-wrap">
         <input
           id="search-input"
           ref={inputRef}
           type="text"
-          placeholder="Search all scenes..."
+          placeholder={t("ui.search.search.all.scenes")}
           value={query}
           onChange={e => onQueryChange(e.target.value)}
           onKeyDown={e => {
@@ -51,12 +51,12 @@ export function SearchPanel({
         />
       </div>
       <div id="search-results">
-        {loading && <div id="search-empty">Searching...</div>}
+        {loading && <div id="search-empty">{t("ui.search.searching")}</div>}
         {!loading && query.trim() && results.length === 0 && (
-          <div id="search-empty">No results found</div>
+          <div id="search-empty">{t("ui.search.no.results.found")}</div>
         )}
         {!loading && !query.trim() && (
-          <div id="search-empty">Type to search</div>
+          <div id="search-empty">{t("ui.search.type.to.search")}</div>
         )}
         {!loading && results.map((result, i) => (
           <div key={i} className="search-result" onClick={() => onOpenResult(result)}>
@@ -78,7 +78,7 @@ export function SearchPanel({
                 )
               })()}
             </div>
-            <div className="search-result-source">{result.source}</div>
+            <div className="search-result-source">{result.source === 'Manuscript' ? t('search.source.manuscript') : result.source === 'Notes' ? t('search.source.notes') : result.source === 'Trash' ? t('search.source.trash') : result.source}</div>
           </div>
         ))}
       </div>
@@ -124,16 +124,15 @@ export function FindReplacePanel({
   return (
     <PanelFrame id="fnr-panel">
       <PanelHeader id="fnr-panel-header">
-        Find & Replace
-        <button onClick={onClose}>
+        {richText("ui.search.find.replace", { part1: (<button onClick={onClose}>
           <i className="ti ti-x" aria-hidden="true" />
-        </button>
+        </button>) })}
       </PanelHeader>
       <div id="fnr-body">
         <input
           ref={inputRef}
           type="text"
-          placeholder="Find..."
+          placeholder={t("ui.search.find")}
           value={find}
           onChange={e => onFindChange(e.target.value)}
           onKeyDown={e => {
@@ -143,7 +142,7 @@ export function FindReplacePanel({
         />
         <input
           type="text"
-          placeholder="Replace with..."
+          placeholder={t("ui.search.replace.with")}
           value={replace}
           onChange={e => onReplaceChange(e.target.value)}
           onKeyDown={e => {
@@ -156,32 +155,32 @@ export function FindReplacePanel({
             className={scope === 'scene' ? 'active' : ''}
             onClick={() => onScopeChange('scene')}
           >
-            Current scene
+            {t("ui.search.current.scene")}
           </button>
           <button
             className={scope === 'manuscript' ? 'active' : ''}
             onClick={() => onScopeChange('manuscript')}
           >
-            Manuscript
+            {t("ui.search.manuscript")}
           </button>
         </div>
         <div id="fnr-actions">
           <button type="button" className="fnr-action-btn" disabled={!find.trim()} onClick={onReplaceOne}>
-            Replace
+            {t("ui.search.replace")}
           </button>
           <button type="button" className="fnr-action-btn" disabled={!find.trim()} onClick={onReplaceAll}>
-            Replace All
+            {t("ui.search.replace.all")}
           </button>
         </div>
         {undoAvailable && scope === 'manuscript' && (
           <button type="button" className="fnr-action-btn" onClick={onUndoReplaceAll}>
-            Undo last Replace All
+            {t("ui.search.undo.last.replace.all")}
           </button>
         )}
       </div>
       {status && <div id="fnr-status" role="status">{status}</div>}
       {find.trim() && (
-        <section id="fnr-results" aria-label="Matches to replace">
+        <section id="fnr-results" aria-label={t("ui.search.matches.to.replace")}>
           {preview.matches.map(({ title, before, match, after }, index) => (
             <div className="fnr-result" key={index}>
               <div className="search-result-title" title={title}>{title}</div>
@@ -191,7 +190,7 @@ export function FindReplacePanel({
           {preview.message ? (
             <div className="fnr-preview-message" role="status">{preview.message}</div>
           ) : preview.matches.length === 0 && (
-            <div className="fnr-preview-message" role="status">No matches found</div>
+            <div className="fnr-preview-message" role="status">{t("ui.search.no.matches.found")}</div>
           )}
         </section>
       )}

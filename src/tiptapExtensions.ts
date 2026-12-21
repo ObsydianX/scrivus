@@ -1,3 +1,4 @@
+import { t } from './localization'
 import { Extension, Mark, Node as TiptapNode } from '@tiptap/core'
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
@@ -89,7 +90,7 @@ export const ProjectExpressionExtension = Extension.create<{
           const start = match.index ?? 0
           decorations.push(Decoration.inline(pos + start, pos + start + match[0].length, {
             class: 'project-expression-invalid',
-            title: 'Invalid project expression or unknown variable',
+            title: t("remaining.tiptapExtensions.invalid.project.expression.or.unknown.variable"),
           }))
         }
       })
@@ -300,7 +301,7 @@ export const LoreLinkExtension = Extension.create<{
               entryName: target.entryName,
               categoryName: target.categoryName,
             }))),
-            title: range.targets.length > 1 ? 'Ctrl-click to choose lore entry' : 'Ctrl-click to open lore entry',
+            title: range.targets.length > 1 ? t("remaining.tiptapExtensions.ctrl.click.to.choose.lore.entry") : t("remaining.tiptapExtensions.ctrl.click.to.open.lore.entry"),
           }))
         })
       })

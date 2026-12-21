@@ -1,3 +1,4 @@
+import { t } from './localization'
 import { parseHtmlFragment } from './html'
 
 export type ProjectVariableValue = number | string
@@ -15,7 +16,7 @@ class ExpressionParser {
   parse(): number {
     const value = this.parseAdditive()
     this.skipWhitespace()
-    if (this.index !== this.source.length || !Number.isFinite(value)) throw new Error('Invalid expression')
+    if (this.index !== this.source.length || !Number.isFinite(value)) throw new Error(t("messages.projectExpressions.invalid.expression"))
     return value
   }
 
@@ -36,7 +37,7 @@ class ExpressionParser {
       if (this.consume('*')) value *= this.parseUnary()
       else if (this.consume('/')) {
         const divisor = this.parseUnary()
-        if (divisor === 0) throw new Error('Division by zero')
+        if (divisor === 0) throw new Error(t("messages.projectExpressions.division.by.zero"))
         value /= divisor
       } else return value
     }
@@ -54,7 +55,7 @@ class ExpressionParser {
     if (this.consume('(')) {
       const value = this.parseAdditive()
       this.skipWhitespace()
-      if (!this.consume(')')) throw new Error('Missing closing parenthesis')
+      if (!this.consume(')')) throw new Error(t("messages.projectExpressions.missing.closing.parenthesis"))
       return value
     }
 
@@ -70,7 +71,7 @@ class ExpressionParser {
       return this.resolveVariable(nameMatch[0])
     }
 
-    throw new Error('Expected a number, variable, or parenthesis')
+    throw new Error(t("messages.projectExpressions.expected.a.number.variable.or.parenthesis"))
   }
 
   private skipWhitespace() {
@@ -104,16 +105,16 @@ export function evaluateProjectExpression(expression: string, variables: Project
     const resolveVariable = (name: string): number => {
       const normalizedName = name.toLowerCase()
       const storedName = variableKeys.get(normalizedName)
-      if (!storedName) throw new Error('Unknown variable')
+      if (!storedName) throw new Error(t("messages.projectExpressions.unknown.variable"))
       if (resolved.has(normalizedName)) return resolved.get(normalizedName) as number
-      if (resolving.has(normalizedName)) throw new Error('Circular variable reference')
+      if (resolving.has(normalizedName)) throw new Error(t("messages.projectExpressions.circular.variable.reference"))
       resolving.add(normalizedName)
       const definition = variables[storedName]
       const value = typeof definition === 'number'
         ? definition
         : new ExpressionParser(definition, resolveVariable).parse()
       resolving.delete(normalizedName)
-      if (!Number.isFinite(value)) throw new Error('Invalid variable value')
+      if (!Number.isFinite(value)) throw new Error(t("messages.projectExpressions.invalid.variable.value"))
       resolved.set(normalizedName, value)
       return value
     }

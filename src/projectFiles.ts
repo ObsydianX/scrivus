@@ -1,3 +1,4 @@
+import { t } from './localization'
 import { exists, mkdir, readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs'
 import { join } from '@tauri-apps/api/path'
 import { DEFAULT_MANUSCRIPT_ID, DEFAULT_PROJECT_SETTINGS, DEFAULT_SCENE_METADATA, DEFAULT_WRITING_STATS, createDefaultManuscript, normalizeAtlas, normalizeMindMap } from './constants'
@@ -45,7 +46,7 @@ function cloneDefault<T>(value: T): T {
 
 async function writeBundledAsset(url: string, destination: string) {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`Failed to load bundled project asset: ${url}`)
+  if (!response.ok) throw new Error(t("messages.projectFiles.failed.to.load.bundled.project.asset", { value1: String(url) }))
   const bytes = new Uint8Array(await response.arrayBuffer())
   await writeFile(destination, bytes)
 }
@@ -86,7 +87,7 @@ export async function createProjectOnDisk({
   const packageName = projectPackageFolderName(projectName)
   const projectPath = await join(parentPath, packageName)
   if (await exists(projectPath)) {
-    throw new Error(`A project package named "${packageName}" already exists in that location. Choose a different project name or location.`)
+    throw new Error(t("messages.projectFiles.a.project.package.named.already.exists.in.that.location.choose", { value1: String(packageName) }))
   }
   await mkdir(projectPath, { recursive: true })
 
@@ -150,7 +151,7 @@ export async function createImportedProjectOnDisk({
   const packageName = projectPackageFolderName(projectName)
   const projectPath = await join(parentPath, packageName)
   if (await exists(projectPath)) {
-    throw new Error(`A project package named "${packageName}" already exists in that location. Choose a different project name or location.`)
+    throw new Error(t("messages.projectFiles.a.project.package.named.already.exists.in.that.location.choose", { value1: String(packageName) }))
   }
   await mkdir(projectPath, { recursive: true })
 

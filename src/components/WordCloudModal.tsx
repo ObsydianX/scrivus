@@ -1,4 +1,4 @@
-import { t, richText } from '../localization'
+import { t, richText, formatNumber } from '../localization'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { wordCloudExcerpt, type WordCloudData } from '../wordCloud'
 import { CLOUD_FONT_WEIGHT, EMPTY_WORD_CLOUD_LAYOUT, getCachedWordCloudLayout } from '../wordCloudLayout'
@@ -42,8 +42,8 @@ function WordOccurrences({
     <aside className="word-cloud-occurrences" aria-labelledby="word-cloud-occurrence-title">
       <header className="word-cloud-occurrences-header">
         <h3 ref={headingRef} id="word-cloud-occurrence-title" tabIndex={-1}>{word}</h3>
-        <span className="lorebook-backlink-repeat" aria-label={t('dialogs.wordCloud.occurrences', { count: matches.length, amount: matches.length.toLocaleString() })}>
-          {richText("dialogs.wordCloud.x", { part1: (matches.length.toLocaleString()) })}
+        <span className="lorebook-backlink-repeat" aria-label={t('dialogs.wordCloud.occurrences', { count: matches.length, amount: formatNumber(matches.length) })}>
+          {richText("dialogs.wordCloud.x", { part1: (formatNumber(matches.length)) })}
         </span>
         <button type="button" className="modal-btn word-cloud-hide" disabled={hiding} onClick={onHide}>{t("dialogs.wordCloud.hide")}</button>
         <button type="button" className="outline-tool-btn" aria-label={t("dialogs.wordCloud.close.occurrences")} disabled={hiding} onClick={onClose}>
@@ -73,7 +73,7 @@ function WordOccurrences({
             className="lorebook-backlinks-show-more"
             onClick={() => setVisibleCount(count => count + OCCURRENCE_PAGE_SIZE)}
           >
-            {richText("dialogs.wordCloud.show.more", { part1: (Math.min(remaining, OCCURRENCE_PAGE_SIZE)), part2: (<span>{richText("dialogs.wordCloud.remaining", { part1: (remaining.toLocaleString()) })}</span>) })}
+            {richText("dialogs.wordCloud.show.more", { part1: (Math.min(remaining, OCCURRENCE_PAGE_SIZE)), part2: (<span>{richText("dialogs.wordCloud.remaining", { part1: (formatNumber(remaining)) })}</span>) })}
           </button>
         )}
       </div>
@@ -314,8 +314,8 @@ export function WordCloudModal({
                       type="button"
                       className="word-cloud-word"
                       disabled={fadingOut}
-                      title={t('dialogs.wordCloud.wordFrequency', { word, amount: count.toLocaleString() })}
-                      aria-label={t('dialogs.wordCloud.wordOccurrences', { word, count, amount: count.toLocaleString() })}
+                      title={t('dialogs.wordCloud.wordFrequency', { word, amount: formatNumber(count) })}
+                      aria-label={t('dialogs.wordCloud.wordOccurrences', { word, count, amount: formatNumber(count) })}
                       aria-expanded={selectedWord === word}
                       onClick={() => {
                         setHiddenPaneOpen(false)
@@ -370,7 +370,7 @@ export function WordCloudModal({
           )}
           {visibleWords.length > 0 && visibleWords.length < availableWordCount && (
             <span className="word-cloud-summary">
-              {t('dialogs.wordCloud.summary', { count: availableWordCount, visible: visibleWords.length.toLocaleString(), amount: availableWordCount.toLocaleString() })}
+              {t('dialogs.wordCloud.summary', { count: availableWordCount, visible: formatNumber(visibleWords.length), amount: formatNumber(availableWordCount) })}
             </span>
           )}
         </div>

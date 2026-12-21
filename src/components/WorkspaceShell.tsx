@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { PopupOverlay, ModalOverlay } from './Overlay'
 import { useState, type ReactNode, type RefObject } from 'react'
 import { EditorContent, type Editor } from '@tiptap/react'
@@ -194,7 +195,7 @@ function EditorSplitView({
             </button>
           ))}
         </div>
-        <button className="editor-split-close" onClick={onClose} title="Close Split View" aria-label="Close Split View">
+        <button className="editor-split-close" onClick={onClose} title={t("ui.shell.close.split.view")} aria-label={t("ui.shell.close.split.view")}>
           <i className="ti ti-x" aria-hidden="true" />
         </button>
       </div>
@@ -390,6 +391,7 @@ export function WorkspaceShell({
       )}
       {workspace === 'revision' && (
         <>
+
           <RevisionView
             activeId={revisionActiveId}
             comments={revisionComments}
@@ -422,17 +424,18 @@ export function WorkspaceShell({
             onSelectNextScene={onSelectNextScene}
             onSwitchTab={onSwitchRevisionTab}
           />
+
         </>
       )}
 
       {confirmDeleteRevisionComment && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box">
-            <div className="modal-title">Delete Comment</div>
-            <div className="modal-body">This comment will be permanently deleted and cannot be recovered.</div>
+            <div className="modal-title">{t("ui.shell.delete.comment")}</div>
+            <div className="modal-body">{t("ui.shell.this.comment.will.be.permanently.deleted.and.cannot.be")}</div>
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={onClearDeleteRevisionComment}>Cancel</button>
-              <button className="welcome-btn dialog-emphasis-danger" onClick={onConfirmDeleteRevisionComment}>Delete</button>
+              <button className="welcome-btn" onClick={onClearDeleteRevisionComment}>{t("ui.shell.cancel")}</button>
+              <button className="welcome-btn dialog-emphasis-danger" onClick={onConfirmDeleteRevisionComment}>{t("ui.shell.delete")}</button>
             </div>
           </div>
         </ModalOverlay>
@@ -441,13 +444,13 @@ export function WorkspaceShell({
 
       {workspace === 'editor' && (showEditor
         ? <>
+
           <div data-layout-layer="writing" id="editor-split-stack" className={splitTabIndex !== null ? 'has-split' : ''}>
             <div id="editor-scroll" className={typewriterScrolling ? 'typewriter-mode' : undefined}>
               <div id="editor-wrap">
                 {isTrashPreview && (
                   <div className="trash-preview-banner">
-                    <i className="ti ti-trash" aria-hidden="true" />
-                    This scene is in the trash - read only. Restore it to edit.
+                    {richText("ui.shell.this.scene.is.in.the.trash.read.only.restore", { part1: (<i className="ti ti-trash" aria-hidden="true" />) })}
                   </div>
                 )}
                 <div className="tiptap-wrap">
@@ -470,6 +473,7 @@ export function WorkspaceShell({
               />
             )}
           </div>
+
           {!isNarrow && (
             <StatusBar
               wordCount={wordCount}
@@ -489,11 +493,12 @@ export function WorkspaceShell({
               onZoomChange={onZoomChange}
             />
           )}
+
         </>
         : <div id="empty-state">
           <i className="ti ti-file-text" aria-hidden="true" />
-          <p>Select a scene to start writing</p>
-          <p className="empty-state-hint">or add one using the + buttons</p>
+          <p>{t("ui.shell.select.a.scene.to.start.writing")}</p>
+          <p className="empty-state-hint">{t("ui.shell.or.add.one.using.the.buttons")}</p>
         </div>
       )}
     </div>

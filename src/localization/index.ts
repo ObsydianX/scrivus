@@ -2,20 +2,39 @@ import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { en } from './en'
 
 export const defaultLocale = 'en'
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(defaultLocale, options).format(value)
+}
+export function formatDate(value: Date, options?: Intl.DateTimeFormatOptions): string {
+  return value.toLocaleDateString(defaultLocale, options)
+}
+export function formatTime(value: Date, options?: Intl.DateTimeFormatOptions): string {
+  return value.toLocaleTimeString(defaultLocale, options)
+}
+export function formatDateTime(value: Date, options?: Intl.DateTimeFormatOptions): string {
+  return value.toLocaleString(defaultLocale, options)
+}
 export type MessageKey = keyof typeof en
 type Values<T> = Record<string, T> & { count?: number }
 const plurals = new Intl.PluralRules(defaultLocale)
+export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }
+
+export function selectPluralMessage(forms: PluralMessage, count: number, locale = defaultLocale): string {
+  if (!Number.isFinite(count)) throw new Error('Plural messages require a finite count')
+  const rule = (locale === defaultLocale ? plurals : new Intl.PluralRules(locale)).select(count)
+  return forms[rule] ?? forms.other
+}
 
 function message(key: MessageKey, count?: number): string {
   const value = en[key]
   if (typeof value === 'string') return value
   if (count === undefined || !Number.isFinite(count)) throw new Error(`Message ${key} requires a finite count`)
-  return plurals.select(count) === 'one' ? value.one : value.other
+  return selectPluralMessage(value, count)
 }
 
 /** Interpolate complete messages once; substituted content is never parsed as markup. */
 function parts<T>(key: MessageKey, values: Values<T>): (string | T)[] {
-  return message(key, values.count).split(/(\{\w+\})/g).map(part => {
+  return message(key, values.count).split(/((?<!\{)\{\w+\}(?!\}))/g).map(part => {
     if (!/^\{\w+\}$/.test(part)) return part
     const name = part.slice(1, -1)
     if (!Object.prototype.hasOwnProperty.call(values, name)) throw new Error(`Message ${key} requires ${name}`)

@@ -1,4 +1,4 @@
-import { t, richText } from '../localization'
+import { t, richText, formatNumber } from '../localization'
 import { ModalOverlay, type OverlayLayer } from './Overlay'
 import { useEffect, useRef, useState } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -369,9 +369,9 @@ export function ProjectSettingsModal({
           <div className="project-styles-panel">
             <div className="style-tabs">
               {([
-                ['chapter', 'Chapter Title'],
-                ['body', 'Prose'],
-                ['editor', 'Editor'],
+                ['chapter', t("messages.ProjectModals.chapter.title")],
+                ['body', t("messages.ProjectModals.prose")],
+                ['editor', t("messages.ProjectModals.editor")],
               ] as const).map(([tab, label]) => (
                 <button
                   key={tab}
@@ -601,7 +601,7 @@ export function ProjectSettingsModal({
               <div className="project-variable-categories">
                 {[...local.variableCategories, {
                   id: '',
-                  name: 'Uncategorized',
+                  name: t('common.uncategorized'),
                   variableNames: Object.keys(local.variables).filter(name =>
                     !local.variableCategories.some(category => category.variableNames.includes(name))),
                 }].filter(category => category.id || category.variableNames.length > 0).map(category => {
@@ -852,7 +852,7 @@ export function ProjectSettingsModal({
             </div>
             {loreDictionaryWords.length > 0 && (
               <details className="dictionary-lore-words">
-                <summary>{richText("dialogs.project.from.lore", { part1: (loreDictionaryWords.length.toLocaleString()) })}</summary>
+                <summary>{richText("dialogs.project.from.lore", { part1: (formatNumber(loreDictionaryWords.length)) })}</summary>
                 <div className="dictionary-list">
                   {loreDictionaryWords.map(word => (
                     <div className="dictionary-word-row" key={word}>{word}</div>
@@ -1059,7 +1059,7 @@ export function PreferencesModal({
     return normalized
   }
   const lightThemes = THEME_OPTIONS.filter(theme =>
-    theme.name === 'Light' || theme.name.includes('Light') || theme.name.startsWith('Soft ')
+    theme.id === 'light' || theme.id.endsWith('Light')
   )
   const darkThemes = THEME_OPTIONS.filter(theme => !lightThemes.includes(theme))
   const renderThemeOption = (theme: typeof THEME_OPTIONS[number]) => (
@@ -1083,8 +1083,8 @@ export function PreferencesModal({
         <p className="modal-title">{t("dialogs.project.preferences")}</p>
         <div className="modal-tabs">
           {([
-            ['general', 'General'],
-            ['themes', 'Themes'],
+            ['general', t("messages.ProjectModals.general")],
+            ['themes', t("messages.ProjectModals.themes")],
           ] as const).map(([tab, label]) => (
             <button
               key={tab}

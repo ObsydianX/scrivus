@@ -1,4 +1,4 @@
-import { t, richText } from '../localization'
+import { t, richText, formatNumber } from '../localization'
 import { ModalOverlay } from './Overlay'
 import { Fragment, useEffect, useMemo } from 'react'
 import { diffDraftParagraphs } from '../draftDiff'
@@ -83,8 +83,8 @@ export function DraftDiffModal({
             <i className="ti ti-arrows-exchange" aria-hidden="true" />
           </button>
           <span className="draft-diff-stats">
-            <span className="draft-diff-stat-added">{t('dialogs.draftComparison.addedCount', { count: diff.addedWords, amount: diff.addedWords.toLocaleString() })}</span>
-            <span className="draft-diff-stat-removed">{t('dialogs.draftComparison.removedCount', { count: diff.removedWords, amount: diff.removedWords.toLocaleString() })}</span>
+            <span className="draft-diff-stat-added">{t('dialogs.draftComparison.addedCount', { count: diff.addedWords, amount: formatNumber(diff.addedWords) })}</span>
+            <span className="draft-diff-stat-removed">{t('dialogs.draftComparison.removedCount', { count: diff.removedWords, amount: formatNumber(diff.removedWords) })}</span>
           </span>
         </div>
 

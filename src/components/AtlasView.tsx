@@ -1,4 +1,4 @@
-import { t, richText } from '../localization'
+import { t, richText, formatNumber } from '../localization'
 import { WorkspaceHeader, WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay, ModalOverlay } from './Overlay'
 import { PanelFrame, ToolbarFrame } from './PanelFrame'
@@ -29,31 +29,31 @@ const VISIBILITY_MIN_ZOOM: Record<AtlasMarkerVisibility, number> = {
 }
 
 const MARKER_KINDS: { value: AtlasMarkerKind; label: string; icon: string }[] = [
-  { value: 'town', label: 'Town', icon: 'ti-building-community' },
-  { value: 'city', label: 'City', icon: 'ti-building-skyscraper' },
-  { value: 'capital', label: 'Capital', icon: 'ti-building-castle' },
-  { value: 'village', label: 'Village', icon: 'ti-home' },
-  { value: 'camp', label: 'Camp', icon: 'ti-tent' },
-  { value: 'landmark', label: 'Landmark', icon: 'ti-map-pin' },
-  { value: 'ruin', label: 'Ruin', icon: 'ti-building-fortress' },
-  { value: 'dungeon', label: 'Dungeon', icon: 'ti-key' },
-  { value: 'region', label: 'Region', icon: 'ti-border-corners' },
-  { value: 'route', label: 'Route Note', icon: 'ti-route' },
-  { value: 'border', label: 'Border', icon: 'ti-border-style-2' },
-  { value: 'water', label: 'Water', icon: 'ti-droplet' },
-  { value: 'danger', label: 'Danger', icon: 'ti-alert-triangle' },
-  { value: 'note', label: 'Note', icon: 'ti-notes' },
+  { value: 'town', label: t("messages.AtlasView.town"), icon: 'ti-building-community' },
+  { value: 'city', label: t("messages.AtlasView.city"), icon: 'ti-building-skyscraper' },
+  { value: 'capital', label: t("messages.AtlasView.capital"), icon: 'ti-building-castle' },
+  { value: 'village', label: t("messages.AtlasView.village"), icon: 'ti-home' },
+  { value: 'camp', label: t("messages.AtlasView.camp"), icon: 'ti-tent' },
+  { value: 'landmark', label: t("messages.AtlasView.landmark"), icon: 'ti-map-pin' },
+  { value: 'ruin', label: t("messages.AtlasView.ruin"), icon: 'ti-building-fortress' },
+  { value: 'dungeon', label: t("messages.AtlasView.dungeon"), icon: 'ti-key' },
+  { value: 'region', label: t("messages.AtlasView.region"), icon: 'ti-border-corners' },
+  { value: 'route', label: t("messages.AtlasView.route.note"), icon: 'ti-route' },
+  { value: 'border', label: t("messages.AtlasView.border"), icon: 'ti-border-style-2' },
+  { value: 'water', label: t("messages.AtlasView.water"), icon: 'ti-droplet' },
+  { value: 'danger', label: t("messages.AtlasView.danger"), icon: 'ti-alert-triangle' },
+  { value: 'note', label: t("messages.AtlasView.note"), icon: 'ti-notes' },
 ]
 
 const VISIBILITY_OPTIONS: { value: AtlasMarkerVisibility; label: string }[] = [
-  { value: 'always', label: 'Always show' },
-  { value: 'medium', label: 'Medium zoom' },
-  { value: 'close', label: 'Close-up only' },
+  { value: 'always', label: t("messages.AtlasView.always.show") },
+  { value: 'medium', label: t("messages.AtlasView.medium.zoom") },
+  { value: 'close', label: t("messages.AtlasView.close.up.only") },
 ]
 
 const SAMPLING_OPTIONS: { value: AtlasImageSampling; label: string }[] = [
-  { value: 'linear', label: 'Smooth' },
-  { value: 'point', label: 'Point' },
+  { value: 'linear', label: t("messages.AtlasView.smooth") },
+  { value: 'point', label: t("messages.AtlasView.point") },
 ]
 
 type AtlasViewProps = {
@@ -458,24 +458,24 @@ export function AtlasView({
     <div data-layout-layer="writing" id="atlas-view" className={sidebarOpen ? undefined : 'atlas-sidebar-collapsed'}>
       <ToolbarFrame id="atlas-toolbar">
         <details className="atlas-map-settings">
-          <summary><i className="ti ti-settings" aria-hidden="true" />Map settings</summary>
+          <summary>{richText("ui.atlas.map.settings", { part1: (<i className="ti ti-settings" aria-hidden="true" />) })}</summary>
           <div className="atlas-settings-content">
         <div className="atlas-toolbar-group">
-          <button className="atlas-tool-btn atlas-tool-btn-primary" onClick={startImport} title="Import map">
+          <button className="atlas-tool-btn atlas-tool-btn-primary" onClick={startImport} title={t("ui.atlas.import.map")}>
             <i className="ti ti-photo-plus" aria-hidden="true" />
-            <span>Import Map</span>
+            <span>{t("ui.atlas.import.map.2")}</span>
           </button>
-          <button className="atlas-tool-btn" onClick={startReplaceImage} disabled={!activeMap} title="Replace map image">
+          <button className="atlas-tool-btn" onClick={startReplaceImage} disabled={!activeMap} title={t("ui.atlas.replace.map.image")}>
             <i className="ti ti-photo-edit" aria-hidden="true" />
-            <span>Replace</span>
+            <span>{t("ui.atlas.replace")}</span>
           </button>
-          <button className="atlas-tool-btn" onClick={() => activeMap && setConfirmDeleteMap(activeMap)} disabled={!activeMap} title="Delete active map">
+          <button className="atlas-tool-btn" onClick={() => activeMap && setConfirmDeleteMap(activeMap)} disabled={!activeMap} title={t("ui.atlas.delete.active.map")}>
             <i className="ti ti-trash" aria-hidden="true" />
           </button>
         </div>
           {activeMap && (
             <label className="atlas-map-overlay-picker">
-              <span>Sampling</span>
+              <span>{t("ui.atlas.sampling")}</span>
               <select
                 value={activeMap.imageSampling}
                 onChange={event => updateActiveMap({ imageSampling: event.target.value as AtlasImageSampling })}
@@ -487,41 +487,48 @@ export function AtlasView({
           </div>
         </details>
 
-        <PanelFrame variant="properties" className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label="Selected place">
+        <PanelFrame variant="properties" className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label={t("ui.atlas.selected.place")}>
           {selectedMarker && (
             <>
-              <WorkspaceHeader layout="stacked"><span>{getMarkerKind(selectedMarker.kind).label}</span><h2>{selectedMarker.label || 'Unnamed place'}</h2><button className="atlas-tool-btn" title="Close place card" aria-label="Close place card" onClick={() => setSelectedMarkerId(null)}><i className="ti ti-x" aria-hidden="true" /></button></WorkspaceHeader>
-              <WorkspaceField label="Label" className="atlas-field">
+
+              <WorkspaceHeader layout="stacked"><span>{getMarkerKind(selectedMarker.kind).label}</span><h2>{selectedMarker.label || t("ui.atlas.unnamed.place")}</h2><button className="atlas-tool-btn" title={t("ui.atlas.close.place.card")} aria-label={t("ui.atlas.close.place.card")} onClick={() => setSelectedMarkerId(null)}><i className="ti ti-x" aria-hidden="true" /></button></WorkspaceHeader>
+
+              <WorkspaceField label={t("ui.atlas.label")} className="atlas-field">
                 <input value={selectedMarker.label} onChange={event => updateMarker(selectedMarker.id, { label: event.target.value })} />
               </WorkspaceField>
-              <WorkspaceField label="Type" className="atlas-field atlas-field-short">
+
+              <WorkspaceField label={t("ui.atlas.type")} className="atlas-field atlas-field-short">
                 <select value={selectedMarker.kind} onChange={event => updateMarker(selectedMarker.id, { kind: event.target.value as AtlasMarkerKind })}>
                   {MARKER_KINDS.map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
                 </select>
               </WorkspaceField>
-              <WorkspaceField label="Visibility" className="atlas-field atlas-field-short">
+
+              <WorkspaceField label={t("ui.atlas.visibility")} className="atlas-field atlas-field-short">
                 <select value={selectedMarker.visibility} onChange={event => updateMarker(selectedMarker.id, { visibility: event.target.value as AtlasMarkerVisibility })}>
                   {VISIBILITY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </WorkspaceField>
+
               <div className="atlas-toolbar-spacer" />
+
               {selectedMarkerLoreLink ? (
                 <section className="atlas-linked-lore">
-                  <h3>Linked Lore entry</h3>
+                  <h3>{t("ui.atlas.linked.lore.entry")}</h3>
                   <div className="atlas-linked-lore-row">
                   <button className="atlas-linked-lore-entry" onClick={() => openMarkerLoreEntry(selectedMarker)}>
                     <LoreEntryIcon category={selectedMarkerLoreLink.category} entry={selectedMarkerLoreLink.entry} projectPath={projectPath} />
                     <span><strong>{selectedMarkerLoreLink.entry.name}</strong><small>{selectedMarkerLoreLink.category.name}</small></span>
                   </button>
-                  <button type="button" className="atlas-tool-btn atlas-unlink-lore" title="Remove Lore link" aria-label="Remove Lore link" onClick={() => updateMarker(selectedMarker.id, { linkedLoreCategoryId: undefined, linkedLoreEntryId: undefined })}><i className="ti ti-x" aria-hidden="true" /></button>
+                  <button type="button" className="atlas-tool-btn atlas-unlink-lore" title={t("ui.atlas.remove.lore.link")} aria-label={t("ui.atlas.remove.lore.link")} onClick={() => updateMarker(selectedMarker.id, { linkedLoreCategoryId: undefined, linkedLoreEntryId: undefined })}><i className="ti ti-x" aria-hidden="true" /></button>
                   </div>
-                  <h3>Scene mentions <span>{sceneMentions.length}</span></h3>
+                  <h3>{richText("ui.atlas.scene.mentions", { part1: (<span>{sceneMentions.length}</span>) })}</h3>
                   {sceneMentions.slice(0, 3).map(link => <button className="atlas-scene-mention" key={link.sceneId} disabled={!onOpenScene} onClick={() => onOpenScene?.(link.sceneId)}><strong>{link.sceneTitle}<small>×{link.matchCount}</small></strong><span>{link.excerpt}</span></button>)}
-                  {!sceneMentions.length && <p>No scene mentions found for this entry.</p>}
-                  {sceneMentions.length > 3 && <button className="atlas-tool-btn" onClick={() => openMarkerLoreEntry(selectedMarker)}>See all {sceneMentions.length} in Lore</button>}
+                  {!sceneMentions.length && <p>{t("ui.atlas.no.scene.mentions.found.for.this.entry")}</p>}
+                  {sceneMentions.length > 3 && <button className="atlas-tool-btn" onClick={() => openMarkerLoreEntry(selectedMarker)}>{richText("ui.atlas.see.all.in.lore", { part1: (sceneMentions.length) })}</button>}
                 </section>
               ) : (
                 <>
+
                   <button
                     className="atlas-tool-btn"
                     onClick={event => {
@@ -529,11 +536,12 @@ export function AtlasView({
                       setLoreActionMenu({ type: 'link', x: rect.left, y: rect.bottom + 4, markerId: selectedMarker.id })
                       setContextMenu(null)
                     }}
-                    title="Link marker to an existing Lore Book entry"
+                    title={t("ui.atlas.link.marker.to.an.existing.lore.book.entry")}
                   >
                     <i className="ti ti-link-plus" aria-hidden="true" />
-                    <span>Link Lore</span>
+                    <span>{t("ui.atlas.link.lore")}</span>
                   </button>
+
                   <button
                     className="atlas-tool-btn"
                     onClick={event => {
@@ -541,13 +549,15 @@ export function AtlasView({
                       setLoreActionMenu({ type: 'create', x: rect.left, y: rect.bottom + 4, markerId: selectedMarker.id })
                       setContextMenu(null)
                     }}
-                    title="Create a Lore Book entry from marker"
+                    title={t("ui.atlas.create.a.lore.book.entry.from.marker")}
                   >
                     <i className="ti ti-book-upload" aria-hidden="true" />
-                    <span>Create Lore</span>
+                    <span>{t("ui.atlas.create.lore")}</span>
                   </button>
+
                 </>
               )}
+
             </>
           )}
         </PanelFrame>
@@ -569,7 +579,7 @@ export function AtlasView({
         <PanelFrame
           className="atlas-map-overlay"
           data-gradient-include=""
-          aria-label="Active map selector"
+          aria-label={t("ui.atlas.active.map.selector")}
           onPointerDown={event => event.stopPropagation()}
           onClick={event => event.stopPropagation()}
           onContextMenu={event => {
@@ -579,13 +589,13 @@ export function AtlasView({
           }}
         >
           <WorkspaceHeader className="atlas-sidebar-toggle">
-            <span>Places</span>
-            <button title={sidebarOpen ? 'Collapse Atlas binder' : 'Expand Atlas binder'} aria-label={sidebarOpen ? 'Collapse Atlas binder' : 'Expand Atlas binder'} aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(open => !open)}>
+            <span>{t("ui.atlas.places")}</span>
+            <button title={sidebarOpen ? t("messages.AtlasView.collapse.atlas.binder") : t("messages.AtlasView.expand.atlas.binder")} aria-label={sidebarOpen ? t("messages.AtlasView.collapse.atlas.binder") : t("messages.AtlasView.expand.atlas.binder")} aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(open => !open)}>
               <i className={sidebarOpen ? 'ti ti-chevrons-left' : 'ti ti-chevrons-right'} aria-hidden="true" />
             </button>
           </WorkspaceHeader>
           <label className="atlas-map-overlay-picker">
-            <span>Map</span>
+            <span>{t("ui.atlas.map")}</span>
             {activeMap && renamingMapId === activeMap.id ? (
               <input
                 className="atlas-map-rename-input"
@@ -608,22 +618,22 @@ export function AtlasView({
                 }}
                 onDoubleClick={startRenameMap}
                 disabled={atlas.maps.length === 0}
-                title="Double-click or right-click to rename"
+                title={t("ui.atlas.double.click.or.right.click.to.rename")}
               >
-                {atlas.maps.length === 0 && <option value="">No maps</option>}
+                {atlas.maps.length === 0 && <option value="">{t("ui.atlas.no.maps")}</option>}
                 {atlas.maps.map(map => <option key={map.id} value={map.id}>{map.name}</option>)}
               </select>
             )}
           </label>
 
           {activeMap && (
-            <section className="atlas-marker-list-panel" aria-label="Marker search list">
+            <section className="atlas-marker-list-panel" aria-label={t("ui.atlas.marker.search.list")}>
               <div className="atlas-marker-list-header">
-                <span>Marker List</span>
+                <span>{t("ui.atlas.marker.list")}</span>
                 <button
                   type="button"
                   onClick={() => setMarkerListMode(mode => mode === 'alpha' ? 'type' : 'alpha')}
-                  title={markerListMode === 'alpha' ? 'Organize by type' : 'Organize alphabetically'}
+                  title={markerListMode === 'alpha' ? t("messages.AtlasView.organize.by.type") : t("messages.AtlasView.organize.alphabetically")}
                 >
                   <i className={`ti ${markerListMode === 'alpha' ? 'ti-sort-ascending-letters' : 'ti-category'}`} aria-hidden="true" />
                 </button>
@@ -632,12 +642,12 @@ export function AtlasView({
                 className="atlas-marker-search-input"
                 value={markerSearchQuery}
                 onChange={event => setMarkerSearchQuery(event.target.value)}
-                placeholder="Search markers"
-                aria-label="Search markers"
+                placeholder={t("ui.atlas.search.markers")}
+                aria-label={t("ui.atlas.search.markers")}
               />
               <div className="atlas-marker-list">
                 {visibleMarkerList.length === 0 ? (
-                  <div className="atlas-marker-list-empty">No markers found.</div>
+                  <div className="atlas-marker-list-empty">{t("ui.atlas.no.markers.found")}</div>
                 ) : (
                   markerListGroups.map(group => (
                     <div className="atlas-marker-list-group" key={group.id}>
@@ -650,8 +660,8 @@ export function AtlasView({
                               type="button"
                               className="atlas-marker-list-focus"
                               onClick={() => focusMarker(marker)}
-                              title={`Center ${marker.label}`}
-                              aria-label={`Center ${marker.label}`}
+                              title={t("messages.AtlasView.center", { value1: String(marker.label) })}
+                              aria-label={t("messages.AtlasView.center", { value1: String(marker.label) })}
                             >
                               <i className={`ti ${kind.icon}`} aria-hidden="true" />
                             </button>
@@ -661,7 +671,7 @@ export function AtlasView({
                               onClick={() => focusMarker(marker)}
                               title={marker.label}
                             >
-                              <span>{marker.label || 'Unnamed marker'}</span>
+                              <span>{marker.label || t("ui.atlas.unnamed.marker")}</span>
                               <small>{kind.label}</small>
                             </button>
                           </div>
@@ -677,13 +687,13 @@ export function AtlasView({
           <div
             className="atlas-marker-legend"
             data-gradient-include=""
-            aria-label="Marker category visibility"
+            aria-label={t("ui.atlas.marker.category.visibility")}
             onPointerDown={event => event.stopPropagation()}
             onClick={event => event.stopPropagation()}
           >
             <div className="atlas-marker-legend-title">
               <i className="ti ti-map-pin" aria-hidden="true" />
-              <span>Markers</span>
+              <span>{t("ui.atlas.markers")}</span>
             </div>
             <div className="atlas-marker-toggles">
               {usedMarkerKinds.map(kind => {
@@ -694,7 +704,7 @@ export function AtlasView({
                     type="button"
                     className={`atlas-marker-toggle${hidden ? '' : ' active'}`}
                     onClick={() => toggleMarkerKindVisibility(kind.value)}
-                    title={`${hidden ? 'Show' : 'Hide'} ${kind.label} markers`}
+                    title={t(hidden ? 'ui.atlas.showMarkers' : 'ui.atlas.hideMarkers', { kind: kind.label })}
                     aria-pressed={!hidden}
                   >
                     <i className={`ti ${kind.icon}`} aria-hidden="true" />
@@ -719,10 +729,10 @@ export function AtlasView({
         {!activeMap && (
           <div className="atlas-empty">
             <i className="ti ti-map-2" aria-hidden="true" />
-            <p>No atlas maps yet</p>
+            <p>{t("ui.atlas.no.atlas.maps.yet")}</p>
             <button className="atlas-tool-btn atlas-tool-btn-primary" onClick={startImport}>
               <i className="ti ti-photo-plus" aria-hidden="true" />
-              <span>Import Map</span>
+              <span>{t("ui.atlas.import.map.2")}</span>
             </button>
           </div>
         )}
@@ -785,7 +795,7 @@ export function AtlasView({
           >
             <button onClick={startRenameMap}>
               <i className="ti ti-pencil" aria-hidden="true" />
-              <span>Rename map</span>
+              <span>{t("ui.atlas.rename.map")}</span>
             </button>
           </PopupOverlay>
         )}
@@ -806,11 +816,12 @@ export function AtlasView({
             {contextMenu.type === 'canvas' && (
               <button onClick={() => addMarker(contextMenu.imageX, contextMenu.imageY)}>
                 <i className="ti ti-map-pin-plus" aria-hidden="true" />
-                <span>Add marker here</span>
+                <span>{t("ui.atlas.add.marker.here")}</span>
               </button>
             )}
             {contextMenu.type === 'marker' && (
               <>
+
                 {(() => {
                   const marker = activeMap?.markers.find(item => item.id === contextMenu.markerId) ?? null
                   const link = getLinkedLoreEntry(marker)
@@ -818,14 +829,15 @@ export function AtlasView({
                   return link ? (
                     <button onClick={() => openMarkerLoreEntry(marker)}>
                       <i className="ti ti-book" aria-hidden="true" />
-                      <span>Open linked Lore entry</span>
+                      <span>{t("ui.atlas.open.linked.lore.entry")}</span>
                     </button>
                   ) : (
                     <>
+
                       <div className="atlas-context-submenu-wrap">
                         <button>
                           <i className="ti ti-link-plus" aria-hidden="true" />
-                          <span>Link to Lore Book Entry</span>
+                          <span>{t("ui.atlas.link.to.lore.book.entry")}</span>
                           <i className="ti ti-chevron-right atlas-context-chevron" aria-hidden="true" />
                         </button>
                         <div className="atlas-context-submenu atlas-context-submenu-level-1" data-gradient-include="">
@@ -840,7 +852,7 @@ export function AtlasView({
                                 {category.entries.map(entry => (
                                   <button key={entry.id} onClick={() => linkMarkerToLoreEntry(marker.id, category.id, entry.id)}>
                                     <i className="ti ti-book" aria-hidden="true" />
-                                    <span>{entry.name || 'Unnamed entry'}</span>
+                                    <span>{entry.name || t("ui.atlas.unnamed.entry")}</span>
                                   </button>
                                 ))}
                               </div>
@@ -848,10 +860,11 @@ export function AtlasView({
                           ))}
                         </div>
                       </div>
+
                       <div className="atlas-context-submenu-wrap">
                         <button>
                           <i className="ti ti-book-upload" aria-hidden="true" />
-                          <span>Create Lore Book Entry</span>
+                          <span>{t("ui.atlas.create.lore.book.entry")}</span>
                           <i className="ti ti-chevron-right atlas-context-chevron" aria-hidden="true" />
                         </button>
                         <div className="atlas-context-submenu atlas-context-submenu-level-1" data-gradient-include="">
@@ -865,21 +878,25 @@ export function AtlasView({
                               <div className="atlas-context-submenu atlas-context-submenu-level-2" data-gradient-include="">
                                 <button onClick={() => createLoreEntryFromMarker(marker.id, category.id)}>
                                   <i className="ti ti-plus" aria-hidden="true" />
-                                  <span>New Entry</span>
+                                  <span>{t("ui.atlas.new.entry")}</span>
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       </div>
+
                     </>
                   )
                 })()}
+
                 <div className="atlas-context-sep" />
+
                 <button className="atlas-context-danger" onClick={() => deleteMarker(contextMenu.markerId)}>
                   <i className="ti ti-trash" aria-hidden="true" />
-                  <span>Delete marker</span>
+                  <span>{t("ui.atlas.delete.marker")}</span>
                 </button>
+
               </>
             )}
           </PopupOverlay>
@@ -896,8 +913,7 @@ export function AtlasView({
               event.stopPropagation()
             }}
           >
-            {loreActionMenu.type === 'link'
-              ? sortedLoreCategories.filter(category => category.entries.length > 0).map(category => (
+            {loreActionMenu.type === 'link' ? sortedLoreCategories.filter(category => category.entries.length > 0).map(category => (
                 <div className="atlas-context-submenu-wrap" key={category.id}>
                   <button>
                     <i className="ti ti-folder" aria-hidden="true" />
@@ -908,13 +924,12 @@ export function AtlasView({
                     {category.entries.map(entry => (
                       <button key={entry.id} onClick={() => linkMarkerToLoreEntry(loreActionMenu.markerId, category.id, entry.id)}>
                         <i className="ti ti-book" aria-hidden="true" />
-                        <span>{entry.name || 'Unnamed entry'}</span>
+                        <span>{entry.name || t("ui.atlas.unnamed.entry")}</span>
                       </button>
                     ))}
                   </div>
                 </div>
-              ))
-              : sortedLoreCategories.map(category => (
+              )) : sortedLoreCategories.map(category => (
                 <div className="atlas-context-submenu-wrap" key={category.id}>
                   <button>
                     <i className="ti ti-folder" aria-hidden="true" />
@@ -924,7 +939,7 @@ export function AtlasView({
                   <div className="atlas-context-submenu atlas-context-submenu-level-1 atlas-context-submenu-scroll" data-gradient-include="">
                     <button onClick={() => createLoreEntryFromMarker(loreActionMenu.markerId, category.id)}>
                       <i className="ti ti-plus" aria-hidden="true" />
-                      <span>New Entry</span>
+                      <span>{t("ui.atlas.new.entry")}</span>
                     </button>
                   </div>
                 </div>
@@ -944,7 +959,7 @@ export function AtlasView({
               </div>
               <div>
                 <span>{t("dialogs.atlas.dimensions")}</span>
-                <strong>{richText("dialogs.atlas.x.px", { part1: (importCandidate.width.toLocaleString()), part2: (importCandidate.height.toLocaleString()) })}</strong>
+                <strong>{richText("dialogs.atlas.x.px", { part1: (formatNumber(importCandidate.width)), part2: (formatNumber(importCandidate.height)) })}</strong>
               </div>
               <div>
                 <span>{t("dialogs.atlas.megapixels")}</span>
@@ -977,7 +992,7 @@ export function AtlasView({
               </div>
               <div>
                 <span>{t("dialogs.atlas.dimensions")}</span>
-                <strong>{richText("dialogs.atlas.x.px", { part1: (replaceCandidate.width.toLocaleString()), part2: (replaceCandidate.height.toLocaleString()) })}</strong>
+                <strong>{richText("dialogs.atlas.x.px", { part1: (formatNumber(replaceCandidate.width)), part2: (formatNumber(replaceCandidate.height)) })}</strong>
               </div>
               <div>
                 <span>{t("dialogs.atlas.megapixels")}</span>
@@ -991,7 +1006,7 @@ export function AtlasView({
             )}
             {(replaceCandidate.width !== activeMap.imageWidth || replaceCandidate.height !== activeMap.imageHeight) && (
               <div className="atlas-import-warning atlas-import-warning-danger">
-                {richText("dialogs.atlas.replacement.images.must.match.the.current.map.dimensions.exactly", { part1: (activeMap.imageWidth.toLocaleString()), part2: (activeMap.imageHeight.toLocaleString()) })}
+                {richText("dialogs.atlas.replacement.images.must.match.the.current.map.dimensions.exactly", { part1: (formatNumber(activeMap.imageWidth)), part2: (formatNumber(activeMap.imageHeight)) })}
               </div>
             )}
             <div className="modal-footer">

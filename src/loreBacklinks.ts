@@ -1,4 +1,5 @@
 import { parseSceneTabs } from './sceneTabs'
+import { t } from './localization'
 import { readSceneFile } from './storage'
 import { collectDocs, findNode } from './tree'
 import { htmlToPlainText } from './wordCount'
@@ -95,7 +96,7 @@ export async function buildLoreBacklinks(
         entryId: entry.id,
         sceneId: doc.id,
         sceneTitle: doc.title,
-        tabName: tab?.name ?? 'Draft',
+        tabName: tab?.name ?? t('common.draft'),
         excerpt: buildExcerpt(text, firstIndex, firstMatch[2].length),
         matchCount,
       })

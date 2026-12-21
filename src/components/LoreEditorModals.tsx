@@ -1,4 +1,5 @@
 import { t, richText } from '../localization'
+import { loreFieldTypeLabel } from '../displayLabels'
 import { ModalOverlay, PopupOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
@@ -611,7 +612,7 @@ export function LoreTemplateEditorModal({
                     </div>
                   )}
                   <span className="lore-template-type-badge">
-                    {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : el.type}
+                    {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : loreFieldTypeLabel(el.type)}
                   </span>
                   <button
                     className="lore-template-remove-btn"
@@ -673,7 +674,7 @@ export function LoreTemplateEditorModal({
             {removedElements.map(el => (
               <div key={el.id} className="lore-template-element removed">
                 <span className="lore-template-type-badge">
-                  {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : el.type}
+                  {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : loreFieldTypeLabel(el.type)}
                 </span>
                 {el.label && <span className="lore-template-removed-label">{el.label}</span>}
                 <button
@@ -1060,7 +1061,7 @@ export function LoreEntryEditorModal({
                           imageClassName="lore-entry-image-preview"
                           onOpen={() => openCropEditor(field.id, path, field.label ?? t("dialogs.lore.options.image"))}
                           onReplace={() => handleImagePick(field.id)}
-                          alt={field.label ?? 'image'}
+                          alt={field.label ?? t("messages.LoreEditorModals.image")}
                         />
                       </div>
                     )}

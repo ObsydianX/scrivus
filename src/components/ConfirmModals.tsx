@@ -1,4 +1,5 @@
-import { t, richText } from '../localization'
+import { t, richText, formatDateTime } from '../localization'
+import { backupReasonLabel } from '../displayLabels'
 import { ModalOverlay } from './Overlay'
 import { collectDocs } from '../tree'
 import type { ProjectBackup } from '../backups'
@@ -248,7 +249,7 @@ function formatBackupDate(value: string) {
     '$1:$2:$3.$4Z',
   )
   const date = new Date(normalized)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? value : formatDateTime(date)
 }
 
 export function RestoreBackupModal({
@@ -285,7 +286,7 @@ export function RestoreBackupModal({
               onClick={() => onSelectBackup(backup.name)}
             >
               <span className="backup-date">{formatBackupDate(backup.createdAt)}</span>
-              <span className={`backup-reason backup-reason-${backup.reason}`}>{backup.reason}</span>
+              <span className={`backup-reason backup-reason-${backup.reason}`}>{backupReasonLabel(backup.reason)}</span>
             </button>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { t } from './localization'
 import { getLoreImageCleanupPaths } from './loreImages'
 import { invalidateCompileScene } from './compileCache'
 import type { LoreEntry } from './types'
@@ -200,7 +201,7 @@ export async function readSceneFile(projectPath: string, fileId: string, options
     const filePath = await join(projectPath, 'scenes', `${fileId}.md`)
     const fileExists = await exists(filePath)
     if (!fileExists) {
-      if (options.strict) throw new Error(`Scene file is missing: ${filePath}`)
+      if (options.strict) throw new Error(t("messages.storage.scene.file.is.missing", { value1: String(filePath) }))
       return ''
     }
     return await readTextFile(filePath)
@@ -462,7 +463,7 @@ export async function deleteLoreEntryImages(projectPath: string, entries: LoreEn
       if (await exists(absolute)) await remove(absolute)
     } catch { failures.push(path) }
   }
-  if (failures.length) throw new Error('Could not remove Lore image files: ' + failures.join(', '))
+  if (failures.length) throw new Error(t("messages.storage.could.not.remove.lore.image.files", { value1: String(failures.join(', ')) }))
 }
 
 export async function deleteLoreImage(projectPath: string, imagePath: string) {

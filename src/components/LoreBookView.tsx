@@ -1,3 +1,4 @@
+import { t, richText, formatNumber } from '../localization'
 import { WorkspaceHeader } from './WorkspaceControls'
 import { PanelFrame } from './PanelFrame'
 import { ModalOverlay } from './Overlay'
@@ -152,7 +153,7 @@ export function LoreBookView(props: LoreBookViewProps) {
   const groups = (search ? categories : category ? [category] : []).flatMap(cat => {
     const subcategories = orderLoreSubcategories(cat.subcategories ?? [])
     return [...subcategories.map(sub => ({ id: sub.id, name: sub.name, depth: sub.depth, color: sub.color ?? 'default' })),
-      { id: '', name: 'Uncategorized', depth: 0, color: 'default' }].map(sub => ({
+      { id: '', name: t('common.uncategorized'), depth: 0, color: 'default' }].map(sub => ({
       ...sub,
       cat,
       entries: [...cat.entries].filter(entry => {
@@ -168,71 +169,75 @@ export function LoreBookView(props: LoreBookViewProps) {
 
   return (
     <div data-layout-layer="writing" className="lore-workspace" data-categories-open={categoriesOpen} data-entries-open={entriesOpen}>
-      <PanelFrame as="nav" className={`lore-category-rail${categoriesOpen ? '' : ' collapsed'}`} aria-label="Lore Book categories">
+      <PanelFrame as="nav" className={`lore-category-rail${categoriesOpen ? '' : ' collapsed'}`} aria-label={t("ui.lore.lore.book.categories")}>
         <WorkspaceHeader className="lore-navigation-header">
-          {categoriesOpen && <span>Categories</span>}
-          <button className="lore-panel-toggle" type="button" aria-label={`${categoriesOpen ? 'Collapse' : 'Expand'} category panel`} title={`${categoriesOpen ? 'Collapse' : 'Expand'} category panel`} aria-expanded={categoriesOpen} aria-controls="lore-category-content" onClick={() => setCategoriesOpen(open => !open)}><i className={`ti ti-chevrons-${categoriesOpen ? 'left' : 'right'}`} aria-hidden="true" /></button>
+          {categoriesOpen && <span>{t("ui.lore.categories")}</span>}
+          <button className="lore-panel-toggle" type="button" aria-label={t(categoriesOpen ? 'ui.lore.collapseCategories' : 'ui.lore.expandCategories')} title={t(categoriesOpen ? 'ui.lore.collapseCategories' : 'ui.lore.expandCategories')} aria-expanded={categoriesOpen} aria-controls="lore-category-content" onClick={() => setCategoriesOpen(open => !open)}><i className={`ti ti-chevrons-${categoriesOpen ? 'left' : 'right'}`} aria-hidden="true" /></button>
         </WorkspaceHeader>
         <div id="lore-category-content" className="lore-category-rail-scroll" hidden={!categoriesOpen}>
         <label className="lore-search"><i className="ti ti-search" aria-hidden="true" />
-          <input aria-label="Search all lore by name or keyword" placeholder="Search all lore…" value={query} onChange={event => setQuery(event.target.value)} />
+          <input aria-label={t("ui.lore.search.all.lore.by.name.or.keyword")} placeholder={t("ui.lore.search.all.lore")} value={query} onChange={event => setQuery(event.target.value)} />
         </label>
-        {pinned.length > 0 && <section><h2>Pinned</h2>{pinned.map(({ cat, entry }) => (
+        {pinned.length > 0 && <section><h2>{t("ui.lore.pinned")}</h2>{pinned.map(({ cat, entry }) => (
           <button key={`${cat.id}:${entry.id}`} className="lore-nav-row lore-pinned-row" title={formatLoreEntryName(entry)} onClick={() => selectEntry(cat, entry)}>
             <LoreEntryIcon category={cat} entry={entry} projectPath={props.projectPath} /><span>{formatLoreEntryName(entry)}</span>
           </button>
         ))}</section>}
-        <section><h2>Categories</h2>{categories.map(cat => (
+        <section><h2>{t("ui.lore.categories")}</h2>{categories.map(cat => (
           <div key={cat.id}>
             <div className="lore-category-nav-row">
               {!!cat.subcategories?.length ? <button type="button" className="lore-category-toggle"
-                aria-label={`${collapsedCategories[collapseKey(cat.id)] === true ? 'Expand' : 'Collapse'} ${cat.name || 'Unnamed category'}`}
+                aria-label={t("messages.LoreBookView.message.2", { value1: String(collapsedCategories[collapseKey(cat.id)] === true ? t("phrases.LoreBookView.expand") : t("phrases.LoreBookView.collapse")), value2: String(cat.name || t("phrases.LoreBookView.unnamed.category")) })}
                 aria-expanded={collapsedCategories[collapseKey(cat.id)] !== true}
                 onClick={() => toggleCategory(cat.id)}>
                 <i className={`ti ti-chevron-${collapsedCategories[collapseKey(cat.id)] === true ? 'right' : 'down'}`} aria-hidden="true" />
               </button> : <span className="lore-category-toggle-spacer" />}
             <button className={`lore-nav-row${cat.id === category?.id && !subcategoryId ? ' active' : ''}`} aria-current={cat.id === category?.id && !subcategoryId ? 'true' : undefined} onClick={() => selectCategory(cat)}>
-              <i className={`ti ${getLoreCategoryIconClass(cat.icon) || 'ti-folder'}`} aria-hidden="true" /><span>{cat.name || 'Unnamed category'}</span><small>{cat.entries.length}</small>
+              <i className={`ti ${getLoreCategoryIconClass(cat.icon) || 'ti-folder'}`} aria-hidden="true" /><span>{cat.name || t("ui.lore.unnamed.category")}</span><small>{cat.entries.length}</small>
             </button>
             </div>
             {collapsedCategories[collapseKey(cat.id)] !== true && orderLoreSubcategories(cat.subcategories ?? []).map(sub => (
               <button key={sub.id} className={`lore-nav-row lore-subcategory lore-subcategory-color-${sub.color ?? 'default'}${cat.id === category?.id && subcategoryId === sub.id ? ' active' : ''}`} style={{ '--lore-nav-depth': sub.depth } as CSSProperties} aria-current={cat.id === category?.id && subcategoryId === sub.id ? 'true' : undefined} onClick={() => selectCategory(cat, sub.id)}>
                 <span className="lore-subcategory-dot" aria-hidden="true" />
-                <span>{sub.name || 'Unnamed subcategory'}</span><small>{cat.entries.filter(entry => entry.subcategoryId === sub.id).length}</small>
+                <span>{sub.name || t("ui.lore.unnamed.subcategory")}</span><small>{cat.entries.filter(entry => entry.subcategoryId === sub.id).length}</small>
               </button>
             ))}
           </div>
         ))}
-          <button className="lore-nav-row lore-add" onClick={props.onNewCategory}><i className="ti ti-plus" aria-hidden="true" />New category</button>
+          <button className="lore-nav-row lore-add" onClick={props.onNewCategory}>{richText("ui.lore.new.category", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}</button>
         </section>
         </div>
-        <footer hidden={!categoriesOpen} className="lore-presence-footer"><button className="lore-nav-row" onClick={props.onOpenPresence}><i className="ti ti-chart-bar" aria-hidden="true" />Presence chart</button></footer>
+        <footer hidden={!categoriesOpen} className="lore-presence-footer"><button className="lore-nav-row" onClick={props.onOpenPresence}>{richText("ui.lore.presence.chart", { part1: (<i className="ti ti-chart-bar" aria-hidden="true" />) })}</button></footer>
       </PanelFrame>
-      <PanelFrame as="section" className={`lore-entry-browser${entriesOpen ? '' : ' collapsed'}`} aria-label="Lore entries">
-        <WorkspaceHeader className="lore-navigation-header">{entriesOpen && <><h2>{search ? 'Search results' : category?.name || 'Entries'}</h2>{category && <>
-          <button title="Edit category" aria-label="Edit category" onClick={() => props.onEditCategory(category)}><i className="ti ti-edit" aria-hidden="true" /></button>
-          <button title={canShowHierarchy ? 'Show hierarchy' : 'Hierarchy requires nested subcategories'} aria-label="Show hierarchy" disabled={!canShowHierarchy} onClick={() => setHierarchyCategoryId(category.id)}><i className="ti ti-hierarchy" aria-hidden="true" /></button>
-          <button className="lore-add-entry" title="Add entry" aria-label="Add entry" onClick={props.onNewEntry}><i className="ti ti-plus" aria-hidden="true" /></button>
-        </>}</>}{entriesOpen && <span className="sidebar-sep" aria-hidden="true" />}<button className="lore-panel-toggle" type="button" aria-label={`${entriesOpen ? 'Collapse' : 'Expand'} entry browser`} title={`${entriesOpen ? 'Collapse' : 'Expand'} entry browser`} aria-expanded={entriesOpen} aria-controls="lore-entry-content" onClick={() => setEntriesOpen(open => !open)}><i className={`ti ti-chevrons-${entriesOpen ? 'left' : 'right'}`} aria-hidden="true" /></button></WorkspaceHeader>
+      <PanelFrame as="section" className={`lore-entry-browser${entriesOpen ? '' : ' collapsed'}`} aria-label={t("ui.lore.lore.entries")}>
+        <WorkspaceHeader className="lore-navigation-header">{entriesOpen && <><h2>{search ? t("ui.lore.search.results") : category?.name || t("ui.lore.entries")}</h2>{category && <>
+
+          <button title={t("ui.lore.edit.category")} aria-label={t("ui.lore.edit.category")} onClick={() => props.onEditCategory(category)}><i className="ti ti-edit" aria-hidden="true" /></button>
+
+          <button title={canShowHierarchy ? t("messages.LoreBookView.show.hierarchy") : t("messages.LoreBookView.hierarchy.requires.nested.subcategories")} aria-label={t("ui.lore.show.hierarchy")} disabled={!canShowHierarchy} onClick={() => setHierarchyCategoryId(category.id)}><i className="ti ti-hierarchy" aria-hidden="true" /></button>
+
+          <button className="lore-add-entry" title={t("ui.lore.add.entry")} aria-label={t("ui.lore.add.entry")} onClick={props.onNewEntry}><i className="ti ti-plus" aria-hidden="true" /></button>
+
+        </>}</>}{entriesOpen && <span className="sidebar-sep" aria-hidden="true" />}<button className="lore-panel-toggle" type="button" aria-label={t(entriesOpen ? 'ui.lore.collapseEntries' : 'ui.lore.expandEntries')} title={t(entriesOpen ? 'ui.lore.collapseEntries' : 'ui.lore.expandEntries')} aria-expanded={entriesOpen} aria-controls="lore-entry-content" onClick={() => setEntriesOpen(open => !open)}><i className={`ti ti-chevrons-${entriesOpen ? 'left' : 'right'}`} aria-hidden="true" /></button></WorkspaceHeader>
         <div id="lore-entry-content" className="lore-entry-browser-scroll" hidden={!entriesOpen}>
           {groups.map(group => <section key={`${group.cat.id}:${group.id}`} className={`lorebook-entry-group-${group.color}`}>
-            <h3><span className="lore-subcategory-dot" aria-hidden="true" />{search ? `${group.cat.name} / ` : ''}{group.name}</h3>
+            <h3><span className="lore-subcategory-dot" aria-hidden="true" />{search ? t("ui.lore.message", { value1: (group.cat.name) }) : ''}{group.name}</h3>
             {group.entries.map(entry => <button key={entry.id} className={`lore-entry-row${entry.id === selectedEntry?.id && group.cat.id === category?.id ? ' active' : ''}`} aria-current={entry.id === selectedEntry?.id && group.cat.id === category?.id ? 'true' : undefined} onClick={() => selectEntry(group.cat, entry)}>
               <LoreEntryIcon category={group.cat} entry={entry} projectPath={props.projectPath} />
               <span><strong>{formatLoreEntryName(entry)}</strong><small>{entry.keywords?.join(' · ') || group.name}</small></span>
-              {entry.pinned && <span role="img" aria-label="Pinned"><LorePinIcon /></span>}
+              {entry.pinned && <span role="img" aria-label={t("ui.lore.pinned")}><LorePinIcon /></span>}
             </button>)}
           </section>)}
-          {!groups.length && <p className="lore-browser-empty">{search ? 'No entries match this search.' : 'No entries here yet. Add an entry to get started.'}</p>}
+          {!groups.length && <p className="lore-browser-empty">{search ? t("ui.lore.no.entries.match.this.search") : t("ui.lore.no.entries.here.yet.add.an.entry.to.get")}</p>}
         </div>
         {category && <footer hidden={!entriesOpen} className="lore-category-footer">
           <button type="button" className="lore-delete-category" onClick={() => props.onDeleteCategoryRequest(category)}>
-            <i className="ti ti-trash" aria-hidden="true" />Delete category
+            {richText("ui.lore.delete.category", { part1: (<i className="ti ti-trash" aria-hidden="true" />) })}
           </button>
         </footer>}
       </PanelFrame>
       <div className="lore-detail-pane">
-        {category && selectedEntry ? <LoreBookContent {...props} activeCategoryId={category.id} expandedEntryId={selectedEntry.id} loreView="entry" /> : <div className="lore-detail-empty"><h2>{category ? category.name : 'Lore Book'}</h2><p>{category ? 'Add an entry to begin building this category.' : 'Create a category to begin your Lore Book.'}</p><button className="lorebook-add-entry-btn" onClick={category ? props.onNewEntry : props.onNewCategory}>{category ? 'Add entry' : 'New category'}</button></div>}
+        {category && selectedEntry ? <LoreBookContent {...props} activeCategoryId={category.id} expandedEntryId={selectedEntry.id} loreView="entry" /> : <div className="lore-detail-empty"><h2>{category ? category.name : t("ui.lore.lore.book")}</h2><p>{category ? t("ui.lore.add.an.entry.to.begin.building.this.category") : t("ui.lore.create.a.category.to.begin.your.lore.book")}</p><button className="lorebook-add-entry-btn" onClick={category ? props.onNewEntry : props.onNewCategory}>{category ? t("ui.lore.add.entry") : t("ui.lore.new.category.2")}</button></div>}
       </div>
       {hierarchyCategory && <LoreHierarchyModal category={hierarchyCategory} projectPath={props.projectPath} onOpenEntry={entryId => {
         const entry = hierarchyCategory.entries.find(entry => entry.id === entryId)
@@ -405,14 +410,14 @@ function LoreBookContent({
     const entryGroups = [
       ...orderLoreSubcategories(subcategories).map(subcategory => ({
         id: subcategory.id,
-        name: subcategory.name || 'Unnamed subcategory',
+        name: subcategory.name || t('common.unnamedSubcategory'),
         color: subcategory.color ?? 'default',
         depth: subcategory.depth,
         entries: orderEntryGroup(sortedEntries.filter(entry => entry.subcategoryId === subcategory.id)),
       })),
       {
         id: '__uncategorized__',
-        name: 'Uncategorized',
+        name: t('common.uncategorized'),
         color: 'default',
         depth: 0,
         entries: orderEntryGroup(sortedEntries.filter(entry => !entry.subcategoryId || !subcategoryIds.has(entry.subcategoryId))),
@@ -432,17 +437,20 @@ function LoreBookContent({
       onLoreViewChange('category')
     }
     const renderCategoryBreadcrumb = (includeCategory: boolean) => (
-      <div id="lorebook-category-title" className="lorebook-breadcrumb" aria-label="Lore Book location">
+      <div id="lorebook-category-title" className="lorebook-breadcrumb" aria-label={t("ui.lore.lore.book.location")}>
         <button type="button" className="lorebook-breadcrumb-btn" onClick={navigateLoreHome}>
-          Home
+          {t("ui.lore.home")}
         </button>
         {includeCategory && (
           <>
+
             <span className="lorebook-breadcrumb-separator" aria-hidden="true">/</span>
+
             <button type="button" className="lorebook-breadcrumb-btn" onClick={navigateLoreCategory}>
               {getLoreCategoryIconClass(cat.icon) && <i className={`ti ${getLoreCategoryIconClass(cat.icon)} lorebook-category-icon`} aria-hidden="true" />}
-              {cat.name || 'Unnamed category'}
+              {cat.name || t("ui.lore.unnamed.category")}
             </button>
+
           </>
         )}
       </div>
@@ -458,7 +466,7 @@ function LoreBookContent({
               </button>
               {renderCategoryBreadcrumb(true)}
             </div>
-            <div className="lorebook-entry-view-empty">Entry not found.</div>
+            <div className="lorebook-entry-view-empty">{t("ui.lore.entry.not.found")}</div>
           </div>
         )
       }
@@ -483,30 +491,30 @@ function LoreBookContent({
 
       return (
         <>
+
         <div id="lorebook-view">
           <div id="lorebook-entry-view-scroll">
             <div id="lorebook-entry-view">
               <header className="lore-entry-hero">
                 {iconImagePath && projectPath ? <button
                   type="button" className="lore-entry-icon-button"
-                  title="View full image" aria-label={`View full image for ${formatLoreEntryName(activeEntry)}`}
+                  title={t("ui.lore.view.full.image")} aria-label={t("messages.LoreBookView.view.full.image.for", { value1: String(formatLoreEntryName(activeEntry)) })}
                   onClick={() => openImageViewer(getProjectImageSrc(iconImagePath), formatLoreEntryName(activeEntry), activeEntry.entryIconFieldId)}
-                ><LoreEntryIcon category={cat} entry={activeEntry} projectPath={projectPath} large /></button>
-                  : <LoreEntryIcon category={cat} entry={activeEntry} projectPath={projectPath} large />}
+                ><LoreEntryIcon category={cat} entry={activeEntry} projectPath={projectPath} large /></button> : <LoreEntryIcon category={cat} entry={activeEntry} projectPath={projectPath} large />}
                 <div className="lore-entry-heading">
-                  <div className="lore-entry-location">{cat.name}{activeEntry.subcategoryId && subcategoryIds.has(activeEntry.subcategoryId) ? ` / ${subcategories.find(subcategory => subcategory.id === activeEntry.subcategoryId)?.name}` : ''}</div>
+                  <div className="lore-entry-location">{cat.name}{activeEntry.subcategoryId && subcategoryIds.has(activeEntry.subcategoryId) ? t("ui.lore.message.2", { value1: (String(subcategories.find(subcategory => subcategory.id === activeEntry.subcategoryId)?.name)) }) : ''}</div>
                   <h1 className="lorebook-entry-view-title">{formatLoreEntryName(activeEntry)}</h1>
                   <div className="lore-entry-chips">
-                    {!!activeEntry.keywords?.length && <span title="Keywords">{activeEntry.keywords.join(' · ')}</span>}
+                    {!!activeEntry.keywords?.length && <span title={t("ui.lore.keywords")}>{activeEntry.keywords.join(' · ')}</span>}
                   </div>
                 </div>
-                <div className="lore-entry-actions" role="group" aria-label="Entry actions">
-                  <button type="button" className={activeEntry.pinned ? 'active' : ''} title={activeEntry.pinned ? 'Unpin entry' : 'Pin entry'} aria-label={activeEntry.pinned ? 'Unpin entry' : 'Pin entry'} aria-pressed={activeEntry.pinned === true} onClick={() => onToggleEntryPinned(cat.id, activeEntry.id, !activeEntry.pinned)}><LorePinIcon pinned={activeEntry.pinned === true} /></button>
-                  <button type="button" onClick={() => onEditEntry(activeEntry)}>Edit</button>
-                  <button type="button" disabled={!previousEntry} title={previousEntry ? `Previous entry: ${formatLoreEntryName(previousEntry)}` : 'Previous entry'} aria-label="Previous entry" onClick={() => previousEntry && openEntry(previousEntry.id)}><i className="ti ti-chevron-left" aria-hidden="true" /></button>
-                  <button type="button" disabled={!nextEntry} title={nextEntry ? `Next entry: ${formatLoreEntryName(nextEntry)}` : 'Next entry'} aria-label="Next entry" onClick={() => nextEntry && openEntry(nextEntry.id)}><i className="ti ti-chevron-right" aria-hidden="true" /></button>
-                  <button type="button" title="Export entry" aria-label="Export entry" onClick={() => onExportEntry(cat, activeEntry)}><i className="ti ti-file-export" aria-hidden="true" /></button>
-                  <button type="button" className="lore-entry-delete" title="Delete entry" aria-label="Delete entry" onClick={() => onDeleteEntryRequest(activeEntry)}><i className="ti ti-trash" aria-hidden="true" /></button>
+                <div className="lore-entry-actions" role="group" aria-label={t("ui.lore.entry.actions")}>
+                  <button type="button" className={activeEntry.pinned ? 'active' : ''} title={activeEntry.pinned ? t("messages.LoreBookView.unpin.entry") : t("messages.LoreBookView.pin.entry")} aria-label={activeEntry.pinned ? t("messages.LoreBookView.unpin.entry") : t("messages.LoreBookView.pin.entry")} aria-pressed={activeEntry.pinned === true} onClick={() => onToggleEntryPinned(cat.id, activeEntry.id, !activeEntry.pinned)}><LorePinIcon pinned={activeEntry.pinned === true} /></button>
+                  <button type="button" onClick={() => onEditEntry(activeEntry)}>{t("ui.lore.edit")}</button>
+                  <button type="button" disabled={!previousEntry} title={previousEntry ? t("messages.LoreBookView.previous.entry", { value1: String(formatLoreEntryName(previousEntry)) }) : t("messages.LoreBookView.previous.entry.2")} aria-label={t("ui.lore.previous.entry")} onClick={() => previousEntry && openEntry(previousEntry.id)}><i className="ti ti-chevron-left" aria-hidden="true" /></button>
+                  <button type="button" disabled={!nextEntry} title={nextEntry ? t("messages.LoreBookView.next.entry", { value1: String(formatLoreEntryName(nextEntry)) }) : t("messages.LoreBookView.next.entry.2")} aria-label={t("ui.lore.next.entry")} onClick={() => nextEntry && openEntry(nextEntry.id)}><i className="ti ti-chevron-right" aria-hidden="true" /></button>
+                  <button type="button" title={t("ui.lore.export.entry")} aria-label={t("ui.lore.export.entry")} onClick={() => onExportEntry(cat, activeEntry)}><i className="ti ti-file-export" aria-hidden="true" /></button>
+                  <button type="button" className="lore-entry-delete" title={t("ui.lore.delete.entry")} aria-label={t("ui.lore.delete.entry")} onClick={() => onDeleteEntryRequest(activeEntry)}><i className="ti ti-trash" aria-hidden="true" /></button>
                 </div>
               </header>
               <div className="lore-entry-columns">
@@ -542,7 +550,7 @@ function LoreBookContent({
                     <div key={field.id} className="lorebook-entry-field">
                       {field.label && <span className="lorebook-field-label">{field.label}</span>}
                       <LoreImageButton
-                        src={src} alt={field.label ?? 'image'}
+                        src={src} alt={field.label ?? t("messages.LoreBookView.image")}
                         className={`lorebook-entry-image-button${fullWidth ? ' full-width' : ''}`}
                         imageClassName="lorebook-entry-image"
                         onOpen={() => openImageViewer(getProjectImageSrc(path), field.label ?? activeEntry.name ?? 'image', field.id)}
@@ -599,15 +607,15 @@ function LoreBookContent({
                 )
               })}
               </div>
-              <aside className="lore-entry-mentions" aria-label="Scene mentions">
+              <aside className="lore-entry-mentions" aria-label={t("ui.lore.scene.mentions")}>
               <div className="lore-mentions-stat">
-                <strong>{mentionCount.toLocaleString()}</strong>
-                <span>{`${mentionCount === 1 ? 'mention' : 'mentions'} · in ${entryBacklinks.length.toLocaleString()} ${entryBacklinks.length === 1 ? 'scene' : 'scenes'}`}</span>
+                <strong>{formatNumber(mentionCount)}</strong>
+                <span>{t("ui.lore.in", { value1: (mentionCount === 1 ? t("phrases.LoreBookView.mention") : t("phrases.LoreBookView.mentions")), value2: (formatNumber(entryBacklinks.length)), value3: (entryBacklinks.length === 1 ? t("phrases.LoreBookView.scene") : t("phrases.LoreBookView.scenes")) })}</span>
               </div>
               <div className="lorebook-backlinks">
                 <div className="lorebook-backlinks-heading">
                   <i className="ti ti-link" aria-hidden="true" />
-                  <span>Scene mentions</span>
+                  <span>{t("ui.lore.scene.mentions")}</span>
                 </div>
                 {entryBacklinks.length > 0 ? (
                   <div className="lorebook-backlinks-list">
@@ -621,7 +629,7 @@ function LoreBookContent({
                         <span className="lorebook-backlink-title">
                           {link.sceneTitle}
                           {link.matchCount > 1 && (
-                            <span className="lorebook-backlink-repeat">x{link.matchCount}</span>
+                            <span className="lorebook-backlink-repeat">{richText("ui.lore.x", { part1: (link.matchCount) })}</span>
                           )}
                         </span>
                         <span className="lorebook-backlink-tab">{link.tabName}</span>
@@ -637,13 +645,12 @@ function LoreBookContent({
                           [activeEntry.id]: visibleBacklinkCount + BACKLINK_PAGE_SIZE,
                         }))}
                       >
-                        Show {Math.min(BACKLINK_PAGE_SIZE, hiddenBacklinkCount)} more
-                        <span>{hiddenBacklinkCount.toLocaleString()} remaining</span>
+                        {richText("ui.lore.show.more", { part1: (Math.min(BACKLINK_PAGE_SIZE, hiddenBacklinkCount)), part2: (<span>{richText("ui.lore.remaining", { part1: (formatNumber(hiddenBacklinkCount)) })}</span>) })}
                       </button>
                     )}
                   </div>
                 ) : (
-                  <div className="lorebook-backlinks-empty">No scene mentions found.</div>
+                  <div className="lorebook-backlinks-empty">{t("ui.lore.no.scene.mentions.found")}</div>
                 )}
               </div>
               </aside>
@@ -651,7 +658,9 @@ function LoreBookContent({
             </div>
           </div>
         </div>
+
         {imageViewerModal}
+
         </>
       )
     }
@@ -662,13 +671,14 @@ function LoreBookContent({
 
     return (
       <>
+
       <div id="lorebook-view">
         <div id="lorebook-category-header">
           <button className="lorebook-back-btn" onClick={() => onLoreViewChange('home')}>
             <i className="ti ti-arrow-left" aria-hidden="true" />
           </button>
           {renderCategoryBreadcrumb(false)}
-          <button className="lorebook-edit-btn" title="Edit category" aria-label="Edit category" onClick={() => onEditCategory(cat)}>
+          <button className="lorebook-edit-btn" title={t("ui.lore.edit.category")} aria-label={t("ui.lore.edit.category")} onClick={() => onEditCategory(cat)}>
             <i className="ti ti-edit" aria-hidden="true" />
           </button>
           <button
@@ -676,12 +686,12 @@ function LoreBookContent({
             className="lorebook-hierarchy-btn"
             disabled={!hasHierarchy}
             onClick={() => setHierarchyCategory(cat)}
-            title={hasHierarchy ? 'Hierarchy' : 'Hierarchy requires a Child of relationship'}
-            aria-label="Hierarchy"
+            title={hasHierarchy ? t("messages.LoreBookView.hierarchy") : t("messages.LoreBookView.hierarchy.requires.a.child.of.relationship")}
+            aria-label={t("ui.lore.hierarchy")}
           >
             <i className="ti ti-ai-agent" aria-hidden="true" />
           </button>
-          <button className="lorebook-delete-btn" title="Delete category" aria-label="Delete category" onClick={() => onDeleteCategoryRequest(cat)}>
+          <button className="lorebook-delete-btn" title={t("ui.lore.delete.category.2")} aria-label={t("ui.lore.delete.category.2")} onClick={() => onDeleteCategoryRequest(cat)}>
             <i className="ti ti-trash" aria-hidden="true" />
           </button>
         </div>
@@ -733,8 +743,8 @@ function LoreBookContent({
                         <button
                           type="button"
                           className={entry.pinned ? 'active' : ''}
-                          title={entry.pinned ? 'Unpin entry' : 'Pin entry'}
-                          aria-label={entry.pinned ? 'Unpin entry' : 'Pin entry'}
+                          title={entry.pinned ? t("messages.LoreBookView.unpin.entry") : t("messages.LoreBookView.pin.entry")}
+                          aria-label={entry.pinned ? t("messages.LoreBookView.unpin.entry") : t("messages.LoreBookView.pin.entry")}
                           aria-pressed={entry.pinned === true}
                           onClick={() => onToggleEntryPinned(cat.id, entry.id, !entry.pinned)}
                         >
@@ -757,10 +767,11 @@ function LoreBookContent({
         </div>
         <div className="lorebook-entry-footer">
           <button className="lorebook-add-entry-btn" onClick={onNewEntry}>
-            <i className="ti ti-plus" aria-hidden="true" /> Add entry
+            {richText("ui.lore.add.entry.2", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}
           </button>
         </div>
       </div>
+
       {hierarchyCategory && (
         <LoreHierarchyModal
           category={hierarchyCategory}
@@ -776,6 +787,7 @@ function LoreBookContent({
           onClose={() => setHierarchyCategory(null)}
         />
       )}
+
       </>
     )
   }
@@ -789,17 +801,17 @@ function LoreBookContent({
               type="button"
               className="lorebook-presence-btn"
               onClick={onOpenPresence}
-              title="See which chapters mention each entry"
+              title={t("ui.lore.see.which.chapters.mention.each.entry")}
             >
               <i className="ti ti-chart-dots" aria-hidden="true" />
-              <span>Presence Chart</span>
+              <span>{t("ui.lore.presence.chart.2")}</span>
             </button>
           </div>
           {pinnedEntries.length > 0 && (
             <div className="lorebook-pinned-section">
               <div className="lorebook-pinned-heading">
                 <LorePinIcon />
-                <span>Pinned</span>
+                <span>{t("ui.lore.pinned")}</span>
               </div>
               <div className="lorebook-pinned-strip">
                 {pinnedEntries.map(({ category, entry }) => {
@@ -825,7 +837,7 @@ function LoreBookContent({
                         onActiveCategoryChange(category.id)
                         openEntry(entry.id)
                       }}
-                      title={`${formatLoreEntryName(entry)} - ${category.name}`}
+                      title={t("messages.LoreBookView.message.3", { value1: String(formatLoreEntryName(entry)), value2: String(category.name) })}
                     >
                       <span className={`lorebook-pinned-image${pinnedImageDisplayPath ? ' has-image' : ''}`} aria-hidden="true">
                         {pinnedImageDisplayPath && (
@@ -844,8 +856,8 @@ function LoreBookContent({
                       <button
                         type="button"
                         className="lorebook-pinned-unpin"
-                        title="Unpin entry"
-                        aria-label={`Unpin ${formatLoreEntryName(entry)}`}
+                        title={t("ui.lore.unpin.entry")}
+                        aria-label={t("messages.LoreBookView.unpin", { value1: String(formatLoreEntryName(entry)) })}
                         onClick={event => {
                           event.stopPropagation()
                           onToggleEntryPinned(category.id, entry.id, false)
@@ -870,7 +882,7 @@ function LoreBookContent({
                 <span>{cat.name.toUpperCase()}</span>
                 <button
                   className="lorebook-category-edit-icon"
-                  title="Edit template"
+                  title={t("ui.lore.edit.template")}
                   onClick={e => { e.stopPropagation(); onEditCategory(cat) }}
                 >
                   <i className="ti ti-edit" aria-hidden="true" />
@@ -879,7 +891,7 @@ function LoreBookContent({
             ))}
             <button className="lorebook-add-category-btn" onClick={onNewCategory}>
               <i className="ti ti-plus" aria-hidden="true" />
-              <span>Create new category...</span>
+              <span>{t("ui.lore.create.new.category")}</span>
             </button>
           </div>
         </div>
@@ -895,9 +907,9 @@ type LoreHierarchyNode = {
 }
 
 const HIERARCHY_ELEMENT_LABELS: Record<LoreHierarchyElementType, string> = {
-  subcategory: 'Subcategory',
-  image: 'Entry Picture',
-  name: 'Entry Name',
+  subcategory: t("remaining.LoreBookView.subcategory"),
+  image: t("remaining.LoreBookView.entry.picture"),
+  name: t("remaining.LoreBookView.entry.name"),
 }
 
 const normalizeHierarchyDisplay = (display?: LoreHierarchyDisplay): LoreHierarchyDisplay => {
@@ -977,7 +989,7 @@ function LoreHierarchyModal({
   }
 
   const hierarchyName = (entry: LoreEntry) => {
-    const name = entry.name.trim() || 'Unnamed entry'
+    const name = entry.name.trim() || t('common.unnamedEntry')
     const prefix = entry.prefix?.trim()
     const suffix = entry.suffix?.trim()
     if (display.nameFormat === 'prefix-name') return `${prefix ? `${prefix} ` : ''}${name}`
@@ -990,7 +1002,7 @@ function LoreHierarchyModal({
     .filter(element => element.visible)
     .map(element => {
       if (element.type === 'subcategory') return (
-        <div key="subcategory" className="lore-hierarchy-subcategory">{subcategory.name || 'Unnamed subcategory'}</div>
+        <div key="subcategory" className="lore-hierarchy-subcategory">{subcategory.name || t("ui.lore.unnamed.subcategory")}</div>
       )
       if (element.type === 'image') {
         const imageSrc = entry ? imageForEntry(entry) : ''
@@ -1000,7 +1012,7 @@ function LoreHierarchyModal({
           </div>
         )
       }
-      return <div key="name" className="lore-hierarchy-name">{entry ? hierarchyName(entry) : 'No assigned entry'}</div>
+      return <div key="name" className="lore-hierarchy-name">{entry ? hierarchyName(entry) : t("ui.lore.no.assigned.entry")}</div>
     })
 
   const renderNode = (node: LoreHierarchyNode) => (
@@ -1012,7 +1024,7 @@ function LoreHierarchyModal({
               type="button"
               className="lore-hierarchy-person"
               key={entry.id}
-              title={`Open ${entry.name || 'entry'}`}
+              title={t("messages.LoreBookView.open", { value1: String(entry.name || t("phrases.LoreBookView.entry")) })}
               onClick={event => {
                 event.stopPropagation()
                 if (suppressCardClickRef.current) {
@@ -1049,16 +1061,16 @@ function LoreHierarchyModal({
     <ModalOverlay layer="hierarchy" className="modal-overlay lore-hierarchy-overlay" onClick={onClose}>
       <div className="lore-hierarchy-modal" onClick={event => event.stopPropagation()}>
         <div className="lore-hierarchy-toolbar">
-          <strong>{category.name} Hierarchy</strong>
+          <strong>{richText("ui.lore.hierarchy.2", { part1: (category.name) })}</strong>
           <div className="lore-hierarchy-zoom">
             <button type="button" onClick={() => setZoom(value => Math.max(0.25, value - 0.1))}><i className="ti ti-minus" /></button>
             <span>{Math.round(zoom * 100)}%</span>
             <button type="button" onClick={() => setZoom(value => Math.min(2, value + 0.1))}><i className="ti ti-plus" /></button>
-            <button type="button" onClick={() => setZoom(1)} title="Reset zoom"><i className="ti ti-restore" /></button>
+            <button type="button" onClick={() => setZoom(1)} title={t("ui.lore.reset.zoom")}><i className="ti ti-restore" /></button>
           </div>
           <div className="lore-hierarchy-toolbar-end">
-            <button type="button" onClick={() => setCustomizing(true)} title="Customize hierarchy" aria-label="Customize hierarchy"><i className="ti ti-adjustments" /></button>
-            <button type="button" className="lore-hierarchy-close" onClick={onClose} title="Close"><i className="ti ti-x" /></button>
+            <button type="button" onClick={() => setCustomizing(true)} title={t("ui.lore.customize.hierarchy")} aria-label={t("ui.lore.customize.hierarchy")}><i className="ti ti-adjustments" /></button>
+            <button type="button" className="lore-hierarchy-close" onClick={onClose} title={t("ui.lore.close")}><i className="ti ti-x" /></button>
           </div>
         </div>
         <div
@@ -1094,56 +1106,59 @@ function LoreHierarchyModal({
         {customizing && (
           <div className="lore-hierarchy-customizer">
             <div className="lore-hierarchy-customizer-header">
-              <div><strong>Customize Hierarchy</strong><small>Choose and arrange the information shown on every card.</small></div>
+              <div><strong>{t("ui.lore.customize.hierarchy.2")}</strong><small>{t("ui.lore.choose.and.arrange.the.information.shown.on.every.card")}</small></div>
               <button type="button" onClick={() => { setDisplay(savedDisplay); setCustomizing(false) }}><i className="ti ti-x" /></button>
             </div>
             <div className="lore-hierarchy-customizer-body">
-              <label className="lore-entry-label" htmlFor="lore-hierarchy-title">Hierarchy title</label>
+              <label className="lore-entry-label" htmlFor="lore-hierarchy-title">{t("ui.lore.hierarchy.title")}</label>
               <input
                 id="lore-hierarchy-title"
                 className="modal-input"
                 value={display.title ?? ''}
                 onChange={event => setDisplay(current => ({ ...current, title: event.target.value }))}
-                placeholder="Optional title"
+                placeholder={t("ui.lore.optional.title")}
               />
-              <label className="lore-entry-label">Card elements</label>
+              <label className="lore-entry-label">{t("ui.lore.card.elements")}</label>
               <div className="lore-hierarchy-element-list">
                 {display.elements.map((element, index) => (
                   <div className="lore-hierarchy-element-row" key={element.type}>
                     <label><input type="checkbox" checked={element.visible} onChange={event => setDisplay(current => ({ ...current, elements: current.elements.map(item => item.type === element.type ? { ...item, visible: event.target.checked } : item) }))} />{HIERARCHY_ELEMENT_LABELS[element.type]}</label>
                     <span>
-                      <button type="button" disabled={index === 0} title="Move up" onClick={() => setDisplay(current => { const elements = [...current.elements]; [elements[index - 1], elements[index]] = [elements[index], elements[index - 1]]; return { ...current, elements } })}><i className="ti ti-chevron-up" /></button>
-                      <button type="button" disabled={index === display.elements.length - 1} title="Move down" onClick={() => setDisplay(current => { const elements = [...current.elements]; [elements[index], elements[index + 1]] = [elements[index + 1], elements[index]]; return { ...current, elements } })}><i className="ti ti-chevron-down" /></button>
+                      <button type="button" disabled={index === 0} title={t("ui.lore.move.up")} onClick={() => setDisplay(current => { const elements = [...current.elements]; [elements[index - 1], elements[index]] = [elements[index], elements[index - 1]]; return { ...current, elements } })}><i className="ti ti-chevron-up" /></button>
+                      <button type="button" disabled={index === display.elements.length - 1} title={t("ui.lore.move.down")} onClick={() => setDisplay(current => { const elements = [...current.elements]; [elements[index], elements[index + 1]] = [elements[index + 1], elements[index]]; return { ...current, elements } })}><i className="ti ti-chevron-down" /></button>
                     </span>
                   </div>
                 ))}
               </div>
-              <label className="lore-entry-label" htmlFor="lore-hierarchy-name-format">Entry name format</label>
+              <label className="lore-entry-label" htmlFor="lore-hierarchy-name-format">{t("ui.lore.entry.name.format")}</label>
               <select id="lore-hierarchy-name-format" className="modal-input" value={display.nameFormat} onChange={event => setDisplay(current => ({ ...current, nameFormat: event.target.value as LoreHierarchyNameFormat }))}>
-                <option value="name">Entry Name</option>
-                <option value="prefix-name">Prefix + Entry Name</option>
-                <option value="name-suffix">Entry Name + Suffix</option>
-                <option value="full">Prefix + Entry Name + Suffix</option>
+                <option value="name">{t("ui.lore.entry.name")}</option>
+                <option value="prefix-name">{t("ui.lore.prefix.entry.name")}</option>
+                <option value="name-suffix">{t("ui.lore.entry.name.suffix")}</option>
+                <option value="full">{t("ui.lore.prefix.entry.name.suffix")}</option>
               </select>
               {activeImageFields.length > 1 && (
                 <>
-                  <label className="lore-entry-label" htmlFor="lore-hierarchy-image-field">Entry picture field</label>
+
+                  <label className="lore-entry-label" htmlFor="lore-hierarchy-image-field">{t("ui.lore.entry.picture.field")}</label>
+
                   <select id="lore-hierarchy-image-field" className="modal-input" value={display.imageFieldId ?? ''} onChange={event => setDisplay(current => ({ ...current, imageFieldId: event.target.value || undefined }))}>
-                    <option value="">First available image</option>
-                    {activeImageFields.map(field => <option key={field.id} value={field.id}>{field.label || 'Unnamed image'}</option>)}
+                    <option value="">{t("ui.lore.first.available.image")}</option>
+                    {activeImageFields.map(field => <option key={field.id} value={field.id}>{field.label || t("ui.lore.unnamed.image")}</option>)}
                   </select>
+
                 </>
               )}
             </div>
             <div className="lore-hierarchy-customizer-footer">
-              <button type="button" className="modal-btn" onClick={() => { setDisplay(savedDisplay); setCustomizing(false) }}>Cancel</button>
+              <button type="button" className="modal-btn" onClick={() => { setDisplay(savedDisplay); setCustomizing(false) }}>{t("ui.lore.cancel")}</button>
               <button type="button" className="modal-btn modal-btn-primary" onClick={() => {
                 const normalized = { ...display, title: display.title?.trim() || undefined }
                 setDisplay(normalized)
                 setSavedDisplay(normalized)
                 onSaveCategory({ ...category, hierarchyDisplay: normalized })
                 setCustomizing(false)
-              }}>Save</button>
+              }}>{t("ui.lore.save")}</button>
             </div>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { t, richText } from './localization'
+import { t, richText, formatNumber, formatTime, formatDate } from './localization'
 import { workspaceLabel } from './navigationLabels'
 import { ModalOverlay, PopupOverlay, OverlayHost } from './components/Overlay'
 import { deleteLoreEntryImages } from './storage'
@@ -358,7 +358,7 @@ export default function App() {
 // ── Workspace state ──
   const [workspace, setWorkspace] = useState<Workspace>('editor')
   const floating = useFloatingWorkspaces(reviewPackage ? null : project?.path ?? null, error => {
-    setAppMessage({ title: 'Floating Workspace', body: String(error), kind: 'error' })
+    setAppMessage({ title: t("remaining.App.floating.workspace"), body: String(error), kind: 'error' })
   })
   const [focusMode, setFocusMode] = useState(false)
 
@@ -718,7 +718,7 @@ export default function App() {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ underline: false }),
-      Placeholder.configure({ placeholder: 'Begin writing…' }),
+      Placeholder.configure({ placeholder: t('editor.beginWriting') }),
       UnderlineMark,
       PageBreakNode,
       FnrHighlight,
@@ -776,7 +776,7 @@ export default function App() {
           })()
           const fallbackTargets: LoreLinkChoiceTarget[] = targets.length > 0
             ? targets
-            : [{ entryId, categoryId, entryName: 'Lore entry', categoryName: 'Lore Book' }]
+            : [{ entryId, categoryId, entryName: t('editor.loreEntry'), categoryName: t('editor.loreBook') }]
           const uniqueTargets = Array.from(
             new Map(fallbackTargets.map(target => [`${target.categoryId}:${target.entryId}`, target])).values(),
           )
@@ -1345,7 +1345,7 @@ export default function App() {
     return () => document.removeEventListener('keydown', handler, true)
   }, [])
 
-  // --- ZOOM EFFECT --- 
+  // --- ZOOM EFFECT ---
   useEffect(() => {
     const applyZoom = () => {
       const wrap = document.getElementById('editor-wrap');
@@ -1480,7 +1480,7 @@ export default function App() {
     }
   }, [])
 
-  // --- Disable browser context menu EFFECT --- 
+  // --- Disable browser context menu EFFECT ---
 
   useEffect(() => {
     const handleContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -1488,7 +1488,7 @@ export default function App() {
     return () => window.removeEventListener('contextmenu', handleContextMenu);
   }, []);
 
-  // --- Duplicate Node EFFECT --- 
+  // --- Duplicate Node EFFECT ---
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'F2' && activeId !== null) {
@@ -1500,7 +1500,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeId])
 
-  // --- Context Menu EFFECT --- 
+  // --- Context Menu EFFECT ---
   useEffect(() => {
     if (!contextMenu) return
     const handle = () => setContextMenu(null)
@@ -1656,14 +1656,14 @@ export default function App() {
       setSaveLabel('')
       return
     }
-    setSaveLabel('editing…')
+    setSaveLabel(t("messages.App.editing"))
     saveTimer.current = setTimeout(() => {
       saveActive()
       computeManuscriptWordCount()
       computeChapterWordCount()
       refreshOutlineRows()
       saveTimer.current = null
-      setSaveLabel('saved')
+      setSaveLabel(t("messages.App.saved"))
       saveLabelTimer.current = setTimeout(() => {
         setSaveLabel('')
         saveLabelTimer.current = null
@@ -1835,10 +1835,10 @@ export default function App() {
           : normalizeProjectSettings(currentProject.settings).backups.backupFolder,
       )
       if (showNotification) {
-        showMessage(`Backup created:\n${backup.name}`, 'Backup Complete')
+        showMessage(t("messages.App.backup.created", { value1: String(backup.name) }), t("messages.App.backup.complete"))
       }
     } catch (e) {
-      if (showNotification) showMessage('Backup failed: ' + String(e), 'Backup Failed', 'error')
+      if (showNotification) showMessage(t("messages.App.backup.failed", { value1: String(String(e)) }), t("messages.App.backup.failed.2"), 'error')
     } finally {
       backupInProgressRef.current = false
     }
@@ -1858,18 +1858,18 @@ export default function App() {
           : normalizeProjectSettings(currentProject.settings).backups.backupFolder,
       )
       if (!restored) {
-        showMessage('No backups were found for this project yet.', 'No Backups', 'warning')
+        showMessage(t("messages.App.no.backups.were.found.for.this.project.yet"), t("messages.App.no.backups"), 'warning')
         return
       }
       const data = await readProjectJson(currentProject.path)
       if (!data) {
-        showMessage('The backup was copied, but project.json could not be loaded.', 'Restore Warning', 'warning')
+        showMessage(t("messages.App.the.backup.was.copied.but.project.json.could.not.be"), t("messages.App.restore.warning"), 'warning')
         return
       }
       await loadProjectData(data, currentProject.path)
-      showMessage(`Restored backup:\n${restored.name}`, 'Backup Restored')
+      showMessage(t("messages.App.restored.backup", { value1: String(restored.name) }), t("messages.App.backup.restored"))
     } catch (e) {
-      showMessage('Restore failed: ' + String(e), 'Restore Failed', 'error')
+      showMessage(t("messages.App.restore.failed", { value1: String(String(e)) }), t("messages.App.restore.failed.2"), 'error')
     }
   }
 
@@ -1887,7 +1887,7 @@ export default function App() {
       setSelectedBackupName(backups[0]?.name ?? null)
       setRestoreBackupOpen(true)
     } catch (e) {
-      showMessage('Failed to load backups: ' + String(e), 'Backup Restore Failed', 'error')
+      showMessage(t("messages.App.failed.to.load.backups", { value1: String(String(e)) }), t("messages.App.backup.restore.failed"), 'error')
     }
   }
 
@@ -1910,13 +1910,13 @@ export default function App() {
       )
       const data = await readProjectJson(currentProject.path)
       if (!data) {
-        showMessage('The backup was copied, but project.json could not be loaded.', 'Restore Warning', 'warning')
+        showMessage(t("messages.App.the.backup.was.copied.but.project.json.could.not.be"), t("messages.App.restore.warning"), 'warning')
         return
       }
       await loadProjectData(data, currentProject.path)
-      showMessage(`Restored backup:\n${restored.name}`, 'Backup Restored')
+      showMessage(t("messages.App.restored.backup", { value1: String(restored.name) }), t("messages.App.backup.restored"))
     } catch (e) {
-      showMessage('Restore failed: ' + String(e), 'Restore Failed', 'error')
+      showMessage(t("messages.App.restore.failed", { value1: String(String(e)) }), t("messages.App.restore.failed.2"), 'error')
     }
   }
 
@@ -2439,7 +2439,7 @@ export default function App() {
     await saveLoreBook(updated)
     if (projectRef.current && category) {
       try { await deleteLoreEntryImages(projectRef.current.path, category.entries, updated.categories.flatMap(c => c.entries)) }
-      catch (error) { showMessage('Image cleanup incomplete', String(error)) }
+      catch (error) { showMessage(t("messages.App.image.cleanup.incomplete"), String(error)) }
     }
     if (activeLoreCategoryId === categoryId) {
       setActiveLoreCategoryId(null)
@@ -2647,7 +2647,7 @@ export default function App() {
   const replaceMissingLoreImage = async (categoryId: string, entryId: string, fieldId: string) => {
     const projectPath = projectRef.current?.path
     if (!projectPath) return
-    const selected = await open({ title: 'Replace missing image', filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }] })
+    const selected = await open({ title: t("messages.App.replace.missing.image"), filters: [{ name: t("messages.App.images"), extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }] })
     if (!selected || Array.isArray(selected) || projectRef.current?.path !== projectPath) return
     try {
       const path = await copyLoreImage(projectPath, selected, entryId, fieldId)
@@ -2663,7 +2663,7 @@ export default function App() {
       for (const oldPath of [getLoreImagePath(previous), getLoreImageCroppedPath(previous)]) {
         if (oldPath && !retained.has(oldPath)) await deleteLoreImage(projectPath, oldPath)
       }
-    } catch (error) { showMessage('Could not replace image', String(error)) }
+    } catch (error) { showMessage(t("messages.App.could.not.replace.image"), String(error)) }
   }
 
   const toggleLoreEntryPinned = async (categoryId: string, entryId: string, pinned: boolean) => {
@@ -2697,9 +2697,9 @@ export default function App() {
       .replace(/\s+/g, ' ')
       .trim() || 'Lorebook Entry'
     const outputPath = await save({
-      title: 'Export Lorebook Entry',
+      title: t("messages.App.export.lorebook.entry"),
       defaultPath: `${safeName}.docx`,
-      filters: [{ name: 'Word Document', extensions: ['docx'] }],
+      filters: [{ name: t("messages.App.word.document"), extensions: ['docx'] }],
     })
     if (!outputPath) return
 
@@ -2719,7 +2719,7 @@ export default function App() {
               const image = await new Promise<HTMLImageElement>((resolve, reject) => {
                 const element = new Image()
                 element.onload = () => resolve(element)
-                element.onerror = () => reject(new Error('A Lorebook image could not be converted for Word.'))
+                element.onerror = () => reject(new Error(t("messages.App.a.lorebook.image.could.not.be.converted.for.word")))
                 element.src = sourceUrl
               })
               const canvas = document.createElement('canvas')
@@ -2727,7 +2727,7 @@ export default function App() {
               canvas.height = height
               canvas.getContext('2d')?.drawImage(image, 0, 0)
               const pngBlob = await new Promise<Blob>((resolve, reject) =>
-                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('A Lorebook image could not be converted for Word.')), 'image/png')
+                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error(t("messages.App.a.lorebook.image.could.not.be.converted.for.word"))), 'image/png')
               )
               return { data: new Uint8Array(await pngBlob.arrayBuffer()), width, height, type: 'png' }
             } finally {
@@ -2739,13 +2739,13 @@ export default function App() {
       })
       await writeFile(outputPath, bytes)
       showMessage(
-        `Exported to ${outputPath}`,
-        'Lorebook Entry Exported',
+        t("messages.App.exported.to", { value1: String(outputPath) }),
+        t("messages.App.lorebook.entry.exported"),
         'info',
-        { label: 'Show in Folder', onClick: () => revealItemInDir(outputPath) },
+        { label: t("messages.App.show.in.folder"), onClick: () => revealItemInDir(outputPath) },
       )
     } catch (error) {
-      showMessage(`Lorebook entry export failed: ${String(error)}`, 'Export Failed', 'error')
+      showMessage(t("messages.App.lorebook.entry.export.failed", { value1: String(String(error)) }), t("messages.App.export.failed"), 'error')
     }
   }
 
@@ -2850,7 +2850,7 @@ export default function App() {
     await saveLoreBook(updated)
     if (projectRef.current && entry) {
       try { await deleteLoreEntryImages(projectRef.current.path, [entry], updated.categories.flatMap(c => c.entries)) }
-      catch (error) { showMessage('Image cleanup incomplete', String(error)) }
+      catch (error) { showMessage(t("messages.App.image.cleanup.incomplete"), String(error)) }
     }
     setConfirmDeleteLoreEntry(null)
   }
@@ -2921,7 +2921,7 @@ export default function App() {
         }
       }
     } catch (e) {
-      showMessage('Failed to restore: ' + String(e), 'Error', 'error')
+      showMessage(t("messages.App.failed.to.restore", { value1: String(String(e)) }), t("messages.App.error"), 'error')
     }
   }
 
@@ -2933,7 +2933,7 @@ export default function App() {
       setTrashItems([])
       setTrashOpen(false)
     } catch (e) {
-      showMessage('Failed to empty trash: ' + String(e), 'Error', 'error')
+      showMessage(t("messages.App.failed.to.empty.trash", { value1: String(String(e)) }), t("messages.App.error"), 'error')
     }
   }
 
@@ -2988,7 +2988,7 @@ export default function App() {
       } catch (e) {
         if (searchRequestIdRef.current === requestId) {
           setSearchResults([])
-          showMessage('Search failed: ' + String(e), 'Search Error', 'error')
+          showMessage(t("messages.App.search.failed", { value1: String(String(e)) }), t("messages.App.search.error"), 'error')
         }
       } finally {
         if (searchRequestIdRef.current === requestId) setSearchLoading(false)
@@ -3136,7 +3136,7 @@ export default function App() {
       }
     }
     setFnrUndoSnapshot([])
-    setFnrStatus('Replace undone.')
+    setFnrStatus(t("remaining.App.replace.undone"))
     setFnrVersion(v => v + 1)
   }
 
@@ -3217,7 +3217,7 @@ export default function App() {
     if (fnrScope === 'scene') {
       const cleanHtml = stripFnrHighlights(bodyHtmlRef.current)
       const { result, count } = replaceInHtml(cleanHtml, fnrFind, fnrReplace, true)
-      if (count === 0) { setFnrStatus('No match found in current scene.'); return }
+      if (count === 0) { setFnrStatus(t("remaining.App.no.match.found.in.current.scene")); return }
       bodyHtmlRef.current = result
       editor?.commands.setContent(result, { emitUpdate: false })
 
@@ -3246,7 +3246,7 @@ export default function App() {
       }
 
       saveActive()
-      setFnrStatus('Replaced 1 match.')
+      setFnrStatus(t("remaining.App.replaced.1.match"))
       setFnrVersion(v => v + 1)
     } else {
       const docs = getActiveManuscriptDocs(projectRef.current, treeRef.current)
@@ -3262,13 +3262,13 @@ export default function App() {
             bodyHtmlRef.current = result
             editor?.commands.setContent(result, { emitUpdate: false })
           }
-          setFnrStatus('Replaced 1 match.')
+          setFnrStatus(t("remaining.App.replaced.1.match"))
           editor?.commands.focus()
           setFnrVersion(v => v + 1)
           return
         }
       }
-      setFnrStatus('No match found in manuscript.')
+      setFnrStatus(t("remaining.App.no.match.found.in.manuscript"))
     }
   }
 
@@ -3280,7 +3280,7 @@ export default function App() {
     if (fnrScope === 'scene') {
       const cleanHtml = stripFnrHighlights(bodyHtmlRef.current)
       const { result, count } = replaceInHtml(cleanHtml, fnrFind, fnrReplace)
-      if (count === 0) { setFnrStatus('No matches found in current scene.'); return }
+      if (count === 0) { setFnrStatus(t("remaining.App.no.matches.found.in.current.scene")); return }
       bodyHtmlRef.current = result
       editor?.commands.setContent(result, { emitUpdate: false })
       saveActive()
@@ -3303,11 +3303,11 @@ export default function App() {
           totalCount += count
         }
       }
-      if (totalCount === 0) { setFnrStatus('No matches found in manuscript.'); return }
+      if (totalCount === 0) { setFnrStatus(t("remaining.App.no.matches.found.in.manuscript")); return }
       setFnrUndoSnapshot(snapshot)
     }
 
-    setFnrStatus(`Replaced ${totalCount} match${totalCount !== 1 ? 'es' : ''}.`)
+    setFnrStatus(t('fnr.replacedCount', { count: totalCount }))
     editor?.commands.focus()
     setFnrVersion(v => v + 1)
   }
@@ -3522,7 +3522,7 @@ export default function App() {
       setCompileChapters(restored)
     } catch (e) {
       setShowCompile(false)
-      showMessage('Failed to prepare compile screen: ' + String(e), 'Compile Failed', 'error')
+      showMessage(t("messages.App.failed.to.prepare.compile.screen", { value1: String(String(e)) }), t("messages.App.compile.failed"), 'error')
     } finally {
       setCompileLoading(false)
     }
@@ -3772,12 +3772,12 @@ export default function App() {
   // Reports a finished export and offers to reveal the file.
   const reportExportComplete = (outputPath: string) => {
     setAppMessage({
-      title: 'Export Complete',
-      body: `Exported to ${outputPath}`,
+      title: t("remaining.App.export.complete"),
+      body: t("remaining.App.exported.to", { value1: String(outputPath) }),
       kind: 'info',
       wide: true,
       action: {
-        label: 'Show in Folder',
+        label: t("remaining.App.show.in.folder"),
         onClick: () => revealItemInDir(outputPath)
       },
     })
@@ -3809,9 +3809,9 @@ export default function App() {
       saveActive()
       await flushProjectFiles()
       const outputPath = await save({
-        title: 'Export World',
+        title: t("messages.App.export.world"),
         defaultPath: worldBundleDefaultName(),
-        filters: [{ name: 'Scrivus World', extensions: ['scrivusworld'] }],
+        filters: [{ name: t("messages.App.scrivus.world"), extensions: ['scrivusworld'] }],
       })
       if (!outputPath) return
       const bytes = await createWorldBundle({
@@ -3829,7 +3829,7 @@ export default function App() {
       setShowExportWorld(false)
       reportExportComplete(outputPath)
     } catch (error) {
-      showMessage('World export failed: ' + String(error), 'Export World Failed', 'error')
+      showMessage(t("messages.App.world.export.failed", { value1: String(String(error)) }), t("messages.App.export.world.failed"), 'error')
     } finally {
       setWorldBundleBusy(false)
     }
@@ -3839,8 +3839,8 @@ export default function App() {
     if (!projectRef.current) return
     setFileMenuOpen(false)
     const selectedPath = await open({
-      title: 'Import World',
-      filters: [{ name: 'Scrivus World', extensions: ['scrivusworld'] }],
+      title: t("messages.App.import.world"),
+      filters: [{ name: t("messages.App.scrivus.world"), extensions: ['scrivusworld'] }],
     })
     if (!selectedPath || Array.isArray(selectedPath)) return
     try {
@@ -3848,7 +3848,7 @@ export default function App() {
       setWorldImportBundle(bundle)
       setWorldImportSelection(bundle.available)
     } catch (error) {
-      showMessage('World import failed: ' + String(error), 'Import World Failed', 'error')
+      showMessage(t("messages.App.world.import.failed", { value1: String(String(error)) }), t("messages.App.import.world.failed"), 'error')
     }
   }
 
@@ -3888,9 +3888,9 @@ export default function App() {
         await writeProjectDictionary(activeProject.path, normalized)
       }
       setWorldImportBundle(null)
-      showMessage('Selected world data was imported into this project.', 'World Imported')
+      showMessage(t("messages.App.selected.world.data.was.imported.into.this.project"), t("messages.App.world.imported"))
     } catch (error) {
-      showMessage('World import failed: ' + String(error), 'Import World Failed', 'error')
+      showMessage(t("messages.App.world.import.failed", { value1: String(String(error)) }), t("messages.App.import.world.failed"), 'error')
     } finally {
       setWorldBundleBusy(false)
     }
@@ -3930,7 +3930,7 @@ export default function App() {
       count + (chapter.included ? chapter.scenes.filter(scene => scene.included).length : 0)
     ), 0)
     if (selectedSceneCount === 0) {
-      showMessage('Nothing to review - no scenes are selected.', 'Nothing to Review', 'warning')
+      showMessage(t("messages.App.nothing.to.review.no.scenes.are.selected"), t("messages.App.nothing.to.review"), 'warning')
       return
     }
     setReviewerNameDraft('')
@@ -3948,9 +3948,9 @@ export default function App() {
     const manuscriptTitle = manuscriptBookSettings(activeProject, activeManuscript).title || activeProject.name
     try {
       const outputPath = await save({
-        title: 'Create Review Package',
+        title: t("messages.App.create.review.package"),
         defaultPath: reviewPackageDefaultName(reviewerName),
-        filters: [{ name: 'Scrivus Review', extensions: ['scrivusreview'] }],
+        filters: [{ name: t("messages.App.scrivus.review"), extensions: ['scrivusreview'] }],
       })
       if (!outputPath) return
       saveActive()
@@ -3966,7 +3966,7 @@ export default function App() {
         chapters: chaptersToReview,
       })
       if (snapshot.scenes.length === 0) {
-        showMessage('Nothing to review - selected scenes are empty or unavailable.', 'Nothing to Review', 'warning')
+        showMessage(t("messages.App.nothing.to.review.selected.scenes.are.empty.or.unavailable"), t("messages.App.nothing.to.review"), 'warning')
         return
       }
       const bytes = await createReviewPackage(snapshot)
@@ -3980,7 +3980,7 @@ export default function App() {
       setShowCompile(false)
       reportExportComplete(outputPath)
     } catch (error) {
-      showMessage('Review package failed: ' + String(error), 'Review Package Failed', 'error')
+      showMessage(t("messages.App.review.package.failed", { value1: String(String(error)) }), t("messages.App.review.package.failed.2"), 'error')
     } finally {
       setReviewPackageBusy(false)
     }
@@ -4020,8 +4020,8 @@ export default function App() {
   const openReviewPackage = async () => {
     setFileMenuOpen(false)
     const selectedPath = await open({
-      title: 'Open Review Package',
-      filters: [{ name: 'Scrivus Review', extensions: ['scrivusreview'] }],
+      title: t("messages.App.open.review.package"),
+      filters: [{ name: t("messages.App.scrivus.review"), extensions: ['scrivusreview'] }],
     })
     if (!selectedPath || Array.isArray(selectedPath)) return
     setOpeningProject(true)
@@ -4043,7 +4043,7 @@ export default function App() {
 
       const manuscript = createDefaultManuscript(loaded.snapshot.manuscriptTitle || loaded.snapshot.projectName, 1, DEFAULT_PROJECT_SETTINGS)
       const reviewProject: Project = {
-        name: `${loaded.snapshot.projectName} Review`,
+      name: t('review.projectName', { project: loaded.snapshot.projectName }),
         path: reviewRoot,
         tree,
         manuscripts: [{ ...manuscript, title: loaded.snapshot.manuscriptTitle }],
@@ -4077,7 +4077,7 @@ export default function App() {
       const firstScene = loaded.snapshot.scenes[0]
       if (firstScene) await selectRevisionDoc(firstScene.sceneId)
     } catch (error) {
-      showMessage('Review package could not be opened: ' + String(error), 'Open Review Failed', 'error')
+      showMessage(t("messages.App.review.package.could.not.be.opened", { value1: String(String(error)) }), t("messages.App.open.review.failed"), 'error')
     } finally {
       setOpeningProject(false)
     }
@@ -4086,9 +4086,9 @@ export default function App() {
   const exportReviewComments = async () => {
     if (!reviewPackage) return
     const outputPath = await save({
-      title: 'Export Review Comments',
+      title: t("messages.App.export.review.comments"),
       defaultPath: `${reviewFileStem(reviewPackage.snapshot.projectName, reviewPackage.snapshot.reviewerName)}.scrivuscomments`,
-      filters: [{ name: 'Scrivus Comments', extensions: ['scrivuscomments'] }],
+      filters: [{ name: t("messages.App.scrivus.comments"), extensions: ['scrivuscomments'] }],
     })
     if (!outputPath) return
     setReviewPackageBusy(true)
@@ -4098,7 +4098,7 @@ export default function App() {
       await writeFile(outputPath, bytes)
       reportExportComplete(outputPath)
     } catch (error) {
-      showMessage('Review comments export failed: ' + String(error), 'Export Comments Failed', 'error')
+      showMessage(t("messages.App.review.comments.export.failed", { value1: String(String(error)) }), t("messages.App.export.comments.failed"), 'error')
     } finally {
       setReviewPackageBusy(false)
     }
@@ -4111,9 +4111,9 @@ export default function App() {
       saveActive()
       await flushProjectFiles()
       await writeRevisionFile(activeProject.path, revisionCommentsRef.current)
-      if (showConfirmation) showMessage('Review progress was saved on this device.', 'Review Saved')
+      if (showConfirmation) showMessage(t("messages.App.review.progress.was.saved.on.this.device"), t("messages.App.review.saved"))
     } catch (error) {
-      showMessage('Review progress could not be saved: ' + String(error), 'Save Review Failed', 'error')
+      showMessage(t("messages.App.review.progress.could.not.be.saved", { value1: String(String(error)) }), t("messages.App.save.review.failed"), 'error')
     }
   }
 
@@ -4248,8 +4248,8 @@ export default function App() {
     if (!activeProject || reviewPackage) return
     setFileMenuOpen(false)
     const selectedPath = await open({
-      title: 'Import Review Comments',
-      filters: [{ name: 'Scrivus Comments', extensions: ['scrivuscomments'] }],
+      title: t("messages.App.import.review.comments"),
+      filters: [{ name: t("messages.App.scrivus.comments"), extensions: ['scrivuscomments'] }],
     })
     if (!selectedPath || Array.isArray(selectedPath)) return
     setReviewPackageBusy(true)
@@ -4258,7 +4258,7 @@ export default function App() {
       const snapshots = await readReviewSnapshots(activeProject.path)
       const snapshot = snapshots.find(candidate => candidate.reviewId === commentsPackage.manifest.reviewId)
       if (!snapshot) {
-        showMessage('This comments file does not match any review package created from this project.', 'Review Not Found', 'warning')
+        showMessage(t("messages.App.this.comments.file.does.not.match.any.review.package.created"), t("messages.App.review.not.found"), 'warning')
         return
       }
 
@@ -4328,11 +4328,11 @@ export default function App() {
       await writeRevisionFile(activeProject.path, nextComments)
       if (activeIdRef.current !== null) await selectRevisionDoc(activeIdRef.current)
       showMessage(
-        `Imported ${commentsPackage.comments.length} comments. ${anchored} anchored, ${unanchored} unanchored.`,
-        'Review Comments Imported',
+        t("messages.App.imported.comments.anchored.unanchored", { value1: String(commentsPackage.comments.length), value2: String(anchored), value3: String(unanchored) }),
+        t("messages.App.review.comments.imported"),
       )
     } catch (error) {
-      showMessage('Review comments import failed: ' + String(error), 'Import Comments Failed', 'error')
+      showMessage(t("messages.App.review.comments.import.failed", { value1: String(String(error)) }), t("messages.App.import.comments.failed"), 'error')
     } finally {
       setReviewPackageBusy(false)
     }
@@ -4346,7 +4346,7 @@ export default function App() {
       includeActHeadings: compileIncludeActHeadings,
     })
     if (nodes.length === 0) {
-      showMessage('Nothing to export — no scenes are selected.', 'Nothing to Export', 'warning')
+      showMessage(t("messages.App.nothing.to.export.no.scenes.are.selected"), t("messages.App.nothing.to.export"), 'warning')
       return
     }
 
@@ -4389,16 +4389,16 @@ export default function App() {
         })
 
         const outputPath = await save({
-          title: 'Export Manuscript',
+          title: t("messages.App.export.manuscript"),
           defaultPath: manuscriptExportDefaultName('epub'),
-          filters: [{ name: 'EPUB', extensions: ['epub'] }],
+          filters: [{ name: t("messages.App.epub"), extensions: ['epub'] }],
         })
         if (!outputPath) return
 
         await writeFile(outputPath, epubBytes)
         reportExportComplete(outputPath)
       } catch (e) {
-        showMessage('Export failed: ' + String(e), 'Export Failed', 'error')
+        showMessage(t("messages.App.export.failed.2", { value1: String(String(e)) }), t("messages.App.export.failed"), 'error')
       }
       return
     }
@@ -4587,9 +4587,9 @@ export default function App() {
       const uint8 = new Uint8Array(arrayBuffer)
 
       const outputPath = await save({
-        title: 'Export Manuscript',
+        title: t("messages.App.export.manuscript"),
         defaultPath: manuscriptExportDefaultName('docx'),
-        filters: [{ name: 'Word Document', extensions: ['docx'] }],
+        filters: [{ name: t("messages.App.word.document"), extensions: ['docx'] }],
       })
 
       if (!outputPath) return
@@ -4597,14 +4597,14 @@ export default function App() {
       await writeFile(outputPath, uint8)
       reportExportComplete(outputPath)
     } catch (e) {
-      showMessage('Export failed: ' + String(e), 'Export Failed', 'error')
+      showMessage(t("messages.App.export.failed.2", { value1: String(String(e)) }), t("messages.App.export.failed"), 'error')
     }
   }
 
   // Lets the user choose where a new project folder should be created.
   const pickParentFolder = async () => {
     const selectedPath = await open({
-      title: 'Choose where to save your project',
+      title: t("messages.App.choose.where.to.save.your.project"),
       directory: true,
       // Project packages contain nested scenes, images, and backup directories.
       // Persisted scope retains this user-selected access on any drive.
@@ -4628,8 +4628,8 @@ export default function App() {
 
   const startImportWordDoc = async () => {
     const selectedPath = await open({
-      title: 'Import Word Document',
-      filters: [{ name: 'Word Document', extensions: ['docx'] }],
+      title: t("messages.App.import.word.document"),
+      filters: [{ name: t("messages.App.word.document"), extensions: ['docx'] }],
     })
     if (!selectedPath || Array.isArray(selectedPath)) return
     setImportDocxPath(selectedPath)
@@ -4654,8 +4654,8 @@ export default function App() {
       const projectPath = await join(newProjectParent, packageName)
       if (await exists(projectPath)) {
         showMessage(
-          `A project package named "${packageName}" already exists in that location. Choose a different project name or location.`,
-          'Project Package Exists',
+          t("messages.App.a.project.package.named.already.exists.in.that.location.choose", { value1: String(packageName) }),
+          t("messages.App.project.package.exists"),
           'warning',
         )
         return
@@ -4729,7 +4729,7 @@ export default function App() {
       await selectDoc(firstSceneId)
     } catch (e) {
       if (restoreNextId !== null) setNextIdValue(restoreNextId)
-      showMessage(`Failed to ${importDocxPath ? 'import document' : 'create project'}: ` + String(e), 'Error', 'error')
+      showMessage(t(importDocxPath ? 'errors.importDocument' : 'errors.createProject', { error: String(e) }), t("messages.App.error"), 'error')
     } finally {
       setCreatingProject(false)
     }
@@ -4879,7 +4879,7 @@ export default function App() {
           coverImage = await copyCoverImage(projectRef.current.path, action.sourcePath)
           if (previousCover) await deleteCoverImage(projectRef.current.path, previousCover)
         } catch (e) {
-          showMessage(`Could not copy the cover image for "${manuscript.name || manuscript.title}": ${String(e)}`, 'Cover Image', 'error')
+          showMessage(t("messages.App.could.not.copy.the.cover.image.for", { value1: String(manuscript.name || manuscript.title), value2: String(String(e)) }), t("messages.App.cover.image"), 'error')
           coverImage = current?.coverImage ?? coverImage
         }
       } else if (action.type === 'remove') {
@@ -4965,7 +4965,7 @@ export default function App() {
   }
 
   const projectNameFromPath = (path: string) => {
-    return path.split(/[\\/]/).filter(Boolean).pop() ?? 'Project'
+    return path.split(/[\\/]/).filter(Boolean).pop() ?? t('common.project')
   }
 
   const waitForUiPaint = () =>
@@ -5011,17 +5011,15 @@ export default function App() {
       if (accessTarget) {
         const backupAccess = accessTarget.kind === 'backup'
         showMessage(
-          backupAccess
-            ? `Scrivus needs access to the configured backup folder to create the safety backup. Select this folder (or its parent) to renew access:\n\n${accessTarget.path}\n\n${String(e)}`
-            : `Scrivus needs folder access to create the safety backup. Select the project folder again to allow access to its scenes, images, and other contents.\n\n${String(e)}`,
-          backupAccess ? 'Backup Folder Access Required' : 'Project Folder Access Required',
+          backupAccess ? t("messages.App.scrivus.needs.access.to.the.configured.backup.folder.to.create", { value1: String(accessTarget.path), value2: String(String(e)) }) : t("messages.App.scrivus.needs.folder.access.to.create.the.safety.backup.select", { value1: String(String(e)) }),
+          backupAccess ? t("messages.App.backup.folder.access.required") : t("messages.App.project.folder.access.required"),
           'warning',
           {
-            label: backupAccess ? 'Choose Backup Folder' : 'Choose Project Folder',
+            label: backupAccess ? t("remaining.App.choose.backup.folder") : t("remaining.App.choose.project.folder"),
             onClick: () => {
               void (async () => {
                 const selected = await open({
-                  title: backupAccess ? 'Allow Backup Folder Access' : 'Allow Project Folder Access',
+                  title: backupAccess ? t("messages.App.allow.backup.folder.access") : t("messages.App.allow.project.folder.access"),
                   defaultPath: accessTarget.path,
                   directory: true,
                   recursive: true,
@@ -5029,25 +5027,25 @@ export default function App() {
                 if (!selected || Array.isArray(selected)) return
                 if (backupAccess) {
                   if (!folderContains(selected, accessTarget.path)) {
-                    showMessage(`Select the configured backup folder or its parent:\n\n${accessTarget.path}`, 'Backup Folder Access Required', 'warning')
+                    showMessage(t("messages.App.select.the.configured.backup.folder.or.its.parent", { value1: String(accessTarget.path) }), t("messages.App.backup.folder.access.required"), 'warning')
                     return
                   }
-                  await openProjectFromPath(path, 'That folder does not contain a Scrivus project.', 'Invalid Project')
+                  await openProjectFromPath(path, t("remaining.App.that.folder.does.not.contain.a.scrivus.project"), t("remaining.App.invalid.project"))
                   return
                 }
-                await openProjectFromPath(selected, 'That folder does not contain a Scrivus project.', 'Invalid Project')
-              })().catch(error => showMessage(String(error), 'Folder Access Failed', 'error'))
+                await openProjectFromPath(selected, t("remaining.App.that.folder.does.not.contain.a.scrivus.project"), t("remaining.App.invalid.project"))
+              })().catch(error => showMessage(String(error), t("messages.App.folder.access.failed"), 'error'))
             },
           },
         )
         return false
       }
       showMessage(
-        `Scrivus could not create a safety backup before opening this project.\n\n${String(e)}`,
-        'Backup Failed',
+        t("messages.App.scrivus.could.not.create.a.safety.backup.before.opening.this", { value1: String(String(e)) }),
+        t("messages.App.backup.failed.2"),
         'warning',
         {
-          label: 'Open Anyway',
+          label: t("messages.App.open.anyway"),
           onClick: () => {
             void loadProjectWithRecovery(migration.data, path, projectName)
           },
@@ -5061,11 +5059,11 @@ export default function App() {
         await writeTextFile(await join(path, 'project.json'), JSON.stringify(migration.data, null, 2))
       } catch (e) {
         showMessage(
-          `Scrivus created a safety backup, but could not save the migrated project metadata.\n\n${String(e)}`,
-          'Migration Save Failed',
+          t("messages.App.scrivus.created.a.safety.backup.but.could.not.save.the", { value1: String(String(e)) }),
+          t("messages.App.migration.save.failed"),
           'warning',
           {
-            label: 'Open Anyway',
+            label: t("messages.App.open.anyway"),
             onClick: () => {
               void loadProjectWithRecovery(migration.data, path, projectName)
             },
@@ -5086,8 +5084,8 @@ export default function App() {
 
     if (migration.toFormatVersion > PROJECT_FORMAT_VERSION) {
       showMessage(
-        `This project uses Scrivus project format ${migration.toFormatVersion}, but this copy of Scrivus only supports format ${PROJECT_FORMAT_VERSION}. Please update Scrivus before opening it.`,
-        'Project Is Too New',
+        t("messages.App.this.project.uses.scrivus.project.format.but.this.copy.of", { value1: String(migration.toFormatVersion), value2: String(PROJECT_FORMAT_VERSION) }),
+        t("messages.App.project.is.too.new"),
         'warning',
       )
       return false
@@ -5095,11 +5093,11 @@ export default function App() {
 
     if (migration.fromFormatVersion < PROJECT_FORMAT_VERSION) {
       showMessage(
-        `This project uses Scrivus project format ${migration.fromFormatVersion}. Scrivus ${SCRIVUS_VERSION} will create a safety backup, then upgrade the project to format ${PROJECT_FORMAT_VERSION} before opening it.`,
-        'Upgrade Project Format?',
+        t("messages.App.this.project.uses.scrivus.project.format.scrivus.will.create.a", { value1: String(migration.fromFormatVersion), value2: String(SCRIVUS_VERSION), value3: String(PROJECT_FORMAT_VERSION) }),
+        t("messages.App.upgrade.project.format"),
         'warning',
         {
-          label: 'Upgrade and Open',
+          label: t("messages.App.upgrade.and.open"),
           onClick: () => {
             setOpeningProject(true)
             void waitForUiPaint()
@@ -5144,18 +5142,18 @@ export default function App() {
 
   const checkForUpdates = async () => {
     setHelpMenuOpen(false)
-    showMessage('Checking GitHub Releases for the latest Scrivus version.', 'Checking for Updates')
+    showMessage(t("messages.App.checking.github.releases.for.the.latest.scrivus.version"), t("messages.App.checking.for.updates"))
 
     try {
       const result = await checkForScrivusUpdate(SCRIVUS_VERSION)
       setWelcomeUpdateStatus(result)
       if (result.status === 'available') {
         showMessage(
-          `Scrivus ${result.latestVersion} is available. You are currently running ${result.currentVersion}.`,
-          'Update Available',
+          t("messages.App.scrivus.is.available.you.are.currently.running", { value1: String(result.latestVersion), value2: String(result.currentVersion) }),
+          t("messages.App.update.available"),
           'info',
           {
-            label: 'View Release',
+            label: t("messages.App.view.release"),
             onClick: () => {
               void openUrl(result.releaseUrl)
             },
@@ -5165,14 +5163,14 @@ export default function App() {
       }
 
       showMessage(
-        `You are up to date. Scrivus ${result.currentVersion} is the latest released version.`,
-        'Scrivus Is Up to Date',
+        t("messages.App.you.are.up.to.date.scrivus.is.the.latest.released", { value1: String(result.currentVersion) }),
+        t("messages.App.scrivus.is.up.to.date"),
       )
     } catch (e) {
       setWelcomeUpdateStatus({ status: 'failed', currentVersion: SCRIVUS_VERSION })
       showMessage(
-        `Scrivus could not check GitHub Releases right now.\n\n${String(e)}`,
-        'Update Check Failed',
+        t("messages.App.scrivus.could.not.check.github.releases.right.now", { value1: String(String(e)) }),
+        t("messages.App.update.check.failed"),
         'warning',
       )
     }
@@ -5192,18 +5190,18 @@ export default function App() {
         backupSettings.useDefaultLocation ? undefined : backupSettings.backupFolder,
       )
       if (!restored) {
-        showMessage('No backups were found for this project yet.', 'No Backups', 'warning')
+        showMessage(t("messages.App.no.backups.were.found.for.this.project.yet"), t("messages.App.no.backups"), 'warning')
         return
       }
       const data = await readProjectJson(target.path)
       if (!data) {
-        showMessage('The backup was restored, but project.json could not be loaded.', 'Restore Warning', 'warning')
+        showMessage(t("messages.App.the.backup.was.restored.but.project.json.could.not.be"), t("messages.App.restore.warning"), 'warning')
         return
       }
       await openLoadedProject(data, target.path)
-      showMessage(`Restored backup:\n${restored.name}`, 'Backup Restored')
+      showMessage(t("messages.App.restored.backup", { value1: String(restored.name) }), t("messages.App.backup.restored"))
     } catch (e) {
-      showMessage('Restore failed: ' + String(e), 'Restore Failed', 'error')
+      showMessage(t("messages.App.restore.failed", { value1: String(String(e)) }), t("messages.App.restore.failed.2"), 'error')
     }
   }
 
@@ -5219,7 +5217,7 @@ export default function App() {
       )
       await revealItemInDir(backupRoot)
     } catch (e) {
-      showMessage('Could not open the backup folder: ' + String(e), 'Backup Folder Failed', 'warning')
+      showMessage(t("messages.App.could.not.open.the.backup.folder", { value1: String(String(e)) }), t("messages.App.backup.folder.failed"), 'warning')
     }
   }
 
@@ -5229,7 +5227,7 @@ export default function App() {
     saveActive()
     setFileMenuOpen(false)
     const selectedPath = await open({
-      title: 'Open Project',
+      title: t("messages.App.open.project"),
       directory: true,
       // Grant access to the entire package, including scenes and images.
       // Persisted scope also makes recent-project access work after restart.
@@ -5237,7 +5235,7 @@ export default function App() {
     })
     if (!selectedPath || Array.isArray(selectedPath)) return
     const path = selectedPath as string
-    await openProjectFromPath(path, 'That folder does not contain a Scrivus project.', 'Invalid Project')
+    await openProjectFromPath(path, t("remaining.App.that.folder.does.not.contain.a.scrivus.project"), t("remaining.App.invalid.project"))
   }
 
   // Opens a recent project directly from its saved path.
@@ -5246,8 +5244,8 @@ export default function App() {
     saveActive()
     const status = await openProjectFromPath(
       path,
-      'That project could not be found. It may have been moved or deleted.',
-      'Project Not Found',
+      t("remaining.App.that.project.could.not.be.found.it.may.have.been"),
+      t("remaining.App.project.not.found"),
     )
     if (status === 'missing') {
       const updated = recentProjects.filter(r => r.path !== path)
@@ -5494,7 +5492,7 @@ export default function App() {
       return await new Promise((resolve, reject) => {
         const image = new Image()
         image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight })
-        image.onerror = () => reject(new Error('The selected image could not be loaded.'))
+        image.onerror = () => reject(new Error(t("messages.App.the.selected.image.could.not.be.loaded")))
         image.src = blobUrl
       })
     } finally {
@@ -5504,8 +5502,8 @@ export default function App() {
 
   const chooseAtlasImage = async (): Promise<AtlasImportCandidate | null> => {
     const selectedPath = await open({
-      title: 'Import Atlas Map',
-      filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+      title: t("messages.App.import.atlas.map"),
+      filters: [{ name: t("messages.App.images"), extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
     })
     if (!selectedPath || Array.isArray(selectedPath)) return null
     try {
@@ -5513,8 +5511,8 @@ export default function App() {
       const megapixels = (width * height) / 1_000_000
       if (width > ATLAS_MAX_SIDE || height > ATLAS_MAX_SIDE) {
         showMessage(
-          `This map is ${width.toLocaleString()} x ${height.toLocaleString()} px. Atlas maps are limited to ${ATLAS_MAX_SIDE.toLocaleString()} px on either side.`,
-          'Map Too Large',
+          t("messages.App.this.map.is.x.px.atlas.maps.are.limited.to", { value1: String(formatNumber(width)), value2: String(formatNumber(height)), value3: String(ATLAS_MAX_SIDE.toLocaleString()) }),
+          t("messages.App.map.too.large"),
           'warning',
         )
         return null
@@ -5530,7 +5528,7 @@ export default function App() {
         overWarningThreshold: megapixels > ATLAS_WARNING_MEGAPIXELS,
       }
     } catch (e) {
-      showMessage('Failed to read map image: ' + String(e), 'Import Failed', 'error')
+      showMessage(t("messages.App.failed.to.read.map.image", { value1: String(String(e)) }), t("messages.App.import.failed"), 'error')
       return null
     }
   }
@@ -5697,7 +5695,7 @@ export default function App() {
   const requestDeleteActiveManuscript = () => {
     if (!projectRef.current) return
     if (projectRef.current.manuscripts.length <= 1) {
-      showMessage('A project must have at least one manuscript.', 'Cannot Delete Manuscript', 'warning')
+      showMessage(t("messages.App.a.project.must.have.at.least.one.manuscript"), t("messages.App.cannot.delete.manuscript"), 'warning')
       return
     }
     const manuscript = getActiveManuscript(projectRef.current)
@@ -5713,7 +5711,7 @@ export default function App() {
     try {
       await trashNode(projectRef.current.path, root, 0, { manuscript })
     } catch (e) {
-      showMessage(`Could not move "${manuscript.name}" to the trash:\n${String(e)}`, 'Delete Failed', 'error')
+      showMessage(t("messages.App.could.not.move.to.the.trash", { value1: String(manuscript.name), value2: String(String(e)) }), t("messages.App.delete.failed"), 'error')
       return
     }
     const remainingManuscripts = projectRef.current.manuscripts.filter(item => item.id !== manuscriptId)
@@ -5764,7 +5762,7 @@ export default function App() {
     try {
       await trashNode(projectRef.current.path, node, folderId)
     } catch (e) {
-      showMessage(`Could not move "${node.label}" to the trash:\n${String(e)}`, 'Delete Failed', 'error')
+      showMessage(t("messages.App.could.not.move.to.the.trash", { value1: String(node.label), value2: String(String(e)) }), t("messages.App.delete.failed"), 'error')
       return
     }
     loadTrash()
@@ -5830,8 +5828,8 @@ export default function App() {
     }
     if (failures.length > 0) {
       showMessage(
-        `Could not move ${failures.length} item${failures.length === 1 ? '' : 's'} to the trash:\n${String(failures[0].reason)}`,
-        'Delete Failed',
+        t("messages.App.could.not.move.item.to.the.trash", { value1: String(failures.length), value2: String(failures.length === 1 ? '' : t("phrases.App.s")), value3: String(String(failures[0].reason)) }),
+        t("messages.App.delete.failed"),
         'error',
       )
     }
@@ -5854,7 +5852,7 @@ export default function App() {
         editor?.commands.setContent('', { emitUpdate: false })
       }
     } catch (e) {
-      showMessage('Failed to delete: ' + String(e), 'Error', 'error')
+      showMessage(t("messages.App.failed.to.delete", { value1: String(String(e)) }), t("messages.App.error"), 'error')
     }
   }
 
@@ -6027,7 +6025,7 @@ export default function App() {
       return
     }
 
-    setFnrPreview({ matches: [], message: 'Finding matches…' })
+    setFnrPreview({ matches: [], message: t("remaining.App.finding.matches") })
     let cancelled = false
     const timer = window.setTimeout(async () => {
       const matches: FindReplaceMatch[] = []
@@ -6046,10 +6044,10 @@ export default function App() {
           }
         }
         if (!cancelled) {
-          setFnrPreview({ matches, message: truncated ? `Showing the first ${matches.length} matches.` : undefined })
+          setFnrPreview({ matches, message: truncated ? t("remaining.App.showing.the.first.matches", { value1: String(matches.length) }) : undefined })
         }
       } catch {
-        if (!cancelled) setFnrPreview({ matches: [], message: 'Could not load the match preview.' })
+        if (!cancelled) setFnrPreview({ matches: [], message: t("remaining.App.could.not.load.the.match.preview") })
       }
     }, 250)
     return () => {
@@ -6217,10 +6215,10 @@ export default function App() {
   const worldImportReplacementLabels = useMemo(() => {
     if (!worldImportBundle) return []
     const labels: string[] = []
-    if (worldImportSelection.loreBook && loreBook.categories.length > 0) labels.push('Lore Book')
-    if (worldImportSelection.canvas && (mindMap.nodes.length > 0 || mindMap.edges.length > 0)) labels.push('Canvas')
-    if (worldImportSelection.atlas && atlas.maps.length > 0) labels.push('Atlas')
-    if (worldImportSelection.dictionary && projectDictionary.length > 0) labels.push('Dictionary')
+    if (worldImportSelection.loreBook && loreBook.categories.length > 0) labels.push(t('editor.loreBook'))
+    if (worldImportSelection.canvas && (mindMap.nodes.length > 0 || mindMap.edges.length > 0)) labels.push(workspaceLabel('mindmap'))
+    if (worldImportSelection.atlas && atlas.maps.length > 0) labels.push(workspaceLabel('atlas'))
+    if (worldImportSelection.dictionary && projectDictionary.length > 0) labels.push(t('dialogs.app.options.dictionary'))
     return labels
   }, [atlas, loreBook, mindMap, projectDictionary, worldImportBundle, worldImportSelection])
 
@@ -6427,7 +6425,7 @@ export default function App() {
   const handleBinderContextMoveToTrash = (node: TreeNode) => {
     const actionIds = getSelectedBinderActionIds(node.id)
     if (actionIds.length > 1) {
-      setConfirmBulkBinDelete({ ids: actionIds, label: `${actionIds.length} selected items` })
+      setConfirmBulkBinDelete({ ids: actionIds, label: t("remaining.App.selected.items", { value1: String(actionIds.length) }) })
     } else {
       setConfirmBinDelete({ id: node.id, label: node.label })
     }
@@ -6550,10 +6548,10 @@ export default function App() {
       onRestoreBackup={() => {
         setProjectMenuOpen(false)
         showMessage(
-          'This will copy the latest backup over the current project files. Scrivus will create a pre-restore backup first.',
-          'Restore Latest Backup?',
+          t("messages.App.this.will.copy.the.latest.backup.over.the.current.project"),
+          t("messages.App.restore.latest.backup"),
           'warning',
-          { label: 'Restore', onClick: restoreLatestBackup },
+          { label: t("messages.App.restore"), onClick: restoreLatestBackup },
         )
       }}
       onCompile={() => { setProjectMenuOpen(false); openCompileModal() }}
@@ -6661,9 +6659,15 @@ export default function App() {
     const content = (
       <>
 
+
+
         <span className="welcome-update-title">{title}</span>
 
+
+
         <span className="welcome-update-version">{versionText}</span>
+
+
 
       </>
     )
@@ -6710,15 +6714,15 @@ export default function App() {
       .reduce((total, [, value]) => total + value, 0)
     const sceneProgress = wordCount
     const sessionStartedLabel = sessionStartedAt
-      ? new Date(sessionStartedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-      : 'this project session'
+      ? formatTime(new Date(sessionStartedAt), { hour: 'numeric', minute: '2-digit' })
+      : t('goals.sessionFallback')
     const sessionElapsedLabel = (() => {
       if (!sessionStartedAt) return ''
       const elapsedMinutes = Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 60000))
-      if (elapsedMinutes < 60) return `${elapsedMinutes}m elapsed`
+      if (elapsedMinutes < 60) return t('goals.elapsedMinutes', { minutes: elapsedMinutes })
       const hours = Math.floor(elapsedMinutes / 60)
       const minutes = elapsedMinutes % 60
-      return minutes > 0 ? `${hours}h ${minutes}m elapsed` : `${hours}h elapsed`
+      return minutes > 0 ? t('goals.elapsedHoursMinutes', { hours, minutes }) : t('goals.elapsedHours', { hours })
     })()
 
     useEffect(() => {
@@ -6743,7 +6747,7 @@ export default function App() {
       return Number.isFinite(parsed) ? Math.min(max, Math.max(0, Math.round(parsed))) : 0
     }
     const heatmapMonthKey = `${heatmapMonth.getFullYear()}-${String(heatmapMonth.getMonth() + 1).padStart(2, '0')}`
-    const heatmapMonthLabel = heatmapMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+    const heatmapMonthLabel = formatDate(heatmapMonth, { month: 'long', year: 'numeric' })
     const heatmapDayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
     const heatmapDaysInMonth = new Date(heatmapMonth.getFullYear(), heatmapMonth.getMonth() + 1, 0).getDate()
     const heatmapStartDay = heatmapMonth.getDay()
@@ -6813,7 +6817,7 @@ export default function App() {
         <div className="goal-progress-row">
           <div className="goal-progress-header">
             <span>{label}</span>
-            <span>{target > 0 ? `${progress.toLocaleString()} / ${target.toLocaleString()}` : 'No target'}</span>
+            <span>{target > 0 ? t("ui.app.message", { value1: (formatNumber(progress)), value2: (formatNumber(target)) }) : t("ui.app.no.target")}</span>
           </div>
           <div className="goal-progress-track" aria-hidden="true">
             <span style={{ width: `${width}%` }} />
@@ -6831,28 +6835,28 @@ export default function App() {
             <div className="goal-modal-panel">
           <div className="goal-progress-list">
             <GoalProgressRow
-              label="Monthly"
+              label={t("ui.app.monthly")}
               progress={monthlyProgress}
               target={goals.monthlyTargetWordCount}
-              detail={`Tracked for ${monthKey}`}
+              detail={t('goals.trackedFor', { date: monthKey })}
             />
             <GoalProgressRow
-              label="Daily"
+              label={t("ui.app.daily")}
               progress={dailyProgress}
               target={goals.dailyTargetWordCount}
-              detail={`Tracked for ${todayKey}`}
+              detail={t('goals.trackedFor', { date: todayKey })}
             />
             <GoalProgressRow
-              label="Session"
+              label={t("ui.app.session")}
               progress={sessionWordDelta}
               target={goals.sessionTargetWordCount}
-              detail={`Words since ${sessionStartedLabel}${sessionElapsedLabel ? ` · ${sessionElapsedLabel}` : ''}`}
+              detail={t('goals.wordsSince', { time: sessionStartedLabel, elapsed: sessionElapsedLabel ? ` · ${sessionElapsedLabel}` : '' })}
             />
             <GoalProgressRow
-              label="Current scene"
+              label={t("ui.app.current.scene")}
               progress={sceneProgress}
               target={activeSceneMetadata?.targetWordCount ?? 0}
-              detail={activeSceneMetadata ? 'Current scene word count' : 'No scene selected'}
+              detail={t(activeSceneMetadata ? 'goals.currentSceneCount' : 'goals.noScene')}
             />
           </div>
           <div className="goal-fields">
@@ -6931,14 +6935,12 @@ export default function App() {
                     key={cell?.dateKey ?? `empty-${index}`}
                     className={`goal-heatmap-day${cell ? '' : ' goal-heatmap-day-empty'}${cell?.dateKey === todayKey ? ' is-today' : ''}`}
                     style={cell ? { background: heatmapColor(cell.words) } : undefined}
-                    onMouseMove={cell
-                      ? e => setHeatmapTooltip({
+                    onMouseMove={cell ? e => setHeatmapTooltip({
                         x: e.clientX,
                         y: e.clientY,
                         dateKey: cell.dateKey,
                         words: cell.words,
-                      })
-                      : undefined}
+                      }) : undefined}
                   >
                     {cell?.day}
                   </div>
@@ -6963,7 +6965,7 @@ export default function App() {
               style={{ left: heatmapTooltip.x + 12, top: heatmapTooltip.y + 12 }}
             >
               <strong>{heatmapTooltip.dateKey}</strong>
-              <span>{heatmapTooltip.words.toLocaleString()} {heatmapTooltip.words === 1 ? t("dialogs.app.word") : t("dialogs.app.words")}</span>
+              <span>{formatNumber(heatmapTooltip.words)} {heatmapTooltip.words === 1 ? t("dialogs.app.word") : t("dialogs.app.words")}</span>
             </PopupOverlay>
           )}
         </div>
@@ -6982,7 +6984,7 @@ export default function App() {
       computeChapterWordCount()
       refreshOutlineRows()
       if (saveLabelTimer.current) clearTimeout(saveLabelTimer.current)
-      setSaveLabel('saved')
+      setSaveLabel(t("messages.App.saved"))
       saveLabelTimer.current = setTimeout(() => {
         setSaveLabel('')
         saveLabelTimer.current = null
@@ -7058,8 +7060,8 @@ export default function App() {
         onPickImage={async (entryId, fieldId, previousImagePaths) => {
           if (!projectRef.current) return null
           const selected = await open({
-            title: 'Select image',
-            filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }],
+            title: t("messages.App.select.image"),
+            filters: [{ name: t("messages.App.images"), extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }],
           })
           if (!selected || Array.isArray(selected)) return null
           const imagePath = await copyLoreImage(projectRef.current.path, selected as string, entryId, fieldId)
@@ -7100,6 +7102,8 @@ export default function App() {
   const renderSharedModals = () => (
     <>
 
+
+
       {(openingProject || creatingProject) && (
         <ModalOverlay className="modal-overlay modal-overlay-blocking">
           <div className="modal-box opening-project-modal">
@@ -7109,6 +7113,8 @@ export default function App() {
           </div>
         </ModalOverlay>
       )}
+
+
 
       {showNewProject && !creatingProject && (
         <NewProjectModal
@@ -7120,6 +7126,8 @@ export default function App() {
           onCreate={createProject}
         />
       )}
+
+
 
       {showProjectSettings && project && (
         <ProjectSettingsModal
@@ -7134,8 +7142,8 @@ export default function App() {
           onTabChange={setProjectSettingsTab}
           onPickCoverImage={async () => {
             const selected = await open({
-              title: 'Choose Cover Image',
-              filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
+              title: t("messages.App.choose.cover.image"),
+              filters: [{ name: t("messages.App.images"), extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
             })
             return !selected || Array.isArray(selected) ? null : selected
           }}
@@ -7145,7 +7153,7 @@ export default function App() {
             // a timestamped child directory. The persisted-scope plugin restores
             // this user-granted access after Scrivus restarts.
             const selected = await open({
-              title: 'Choose Backup Folder',
+              title: t("messages.App.choose.backup.folder"),
               directory: true,
               recursive: true,
             })
@@ -7160,7 +7168,7 @@ export default function App() {
               )
               await revealItemInDir(backupRoot)
             } catch (e) {
-              showMessage('Could not open the backup folder: ' + String(e), 'Backup Folder Failed', 'warning')
+              showMessage(t("messages.App.could.not.open.the.backup.folder", { value1: String(String(e)) }), t("messages.App.backup.folder.failed"), 'warning')
             }
           }}
           onCancel={() => setShowProjectSettings(false)}
@@ -7168,13 +7176,15 @@ export default function App() {
         />
       )}
 
+
+
       {showStyles && (
         <StylesModal
           styles={styles}
           activeTab={stylesTab}
           onTabChange={setStylesTab}
           onCancel={() => setShowStyles(false)}
-          overlayLayer={showCompile ? 'compile-settings' : undefined}
+          overlayLayer={showCompile ? "compile-settings" : undefined}
           onApply={local => {
             setStyles(local)
             setProject(prev => prev ? { ...prev, styles: local } : prev)
@@ -7197,17 +7207,23 @@ export default function App() {
         />
       )}
 
+
+
       <ConfirmDeleteModal
         target={confirmDelete}
         onCancel={() => setConfirmDelete(null)}
         onConfirm={permanentlyDelete}
       />
 
+
+
       <ConfirmBinDeleteModal
         target={confirmBinDelete}
         onCancel={() => setConfirmBinDelete(null)}
         onConfirm={id => { deleteNode(id); setConfirmBinDelete(null) }}
       />
+
+
 
       {confirmBulkBinDelete && (
         <ModalOverlay className="modal-overlay">
@@ -7231,6 +7247,8 @@ export default function App() {
           </div>
         </ModalOverlay>
       )}
+
+
 
       {bulkRenameTarget && (
         <ModalOverlay className="modal-overlay">
@@ -7266,6 +7284,8 @@ export default function App() {
         </ModalOverlay>
       )}
 
+
+
       {loreLinkChoice && (
         <PopupOverlay className="lore-link-choice-layer" onMouseDown={() => setLoreLinkChoice(null)}>
           <div
@@ -7297,6 +7317,8 @@ export default function App() {
         </PopupOverlay>
       )}
 
+
+
       {confirmDeleteManuscript && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box modal-danger dialog-size-standard">
@@ -7316,6 +7338,8 @@ export default function App() {
           </div>
         </ModalOverlay>
       )}
+
+
 
       {showExportWorld && (
         <ModalOverlay className="modal-overlay">
@@ -7361,6 +7385,8 @@ export default function App() {
         </ModalOverlay>
       )}
 
+
+
       {pendingReviewChapters && (
         <ModalOverlay className="modal-overlay modal-overlay-top">
           <div className="modal-box dialog-size-standard">
@@ -7387,12 +7413,16 @@ export default function App() {
               ) : (
                 <>
 
+
+
                 <button
                   className="welcome-btn"
                   onClick={() => setPendingReviewChapters(null)}
                 >
                   {t("dialogs.app.cancel")}
                 </button>
+
+
 
                 <button
                   className="welcome-btn"
@@ -7401,12 +7431,16 @@ export default function App() {
                   {t("dialogs.app.create")}
                 </button>
 
+
+
                 </>
               )}
             </div>
           </div>
         </ModalOverlay>
       )}
+
+
 
       {worldImportBundle && (
         <ModalOverlay className="modal-overlay">
@@ -7458,11 +7492,15 @@ export default function App() {
         </ModalOverlay>
       )}
 
+
+
       <AppMessageModal
         message={appMessage}
         onClose={() => setAppMessage(null)}
         aboveCompile={showCompile}
       />
+
+
 
       <ProjectRecoveryModal
         target={projectRecovery}
@@ -7470,6 +7508,8 @@ export default function App() {
         onOpenBackupFolder={openRecoveryBackupFolder}
         onDismiss={() => setProjectRecovery(null)}
       />
+
+
 
       <AboutModal
         open={showAbout}
@@ -7481,6 +7521,8 @@ export default function App() {
         onClose={() => setShowAbout(false)}
         onOpenGithub={() => openUrl(SCRIVUS_GITHUB_URL)}
       />
+
+
 
       {showPreferences && (
         <PreferencesModal
@@ -7501,7 +7543,11 @@ export default function App() {
         />
       )}
 
+
+
       {showGoalModal && <GoalModal />}
+
+
 
       <RestoreBackupModal
         open={restoreBackupOpen}
@@ -7512,12 +7558,16 @@ export default function App() {
         onRestore={restoreSelectedBackup}
       />
 
+
+
       <ConfirmEmptyTrashModal
         open={confirmEmptyTrash}
         trashItems={trashItems}
         onCancel={() => setConfirmEmptyTrash(false)}
         onConfirm={() => { emptyTrash(); setConfirmEmptyTrash(false) }}
       />
+
+
 
       {confirmDeleteTab !== null && (
         <ConfirmDeleteTabModal
@@ -7527,7 +7577,11 @@ export default function App() {
         />
       )}
 
+
+
       {!floating.current('lorebook') && Object.entries(loreModals).map(([name, modal]) => <Fragment key={name}>{modal}</Fragment>)}
+
+
 
       {showCompile && (
         <CompileModal
@@ -7560,6 +7614,8 @@ export default function App() {
         />
       )}
 
+
+
     </>
   )
 
@@ -7570,7 +7626,7 @@ export default function App() {
   if (!startupLoaded) {
     return (
       <div id="app" className="app-startup" aria-label={t('navigation.welcome.loading')}>
-        <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
+        <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt={t("ui.app.scrivus")} />
         {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
         <OverlayHost />
       </div>
@@ -7582,13 +7638,13 @@ export default function App() {
       <div id="app" className="app-welcome">
         <div id="menubar">
           <MenuBarMenus />
-          <span className="project-title">Scrivus</span>
+          <span className="project-title">{t("ui.app.scrivus")}</span>
           <ThemeMenu />
         </div>
         {renderSharedModals()}
 
         <div className="welcome-scroll">
-          <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
+          <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt={t("ui.app.scrivus")} />
           <p className="welcome-label">{t('navigation.welcome.noProject')}</p>
           <div className={`welcome-action-stack${recentProjects.length ? ' welcome-actions-spaced' : ''}`}>
             <div className="welcome-actions">
@@ -8123,7 +8179,7 @@ export default function App() {
         <DraftDiffModal
           tabs={sceneTabs.map((tab, index) =>
             index === activeTabIndex ? { ...tab, content: bodyHtmlRef.current } : tab)}
-          sceneTitle={(findNode(tree, activeId) as DocNode | null)?.title ?? 'Scene'}
+          sceneTitle={(findNode(tree, activeId) as DocNode | null)?.title ?? t('common.scene')}
           leftIndex={draftDiff.left}
           rightIndex={draftDiff.right}
           onLeftIndexChange={index => setDraftDiff(current => current ? { ...current, left: index } : current)}

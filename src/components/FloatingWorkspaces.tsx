@@ -1,3 +1,5 @@
+import { t } from '../localization'
+import { workspaceLabel } from '../navigationLabels'
 import { OverlayHost, ModalOverlay } from './Overlay'
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactElement } from 'react'
@@ -13,7 +15,7 @@ import { LoreEntryEditorModal, LoreTemplateEditorModal } from './LoreEditorModal
 import { LorePresenceModal } from './LorePresenceModal'
 import { GradientOverlay } from './GradientOverlay'
 
-const titles = { lorebook: 'Lore', mindmap: 'Canvas', atlas: 'Atlas' }
+const titles = { lorebook: true, mindmap: true, atlas: true }
 export type FloatingWorkspace = keyof typeof titles
 
 export function isFloatingWorkspace(value: string): value is FloatingWorkspace {
@@ -93,7 +95,7 @@ export function useFloatingWorkspaces(projectPath: string | null, reportError: (
     const label = `workspace-${id}-${crypto.randomUUID()}`
     const window = new WebviewWindow(label, {
       url: `index.html?workspace=${id}&session=${label}`,
-      title: `${titles[id]} — Scrivus`,
+      title: t('floating.title', { workspace: workspaceLabel(id) }),
       width: 1050,
       height: 720,
       minWidth: 640,
@@ -297,16 +299,16 @@ export function FloatingWorkspaceWindow({ session }: { session: string }) {
             Object.assign(viewProps, { [pendingEdit.prop]: pendingEdit.value })
           }
           return createElement(components[name] as ComponentType<Props>, { ...viewProps, ...callbacks })
-        }) : <p role="status">Loading workspace…</p>}
+        }) : <p role="status">{t("ui.floating.loading.workspace")}</p>}
       </div>
       {snapshot && snapshot.tintIntensity > 0 && (
         <GradientOverlay animated={snapshot.tintAnimated} intensity={snapshot.tintIntensity} />
       )}
       {error && (
         <ModalOverlay className="modal-overlay">
-          <div className="modal-box" role="alertdialog" aria-label="Workspace action failed">
+          <div className="modal-box" role="alertdialog" aria-label={t("ui.floating.workspace.action.failed")}>
             <p>{error}</p>
-            <button type="button" onClick={() => setError('')}>Close</button>
+            <button type="button" onClick={() => setError('')}>{t("ui.floating.close")}</button>
           </div>
         </ModalOverlay>
       )}

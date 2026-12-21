@@ -4,6 +4,9 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Completed app-owned UI text extraction for the remaining workspaces, status/progress messages, native-picker labels, generated feedback, and error messages. English remains the default; user content, stored identifiers, and document conventions retain their existing values.
+- Developer: Added source-wide localization/placeholder coverage guards and workspace regression comparisons. Centralized UI number/date formatting, added plural-category fallback support, and removed unused catalog entries.
+
 - Changed: Localized navigation menus, welcome/update-indicator text, workspace switching and float/dock hints, command-palette controls/details, quick-theme labels, and shared view/minimap/image controls. Workspace names share one label mapping; IDs, shortcuts, and actions are unchanged. English remains the default.
 
 - Changed: Localized Draft Comparison, Word Cloud, Lore Presence, and Atlas import/replace/delete dialog text, tooltips, accessibility labels, and plural summaries in the English catalog. English remains the default; user-authored text and stored identifiers are preserved.

@@ -1,3 +1,4 @@
+import { t, richText, formatDate } from '../localization'
 import { PanelFrame, PanelHeader, PanelHeaderActions, ToolbarFrame } from './PanelFrame'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import { escapeAttr } from '../text'
@@ -208,7 +209,7 @@ export function RevisionView({
     return (
       <div id="revision-empty">
         <i className="ti ti-message-circle" aria-hidden="true" />
-        <p>Select a scene from the binder to review</p>
+        <p>{t("ui.revision.select.a.scene.from.the.binder.to.review")}</p>
       </div>
     )
   }
@@ -224,8 +225,8 @@ export function RevisionView({
                 className="scene-nav-btn"
                 disabled={!canSelectPreviousScene}
                 onClick={onSelectPreviousScene}
-                title="Previous scene"
-                aria-label="Previous scene"
+                title={t("ui.revision.previous.scene")}
+                aria-label={t("ui.revision.previous.scene")}
               >
                 <i className="ti ti-chevron-left" aria-hidden="true" />
               </button>
@@ -234,8 +235,8 @@ export function RevisionView({
                 className="scene-nav-btn"
                 disabled={!canSelectNextScene}
                 onClick={onSelectNextScene}
-                title="Next scene"
-                aria-label="Next scene"
+                title={t("ui.revision.next.scene")}
+                aria-label={t("ui.revision.next.scene")}
               >
                 <i className="ti ti-chevron-right" aria-hidden="true" />
               </button>
@@ -249,7 +250,7 @@ export function RevisionView({
                   className={`revision-tab${index === activeTabIndex ? ' active' : ''}${commentCount > 0 ? ' has-comments' : ''}`}
                   aria-current={index === activeTabIndex ? 'page' : undefined}
                   onClick={() => onSwitchTab(index)}
-                  title={commentCount > 0 ? `${tab.name} - ${commentLabel}` : tab.name}
+                  title={commentCount > 0 ? t("messages.RevisionView.message.2", { value1: String(tab.name), value2: String(commentLabel) }) : tab.name}
                 >
                   <span className="revision-tab-label">{tab.name}</span>
                   {commentCount > 0 && (
@@ -262,7 +263,7 @@ export function RevisionView({
             })}
           </div>
         )}
-        <ToolbarFrame className="revision-reading-toolbar"><span><i className="ti ti-message-circle" aria-hidden="true" /> Review</span><span>Select text to add a comment <span aria-hidden="true">·</span> Read-only manuscript</span></ToolbarFrame>
+        <ToolbarFrame className="revision-reading-toolbar"><span>{richText("ui.revision.review", { part1: (<i className="ti ti-message-circle" aria-hidden="true" />) })}</span><span>{richText("ui.revision.select.text.to.add.a.comment.read.only.manuscript", { part1: (<span aria-hidden="true">·</span>) })}</span></ToolbarFrame>
         <DocumentTitleBar title={titleBarText} bookmarked={bookmarked} />
         <div data-layout-layer="writing" className="revision-text-viewport">
         <div id="revision-scroll" ref={scrollRef}>
@@ -331,22 +332,25 @@ export function RevisionCommentsPane({
       <PanelHeader id="revision-comments-header">
         <PanelHeaderActions>
           {!commentsOpen && (
-            <button disabled={commentsLocked} title={commentsLocked ? 'Comments unavailable at this window width' : 'Expand comments'} onClick={() => { if (!commentsLocked) setCommentsOpen(true) }}>
+            <button disabled={commentsLocked} title={commentsLocked ? t("messages.RevisionView.comments.unavailable.at.this.window.width") : t("messages.RevisionView.expand.comments")} onClick={() => { if (!commentsLocked) setCommentsOpen(true) }}>
               <i className="ti ti-chevrons-left" aria-hidden="true" />
             </button>
           )}
           {commentsOpen && (
             <>
-              <button title="Collapse comments" onClick={() => setCommentsOpen(false)}>
+
+              <button title={t("ui.revision.collapse.comments")} onClick={() => setCommentsOpen(false)}>
                 <i className="ti ti-chevrons-right" aria-hidden="true" />
               </button>
+
               <div className="sidebar-sep" />
+
             </>
           )}
         </PanelHeaderActions>
         {commentsOpen && (
           <div className="revision-comments-title">
-            <span>Comments</span>
+            <span>{t("ui.revision.comments")}</span>
             {activeComments.filter(c => !c.resolved).length > 0 && (
               <span className="revision-comments-count">
                 {activeComments.filter(c => !c.resolved).length}
@@ -356,22 +360,20 @@ export function RevisionCommentsPane({
         )}
       </PanelHeader>
 
-      {commentsOpen && <div className="revision-comment-filters" role="group" aria-label="Filter comments">
-        {([['all', 'All', activeComments.length], ['open', 'Open', openCount], ['resolved', 'Resolved', resolvedCount]] as const).map(([filter, label, count]) => <button key={filter} type="button" aria-pressed={commentFilter === filter} onClick={() => setCommentFilter(filter)}>{label}<span>{count}</span></button>)}
+      {commentsOpen && <div className="revision-comment-filters" role="group" aria-label={t("ui.revision.filter.comments")}>
+        {([['all', t("messages.RevisionView.all"), activeComments.length], ['open', t("messages.RevisionView.open"), openCount], ['resolved', t("messages.RevisionView.resolved"), resolvedCount]] as const).map(([filter, label, count]) => <button key={filter} type="button" aria-pressed={commentFilter === filter} onClick={() => setCommentFilter(filter)}>{label}<span>{count}</span></button>)}
       </div>}
       {commentsOpen && <div id="revision-comments-list">
         {pendingComment && (
           <div className="revision-comment revision-comment--pending">
             <div className="revision-comment-quote">
               <i className="ti ti-quote" aria-hidden="true" />
-              {pendingComment.quote.length > 120
-                ? pendingComment.quote.slice(0, 120) + '...'
-                : pendingComment.quote}
+              {pendingComment.quote.length > 120 ? pendingComment.quote.slice(0, 120) + '...' : pendingComment.quote}
             </div>
             <textarea
               className="revision-comment-input"
-              aria-label="New comment"
-              placeholder="Add a comment..."
+              aria-label={t("ui.revision.new.comment")}
+              placeholder={t("ui.revision.add.a.comment")}
               value={draftText}
               autoFocus
               onChange={e => onDraftTextChange(e.target.value)}
@@ -393,7 +395,7 @@ export function RevisionCommentsPane({
                   onCancelPendingComment(stripped)
                 }}
               >
-                Cancel
+                {t("ui.revision.cancel")}
               </button>
               <button
                 className="revision-btn"
@@ -402,7 +404,7 @@ export function RevisionCommentsPane({
                   if (draftText.trim()) onAddComment(pendingComment.quote, draftText.trim())
                 }}
               >
-                Comment
+                {t("ui.revision.comment")}
               </button>
             </div>
           </div>
@@ -411,19 +413,19 @@ export function RevisionCommentsPane({
         {activeComments.length === 0 && !pendingComment && (
           <div className="revision-comments-empty">
             <i className="ti ti-message-circle-off" aria-hidden="true" />
-            <p>No comments yet</p>
-            <p className="revision-comments-empty-hint">Select text to add one</p>
+            <p>{t("ui.revision.no.comments.yet")}</p>
+            <p className="revision-comments-empty-hint">{t("ui.revision.select.text.to.add.one")}</p>
           </div>
         )}
 
-        {activeComments.length > 0 && visibleComments.length === 0 && <div className="revision-comments-empty"><p>No {commentFilter === 'resolved' ? 'resolved' : 'open'} comments</p></div>}
+        {activeComments.length > 0 && visibleComments.length === 0 && <div className="revision-comments-empty"><p>{richText("ui.revision.no.comments", { part1: (commentFilter === 'resolved' ? t("ui.revision.resolved") : t("ui.revision.open")) })}</p></div>}
         {visibleComments.map(c => (
           <div
             key={c.id}
             className={`revision-comment${activeCommentId === c.id ? ' revision-comment--active' : ''}${c.resolved ? ' revision-comment--resolved' : ''}`}
             tabIndex={0}
             role="group"
-            aria-label={`${c.resolved ? 'Resolved comment' : 'Open comment'}: ${c.text}`}
+            aria-label={t("messages.RevisionView.message.3", { value1: String(c.resolved ? t("phrases.RevisionView.resolved.comment") : t("phrases.RevisionView.open.comment")), value2: String(c.text) })}
             onKeyDown={event => {
               if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
               event.preventDefault()
@@ -440,12 +442,12 @@ export function RevisionCommentsPane({
           >
             <div className="revision-comment-meta">
               <span className="revision-comment-date">
-                {new Date(c.createdAt).toLocaleDateString(undefined, {
+                {formatDate(new Date(c.createdAt), {
                   month: 'short', day: 'numeric',
                 })}
               </span>
               {c.reviewReviewerName && <span className="revision-comment-reviewer">{c.reviewReviewerName}</span>}
-              {c.unanchored && <span className="revision-comment-unanchored">Unanchored</span>}
+              {c.unanchored && <span className="revision-comment-unanchored">{t("ui.revision.unanchored")}</span>}
             </div>
             {(c.reviewChapterTitle || c.reviewSceneTitle) && (
               <div className="revision-comment-context">
@@ -465,14 +467,14 @@ export function RevisionCommentsPane({
                   className="revision-btn revision-btn--ghost revision-btn--sm"
                   onClick={e => { e.stopPropagation(); onResolveComment(c.id) }}
                 >
-                  <i className="ti ti-check" /> Resolve
+                  {richText("ui.revision.resolve", { part1: (<i className="ti ti-check" />) })}
                 </button>
               ) : (
                 <button
                   className="revision-btn revision-btn--ghost revision-btn--sm"
                   onClick={e => { e.stopPropagation(); onUnresolveComment(c.id) }}
                 >
-                  <i className="ti ti-arrow-back-up" /> Unresolve
+                  {richText("ui.revision.unresolve", { part1: (<i className="ti ti-arrow-back-up" />) })}
                 </button>
               )}
               <button

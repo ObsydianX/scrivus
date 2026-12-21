@@ -285,7 +285,7 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
             variables={settings.variables}
             requireBraces={false}
             placeholder={t("dialogs.variables.number.or.expression")}
-            ariaLabel="New variable value or expression"
+            ariaLabel={t("messages.ProjectVariablesPanel.new.variable.value.or.expression")}
             onEnter={addVariable}
           />
           <select className="modal-select" value={variableCategoryId} onChange={event => setVariableCategoryId(event.target.value)}><option value="" disabled>{t("dialogs.variables.select.category")}</option>{settings.variableCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
@@ -316,10 +316,10 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
                         categories={settings.variableCategories}
                         variables={settings.variables}
                         requireBraces={false}
-                        ariaLabel={`${name} value or expression`}
+                        ariaLabel={t("messages.ProjectVariablesPanel.value.or.expression", { value1: String(name) })}
                       />
                     </span>
-                    <span className="project-variables-resolved">{resolved === null ? <><i className="ti ti-alert-triangle" />  invalid</> : resolved}</span>
+                    <span className="project-variables-resolved">{resolved === null ? <><i className="ti ti-alert-triangle" />  {t('editor.invalidExpression')}</> : resolved}</span>
                     {selected && (
                       <div className="project-variables-row-detail" onClick={event => event.stopPropagation()}>
                         <label className="project-variables-row-category">

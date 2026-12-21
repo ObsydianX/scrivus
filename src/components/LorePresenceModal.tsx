@@ -1,4 +1,4 @@
-import { t, richText } from '../localization'
+import { t, richText, formatNumber } from '../localization'
 import { ModalOverlay } from './Overlay'
 import { useEffect, useMemo, useState } from 'react'
 import type { LoreBacklink } from '../loreBacklinks'
@@ -147,7 +147,7 @@ export function LorePresenceModal({
                 const rowMax = Math.max(...row.cells.map(cell => cell.mentions), 1)
                 return (
                   <div key={row.entryId} className="lore-presence-row">
-                    <span className="lore-presence-name" title={t('dialogs.lorePresence.totalMentions', { name: row.name, count: row.totalMentions, amount: row.totalMentions.toLocaleString() })}>
+                    <span className="lore-presence-name" title={t('dialogs.lorePresence.totalMentions', { name: row.name, count: row.totalMentions, amount: formatNumber(row.totalMentions) })}>
                       {row.name}
                     </span>
                     <div className="lore-presence-cells">
@@ -168,7 +168,7 @@ export function LorePresenceModal({
                               type="button"
                               className="lore-presence-dot"
                               style={{ width: 5 + Math.round((cell.mentions / rowMax) * 6) * 2, height: 5 + Math.round((cell.mentions / rowMax) * 6) * 2 }}
-                              title={t(cell.sceneCount === 1 ? 'dialogs.lorePresence.oneScene' : 'dialogs.lorePresence.manyScenes', { name: row.name, chapter: chapters[columnIndex].label, count: cell.mentions, amount: cell.mentions.toLocaleString(), scenes: cell.sceneCount })}
+                              title={t(cell.sceneCount === 1 ? 'dialogs.lorePresence.oneScene' : 'dialogs.lorePresence.manyScenes', { name: row.name, chapter: chapters[columnIndex].label, count: cell.mentions, amount: formatNumber(cell.mentions), scenes: cell.sceneCount })}
                               onClick={() => {
                                 if (cell.firstSceneId === null) return
                                 onClose()
@@ -188,7 +188,7 @@ export function LorePresenceModal({
 
         <div className="modal-footer lore-presence-footer">
           <span className="lore-presence-footnote">
-            {unmentionedCount > 0 && category ? t('dialogs.lorePresence.unmentioned', { count: unmentionedCount, amount: unmentionedCount.toLocaleString(), category: category.name }) : ''}
+            {unmentionedCount > 0 && category ? t('dialogs.lorePresence.unmentioned', { count: unmentionedCount, amount: formatNumber(unmentionedCount), category: category.name }) : ''}
           </span>
           <button className="modal-btn" onClick={onClose}>{t("dialogs.lorePresence.close")}</button>
         </div>

@@ -170,8 +170,8 @@ export function CompileModal({
     headingWeight: isProofPreview || isEpubPreview ? 700 : isShunnPreview ? 400 : projectStyles.chapter.bold ? 700 : 400,
     headingStyle: (isProofPreview || isShunnPreview || isEpubPreview ? 'normal' : projectStyles.chapter.italic ? 'italic' : 'normal') as 'normal' | 'italic',
     headingAlign: (isProofPreview || isShunnPreview || isEpubPreview ? 'center' : 'left') as 'center' | 'left',
-    chapterText: isProofPreview ? '## CHAPTER ONE ##' : 'Chapter One',
-    sceneText: isProofPreview ? '# SCENE ONE #' : 'Scene One',
+    chapterText: isProofPreview ? t("remaining.CompileModal.chapter.one") : t("remaining.CompileModal.chapter.one.2"),
+    sceneText: isProofPreview ? t("remaining.CompileModal.scene.one") : t("remaining.CompileModal.scene.one.2"),
     bodyFont: isProofPreview ? 'Courier New, Courier, monospace'
       : isShunnPreview ? '"Times New Roman", Times, serif'
         : isEpubPreview ? 'Georgia, serif' : projectStyles.body.font,

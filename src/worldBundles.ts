@@ -1,3 +1,4 @@
+import { t } from './localization'
 import JSZip from 'jszip'
 import { exists, mkdir, readFile, writeFile } from '@tauri-apps/plugin-fs'
 import { join } from '@tauri-apps/api/path'
@@ -133,10 +134,10 @@ async function readJsonFile<T>(zip: JSZip, path: string | undefined): Promise<T 
 export async function loadWorldBundle(bytes: Uint8Array): Promise<LoadedWorldBundle> {
   const zip = await JSZip.loadAsync(bytes)
   const manifestFile = zip.file(MANIFEST_PATH)
-  if (!manifestFile) throw new Error('This is not a Scrivus world bundle.')
+  if (!manifestFile) throw new Error(t("messages.worldBundles.this.is.not.a.scrivus.world.bundle"))
   const manifest = JSON.parse(await manifestFile.async('string')) as WorldBundleManifest
   if (manifest.kind !== 'scrivusworld' || manifest.version !== 1) {
-    throw new Error('Unsupported Scrivus world bundle format.')
+    throw new Error(t("messages.worldBundles.unsupported.scrivus.world.bundle.format"))
   }
 
   const data: WorldBundleData = {

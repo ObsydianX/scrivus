@@ -1,4 +1,5 @@
 import type { OutlineRow, TreeNode } from './types'
+import { t } from './localization'
 import { normalizeSceneMetadata } from './constants'
 
 export type FolderProgress = { scenes: number; complete: number; needsWork: number; words: number; completeWords: number }
@@ -27,8 +28,7 @@ export function getFolderProgressDisplay(progress: FolderProgress) {
   const done = progress.scenes > 0 && progress.complete === progress.scenes
   const ratio = progress.words > 0 ? progress.completeWords / progress.words : progress.scenes > 0 ? progress.complete / progress.scenes : 0
   const fill = !done && ratio >= 1 ? .95 : ratio
-  const basis = progress.words > 0 ? 'words' : 'scenes'
-  const label = progress.scenes === 0 ? 'No scenes' :     `${Math.round(ratio * 100)}% of ${basis} complete · ${progress.complete} of ${progress.scenes} scenes complete · ${progress.needsWork} needs work`
+  const label = progress.scenes === 0 ? t('progress.noScenes') : t(progress.words > 0 ? 'progress.words' : 'progress.scenes', { percent: Math.round(ratio * 100), complete: progress.complete, scenes: progress.scenes, needsWork: progress.needsWork })
   return { done, fill, label }
 }
 

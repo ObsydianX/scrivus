@@ -1,3 +1,4 @@
+import { t } from '../localization'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { PopupOverlay } from './Overlay'
 import type { Editor } from '@tiptap/react'
@@ -38,7 +39,7 @@ export function getVariableCompletion(
       .map(name => {
         const qualifiedName = `${category.name}:${name}`
         const resolved = evaluateProjectExpression(qualifiedName, variables)
-        return { label: name, detail: category.name, insertText: qualifiedName, resolved: resolved === null ? 'invalid' : String(resolved) }
+        return { label: name, detail: category.name, insertText: qualifiedName, resolved: resolved === null ? t('editor.invalidExpression') : String(resolved) }
       })
     if (!suggestions.length) return null
     if (prefix && suggestions.length === 1 && suggestions[0].label.toLowerCase() === prefix) return null
@@ -54,7 +55,7 @@ export function getVariableCompletion(
   const prefix = categoryMatch[1].toLowerCase()
   const suggestions = categories
     .filter(category => category.name.toLowerCase().startsWith(prefix))
-    .map(category => ({ label: category.name, detail: 'Category', insertText: `${category.name}:` }))
+    .map(category => ({ label: category.name, detail: t('editor.variableCategory'), insertText: `${category.name}:` }))
   if (!suggestions.length) return null
   const afterCursor = text.slice(cursor)
   const existingSuffix = afterCursor.match(/^[A-Za-z0-9_]*/)?.[0] ?? ''

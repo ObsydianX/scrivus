@@ -1,5 +1,5 @@
-import { WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { t } from '../localization'
+import { WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay } from './Overlay'
 import { PanelFrame, ToolbarFrame } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -24,24 +24,24 @@ const NODE_META_HEIGHT = 22
 const NODE_BOTTOM_PADDING = 10
 
 const NODE_KINDS: { value: MindMapNodeKind; label: string; icon: string }[] = [
-  { value: 'idea', label: 'Idea', icon: 'ti-bulb' },
-  { value: 'scene', label: 'Scene', icon: 'ti-file-text' },
-  { value: 'character', label: 'Character', icon: 'ti-user' },
-  { value: 'location', label: 'Location', icon: 'ti-map-2' },
-  { value: 'note', label: 'Note', icon: 'ti-notes' },
+  { value: 'idea', label: t("messages.MindMapView.idea"), icon: 'ti-bulb' },
+  { value: 'scene', label: t("messages.MindMapView.scene"), icon: 'ti-file-text' },
+  { value: 'character', label: t("messages.MindMapView.character"), icon: 'ti-user' },
+  { value: 'location', label: t("messages.MindMapView.location"), icon: 'ti-map-2' },
+  { value: 'note', label: t("messages.MindMapView.note"), icon: 'ti-notes' },
 ]
 
 const NODE_COLORS: { value: MindMapNodeColor; label: string }[] = [
-  { value: 'default', label: 'Default' },
-  { value: 'blue', label: 'Blue' },
-  { value: 'green', label: 'Green' },
-  { value: 'rose', label: 'Rose' },
-  { value: 'gold', label: 'Gold' },
-  { value: 'violet', label: 'Violet' },
-  { value: 'cyan', label: 'Cyan' },
-  { value: 'orange', label: 'Orange' },
-  { value: 'red', label: 'Red' },
-  { value: 'slate', label: 'Slate' },
+  { value: 'default', label: t("messages.MindMapView.default") },
+  { value: 'blue', label: t("messages.MindMapView.blue") },
+  { value: 'green', label: t("messages.MindMapView.green") },
+  { value: 'rose', label: t("messages.MindMapView.rose") },
+  { value: 'gold', label: t("messages.MindMapView.gold") },
+  { value: 'violet', label: t("messages.MindMapView.violet") },
+  { value: 'cyan', label: t("messages.MindMapView.cyan") },
+  { value: 'orange', label: t("messages.MindMapView.orange") },
+  { value: 'red', label: t("messages.MindMapView.red") },
+  { value: 'slate', label: t("messages.MindMapView.slate") },
 ]
 
 type MindMapViewProps = {
@@ -611,47 +611,52 @@ export function MindMapView({
   return (
     <div data-layout-layer="writing" id="mindmap-view">
       <ToolbarFrame id="mindmap-toolbar">
-        <div className="mindmap-toolbar-group canvas-tool-dock" role="toolbar" aria-label="Canvas tools">
-          <button className="mindmap-tool-btn mindmap-tool-btn-primary" onClick={addNode} title="Add node">
+        <div className="mindmap-toolbar-group canvas-tool-dock" role="toolbar" aria-label={t("ui.canvas.canvas.tools")}>
+          <button className="mindmap-tool-btn mindmap-tool-btn-primary" onClick={addNode} title={t("ui.canvas.add.node")}>
             <i className="ti ti-plus" aria-hidden="true" />
-            <span>Node</span>
+            <span>{t("ui.canvas.node")}</span>
           </button>
-          <button className="mindmap-tool-btn" onClick={deleteSelection} disabled={!selectedNodeId && !selectedEdgeId && !selectedRoutePoint} title="Delete selected">
+          <button className="mindmap-tool-btn" onClick={deleteSelection} disabled={!selectedNodeId && !selectedEdgeId && !selectedRoutePoint} title={t("ui.canvas.delete.selected")}>
             <i className="ti ti-trash" aria-hidden="true" />
           </button>
-          <button className="mindmap-tool-btn" onClick={duplicateSelectedNode} disabled={!selectedNode} title="Duplicate selected node">
+          <button className="mindmap-tool-btn" onClick={duplicateSelectedNode} disabled={!selectedNode} title={t("ui.canvas.duplicate.selected.node")}>
             <i className="ti ti-copy" aria-hidden="true" />
           </button>
         </div>
 
-        <PanelFrame variant="properties" className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label="Selection properties">
+        <PanelFrame variant="properties" className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label={t("ui.canvas.selection.properties")}>
           {selectedNode ? (
             <>
-              <WorkspaceField label="Kind" className="mindmap-field mindmap-field-short">
+
+              <WorkspaceField label={t("ui.canvas.kind")} className="mindmap-field mindmap-field-short">
                 <select value={selectedNode.kind} onChange={event => updateNode(selectedNode.id, { kind: event.target.value as MindMapNodeKind })}>
                   {NODE_KINDS.map(kind => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
                 </select>
               </WorkspaceField>
-              <WorkspaceField label="Color" className="mindmap-field mindmap-field-short">
+
+              <WorkspaceField label={t("ui.canvas.color")} className="mindmap-field mindmap-field-short">
                 <select value={selectedNode.color} onChange={event => updateNode(selectedNode.id, { color: event.target.value as MindMapNodeColor })}>
                   {NODE_COLORS.map(color => <option key={color.value} value={color.value}>{getColorLabel(color.value)}</option>)}
                 </select>
               </WorkspaceField>
-              <WorkspaceField label="Label" className="mindmap-field mindmap-field-color-label">
+
+              <WorkspaceField label={t("ui.canvas.label")} className="mindmap-field mindmap-field-color-label">
                 <input
                   value={map.colorLabels?.[selectedNode.color] ?? ''}
                   placeholder={getDefaultColorLabel(selectedNode.color)}
                   onChange={event => updateColorLabel(selectedNode.color, event.target.value)}
                 />
               </WorkspaceField>
-              <WorkspaceField label="Title" className="mindmap-field mindmap-field-title">
+
+              <WorkspaceField label={t("ui.canvas.title")} className="mindmap-field mindmap-field-title">
                 <input
                   value={selectedNode.title ?? ''}
-                  placeholder="Node title"
+                  placeholder={t("ui.canvas.node.title")}
                   onChange={event => updateNode(selectedNode.id, { title: event.target.value })}
                 />
               </WorkspaceField>
-              <WorkspaceField label="Scene" className="mindmap-field">
+
+              <WorkspaceField label={t("ui.canvas.scene")} className="mindmap-field">
                 <select
                   value={selectedNode.linkedSceneId ?? ''}
                   onChange={event => updateNode(selectedNode.id, {
@@ -659,39 +664,42 @@ export function MindMapView({
                     kind: event.target.value ? 'scene' : selectedNode.kind,
                   })}
                 >
-                  <option value="">Unlinked</option>
+                  <option value="">{t("ui.canvas.unlinked")}</option>
                   {scenes.map(scene => <option key={scene.id} value={scene.id}>{getSceneLabel(scene)}</option>)}
                 </select>
               </WorkspaceField>
-              <button className="mindmap-tool-btn" onClick={() => connectNode(selectedNode.id)} title="Connect selected node">
+
+              <button className="mindmap-tool-btn" onClick={() => connectNode(selectedNode.id)} title={t("ui.canvas.connect.selected.node")}>
                 <i className="ti ti-route" aria-hidden="true" />
-                <span>{connectionStartId === selectedNode.id ? 'Pick target' : 'Connect'}</span>
+                <span>{connectionStartId === selectedNode.id ? t("ui.canvas.pick.target") : t("ui.canvas.connect")}</span>
               </button>
+
               {selectedNode.linkedSceneId ? (
-                <button className="mindmap-tool-btn" onClick={() => onOpenScene(selectedNode.linkedSceneId!)} title="Open linked scene">
+                <button className="mindmap-tool-btn" onClick={() => onOpenScene(selectedNode.linkedSceneId!)} title={t("ui.canvas.open.linked.scene")}>
                   <i className="ti ti-external-link" aria-hidden="true" />
-                  <span>Open</span>
+                  <span>{t("ui.canvas.open")}</span>
                 </button>
               ) : (
-                <button className="mindmap-tool-btn" onClick={createScene} title="Create scene from node">
+                <button className="mindmap-tool-btn" onClick={createScene} title={t("ui.canvas.create.scene.from.node")}>
                   <i className="ti ti-file-plus" aria-hidden="true" />
-                  <span>Create Scene</span>
+                  <span>{t("ui.canvas.create.scene")}</span>
                 </button>
               )}
+
             </>
           ) : selectedEdge ? (
             <input
-              aria-label="Connection label"
+              aria-label={t("ui.canvas.connection.label")}
               className="mindmap-edge-label-input"
               value={selectedEdge.label ?? ''}
-              placeholder="Connection label"
+              placeholder={t("ui.canvas.connection.label")}
               onChange={event => updateMap({
                 ...map,
                 edges: map.edges.map(edge => edge.id === selectedEdge.id ? { ...edge, label: event.target.value } : edge),
               })}
             />
           ) : (
-            <span className="mindmap-toolbar-hint">Drag the canvas to pan. Select a node to link it to a scene or connect it to another node.</span>
+            <span className="mindmap-toolbar-hint">{t("ui.canvas.drag.the.canvas.to.pan.select.a.node.to")}</span>
           )}
         </PanelFrame>
       </ToolbarFrame>
@@ -709,14 +717,14 @@ export function MindMapView({
         {map.nodes.length === 0 && (
           <div className="mindmap-empty">
             <i className="ti ti-git-fork" aria-hidden="true" />
-            <p>No mind map nodes yet</p>
+            <p>{t("ui.canvas.no.mind.map.nodes.yet")}</p>
             <button className="mindmap-tool-btn mindmap-tool-btn-primary" onClick={addNode}>
               <i className="ti ti-plus" aria-hidden="true" />
-              <span>Add first node</span>
+              <span>{t("ui.canvas.add.first.node")}</span>
             </button>
           </div>
         )}
-        <div className="mindmap-color-legend" aria-label="Canvas color legend">
+        <div className="mindmap-color-legend" aria-label={t("ui.canvas.canvas.color.legend")}>
           {usedColors.map(color => (
             <div key={color.value} className="mindmap-color-legend-item">
               <span className={`mindmap-color-swatch mindmap-color-swatch-${color.value}`} aria-hidden="true" />
@@ -737,7 +745,7 @@ export function MindMapView({
         >
           <g className="mindmap-grid">
             <pattern id="mindmap-grid-pattern" width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
-              <path d={`M ${GRID_SIZE} 0 L 0 0 0 ${GRID_SIZE}`} />
+              <path d={("M " + (String(GRID_SIZE)) + " 0 L 0 0 0 " + (String(GRID_SIZE)) + "")} />
             </pattern>
             <rect x={viewX} y={viewY} width={viewWidth} height={viewHeight} />
           </g>
@@ -850,8 +858,8 @@ export function MindMapView({
                     <textarea
                       className="mindmap-node-title"
                       value={node.title ?? ''}
-                      placeholder="Add title…"
-                      aria-label="Mind map node title"
+                      placeholder={t("ui.canvas.add.title")}
+                      aria-label={t("ui.canvas.mind.map.node.title")}
                       onPointerDown={event => {
                         event.stopPropagation()
                         setSelectedNodeId(node.id)
@@ -865,8 +873,8 @@ export function MindMapView({
                     <textarea
                       className={`mindmap-node-text${layout.hasTitle ? '' : ' mindmap-node-text-primary'}`}
                       value={node.text}
-                      placeholder="Notes"
-                      aria-label="Mind map node notes"
+                      placeholder={t("ui.canvas.notes")}
+                      aria-label={t("ui.canvas.mind.map.node.notes")}
                       onPointerDown={event => {
                         event.stopPropagation()
                         setSelectedNodeId(node.id)
@@ -879,14 +887,14 @@ export function MindMapView({
                   <foreignObject className="mindmap-node-meta-foreign" x="12" y={layout.metaY} width="116" height={NODE_META_HEIGHT}>
                     <div className="mindmap-node-meta">
                       <i className={`ti ${kind.icon}`} aria-hidden="true" />
-                      <span title={linkedScene ? getSceneLabel(linkedScene) : kind.label}>{linkedScene ? node.kind === 'scene' ? linkedScene.title : `${kind.label} · ${linkedScene.title}` : kind.label}</span>
+                      <span title={linkedScene ? getSceneLabel(linkedScene) : kind.label}>{linkedScene ? node.kind === 'scene' ? linkedScene.title : t("ui.canvas.message", { value1: (kind.label), value2: (linkedScene.title) }) : kind.label}</span>
                     </div>
                   </foreignObject>
                   <foreignObject className="mindmap-node-action-foreign" x="132" y={layout.actionY} width="56" height="26">
                     <div className="mindmap-node-actions">
                       <button
                         className="mindmap-node-action"
-                        title="Add connected node"
+                        title={t("ui.canvas.add.connected.node")}
                         onPointerDown={event => {
                           event.stopPropagation()
                           addConnectedChildNode(node.id)
@@ -896,7 +904,7 @@ export function MindMapView({
                       </button>
                       <button
                         className="mindmap-node-action"
-                        title="Connect to another node"
+                        title={t("ui.canvas.connect.to.another.node")}
                         onPointerDown={event => {
                           event.stopPropagation()
                           setSelectedNodeId(node.id)
@@ -918,39 +926,44 @@ export function MindMapView({
             {contextMenu.type === 'canvas' && (
               <button onClick={addNodeFromContext}>
                 <i className="ti ti-plus" aria-hidden="true" />
-                <span>Add node here</span>
+                <span>{t("ui.canvas.add.node.here")}</span>
               </button>
             )}
             {contextMenu.type === 'node' && (
               <>
+
                 <button onClick={() => addConnectedChildNode(contextMenu.nodeId)}>
                   <i className="ti ti-plus" aria-hidden="true" />
-                  <span>Add connected node</span>
+                  <span>{t("ui.canvas.add.connected.node")}</span>
                 </button>
+
                 <button onClick={() => removeNodeConnections(contextMenu.nodeId)}>
                   <i className="ti ti-route-off" aria-hidden="true" />
-                  <span>Remove connections</span>
+                  <span>{t("ui.canvas.remove.connections")}</span>
                 </button>
+
                 <button onClick={duplicateSelectedNode}>
                   <i className="ti ti-copy" aria-hidden="true" />
-                  <span>Duplicate node</span>
+                  <span>{t("ui.canvas.duplicate.node")}</span>
                 </button>
+
                 <button className="mindmap-context-danger" onClick={deleteSelection}>
                   <i className="ti ti-trash" aria-hidden="true" />
-                  <span>Delete node</span>
+                  <span>{t("ui.canvas.delete.node")}</span>
                 </button>
+
               </>
             )}
             {contextMenu.type === 'edge' && (
               <button className="mindmap-context-danger" onClick={() => removeEdge(contextMenu.edgeId)}>
                 <i className="ti ti-route-off" aria-hidden="true" />
-                <span>Remove connection</span>
+                <span>{t("ui.canvas.remove.connection")}</span>
               </button>
             )}
             {contextMenu.type === 'route' && (
               <button className="mindmap-context-danger" onClick={() => removeRoutePoint(contextMenu.edgeId, contextMenu.pointId)}>
                 <i className="ti ti-route-off" aria-hidden="true" />
-                <span>Remove reroute point</span>
+                <span>{t("ui.canvas.remove.reroute.point")}</span>
               </button>
             )}
           </PopupOverlay>

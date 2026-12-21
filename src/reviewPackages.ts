@@ -1,3 +1,4 @@
+import { t } from './localization'
 import JSZip from 'jszip'
 import { SCRIVUS_VERSION } from './constants'
 import { parseSceneTabs } from './sceneTabs'
@@ -119,14 +120,14 @@ export async function loadReviewPackage(bytes: Uint8Array): Promise<ReviewPackag
   const zip = await JSZip.loadAsync(bytes)
   const manifestFile = zip.file(REVIEW_MANIFEST_PATH)
   const snapshotFile = zip.file(SNAPSHOT_PATH)
-  if (!manifestFile || !snapshotFile) throw new Error('This is not a Scrivus review package.')
+  if (!manifestFile || !snapshotFile) throw new Error(t("messages.reviewPackages.this.is.not.a.scrivus.review.package"))
   const manifest = JSON.parse(await manifestFile.async('string')) as ReviewPackageManifest
   if (manifest.kind !== 'scrivusreview' || manifest.version !== 1) {
-    throw new Error('Unsupported Scrivus review package format.')
+    throw new Error(t("messages.reviewPackages.unsupported.scrivus.review.package.format"))
   }
   const snapshot = JSON.parse(await snapshotFile.async('string')) as ReviewSnapshot
   if (snapshot.reviewId !== manifest.reviewId) {
-    throw new Error('Review package metadata does not match its snapshot.')
+    throw new Error(t("messages.reviewPackages.review.package.metadata.does.not.match.its.snapshot"))
   }
   return { manifest, snapshot }
 }
@@ -160,10 +161,10 @@ export async function loadReviewCommentsPackage(bytes: Uint8Array): Promise<Revi
   const zip = await JSZip.loadAsync(bytes)
   const manifestFile = zip.file(COMMENTS_MANIFEST_PATH)
   const commentsFile = zip.file(COMMENTS_PATH)
-  if (!manifestFile || !commentsFile) throw new Error('This is not a Scrivus comments package.')
+  if (!manifestFile || !commentsFile) throw new Error(t("messages.reviewPackages.this.is.not.a.scrivus.comments.package"))
   const manifest = JSON.parse(await manifestFile.async('string')) as ReviewCommentsManifest
   if (manifest.kind !== 'scrivuscomments' || manifest.version !== 1) {
-    throw new Error('Unsupported Scrivus comments package format.')
+    throw new Error(t("messages.reviewPackages.unsupported.scrivus.comments.package.format"))
   }
   const comments = JSON.parse(await commentsFile.async('string')) as RevisionComment[]
   return { manifest, comments: Array.isArray(comments) ? comments : [] }

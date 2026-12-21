@@ -1,5 +1,9 @@
 # Workspace layout
 
+The English localization extraction is complete for app-owned UI. Placement,
+dimensions, CSS authority and workspace IDs are unchanged. LOCALIZATION.md records
+the covered surfaces, content/technical boundaries, and regression checks.
+
 The shell owns placement policy. Panels supply content and report user actions.
 
 ```text

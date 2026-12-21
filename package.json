@@ -31,6 +31,8 @@
     "check:outline-layout": "node scripts/check-outline-layout.mjs",
     "check:property-panels": "node scripts/check-property-panels.mjs",
     "check:localization": "node scripts/check-localization.mjs",
+    "check:localization-coverage": "node scripts/check-localization-coverage.mjs",
+    "check:workspace-localization": "node scripts/check-workspace-localization.mjs",
     "check:dialog-cleanup": "node scripts/check-dialog-cleanup.mjs",
     "check:remaining-dialogs": "node scripts/check-remaining-dialogs.mjs",
     "check:navigation": "node scripts/check-navigation.mjs",

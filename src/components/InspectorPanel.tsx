@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { PanelFrame, PanelHeader, PanelHeaderActions } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ChecklistItem, LoreBook, Project, SceneMetadata } from '../types'
@@ -120,7 +121,7 @@ export function InspectorPanel({
         <PanelHeaderActions>
           {!open && (
             <button
-              title={panelLockActive ? 'Inspector unavailable at this window width' : 'Expand inspector'}
+              title={panelLockActive ? t("messages.InspectorPanel.inspector.unavailable.at.this.window.width") : t("messages.InspectorPanel.expand.inspector")}
               onClick={() => onOpenChange(true)}
               disabled={panelLockActive}
             >
@@ -129,31 +130,34 @@ export function InspectorPanel({
           )}
           {open && (
             <>
-              <button title="Collapse inspector" onClick={() => onOpenChange(false)}>
+
+              <button title={t("ui.inspector.collapse.inspector")} onClick={() => onOpenChange(false)}>
                 <i className="ti ti-chevrons-right" aria-hidden="true" />
               </button>
+
               <div className="sidebar-sep" />
+
             </>
           )}
         </PanelHeaderActions>
-        {open && <span>Inspector</span>}
+        {open && <span>{t("ui.inspector.inspector")}</span>}
       </PanelHeader>
-      {open && <div className="inspector-sections" role="group" aria-label="Inspector sections">
-        {([['scene', 'Scene'], ['notes', 'Notes']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>{label}</button>)}
+      {open && <div className="inspector-sections" role="group" aria-label={t("ui.inspector.inspector.sections")}>
+        {([['scene', t("messages.InspectorPanel.scene")], ['notes', t("messages.InspectorPanel.notes")]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>{label}</button>)}
       </div>}
       {open && (
         <div className={`inspector-section-body inspector-section-${section}`}>
         <InspectorBody
           sceneLore={<div className="inspector-lore">
-        <p>Entries detected in the current draft.</p>
-        {mentions.map(({ category, entry, count }) => <button key={`${category.id}:${entry.id}`} className="inspector-lore-entry" aria-expanded={peekId === entry.id} onClick={() => setPeekId(peekId === entry.id ? null : entry.id)}><strong>{entry.name}</strong><span>{category.name} · {count} {count === 1 ? 'mention' : 'mentions'}</span></button>)}
-        {!mentions.length && <p>{activeSceneId === null ? 'Select a scene to see its lore.' : 'No matching Lore entries in this draft.'}</p>}
+        <p>{t("ui.inspector.entries.detected.in.the.current.draft")}</p>
+        {mentions.map(({ category, entry, count }) => <button key={`${category.id}:${entry.id}`} className="inspector-lore-entry" aria-expanded={peekId === entry.id} onClick={() => setPeekId(peekId === entry.id ? null : entry.id)}><strong>{entry.name}</strong><span>{category.name} · {count} {count === 1 ? t("ui.inspector.mention") : t("ui.inspector.mentions")}</span></button>)}
+        {!mentions.length && <p>{activeSceneId === null ? t("ui.inspector.select.a.scene.to.see.its.lore") : t("ui.inspector.no.matching.lore.entries.in.this.draft")}</p>}
         {peek && <section className="inspector-lore-peek"><h3>{peek.entry.name}</h3>
           {peek.category.template.filter(field => !field.removed && field.type !== 'image' && field.type !== 'divider' && field.type !== 'header' && field.type !== 'derived' && field.type !== 'selection' && field.type !== 'multi-selection' && field.type !== 'child-of').map(field => {
             const value = field.type === 'list' ? getLoreListItems(peek.entry.fields[field.id]).map(item => `• ${item}`).join('\n') : getLoreFieldText(peek.entry.fields[field.id])
             return value ? <div key={field.id}><h4>{field.label}</h4><p>{value}</p></div> : null
           })}
-          <button onClick={() => onOpenLoreEntry(peek.category.id, peek.entry.id)}>Open full Lore entry</button>
+          <button onClick={() => onOpenLoreEntry(peek.category.id, peek.entry.id)}>{t("ui.inspector.open.full.lore.entry")}</button>
         </section>}
       </div>}
           project={project}
@@ -313,8 +317,7 @@ function InspectorBody({
             onChecklistDrop(index)
           } : undefined}
         >
-          {!item.checked
-            ? <span
+          {!item.checked ? <span
               className="card-drag-handle"
               draggable={renamingChecklistId !== item.id}
               onDragStart={renamingChecklistId !== item.id ? e => {
@@ -331,17 +334,14 @@ function InspectorBody({
               onClick={e => e.stopPropagation()}
             >
               <i className="ti ti-grip-vertical" aria-hidden="true" />
-            </span>
-            : <span className="checklist-handle-spacer" />
-          }
+            </span> : <span className="checklist-handle-spacer" />}
           <input
             type="checkbox"
             checked={item.checked}
             onChange={() => onToggleChecklistItem(item.id)}
             className="checklist-checkbox"
           />
-          {renamingChecklistId === item.id
-            ? <input
+          {renamingChecklistId === item.id ? <input
               className="checklist-rename"
               defaultValue={item.label}
               autoFocus
@@ -353,29 +353,30 @@ function InspectorBody({
                 if (e.key === 'Escape') onRenamingChecklistIdChange(null)
               }}
               onBlur={e => onRenameChecklistItem(item.id, e.target.value)}
-            />
-            : <>
+            /> : <>
+
               <span
                 className={`checklist-label${item.checked ? ' checked' : ''}`}
                 onDoubleClick={() => { if (!item.checked) onRenamingChecklistIdChange(item.id) }}
               >
                 {item.label}
               </span>
+
               {!item.checked && (
                 <button
                   className="checklist-delete"
-                  title="Rename"
+                  title={t("ui.inspector.rename")}
                   onClick={e => { e.stopPropagation(); onRenamingChecklistIdChange(item.id) }}
                 >
                   <i className="ti ti-pencil" aria-hidden="true" />
                 </button>
               )}
-            </>
-          }
+
+            </>}
           {item.checked && (
             <button
               className="checklist-delete"
-              title="Delete"
+              title={t("ui.inspector.delete")}
               onClick={() => onDeleteChecklistItem(item.id)}
             >
               <i className="ti ti-x" aria-hidden="true" />
@@ -389,10 +390,10 @@ function InspectorBody({
   return (
     <div id="inspector-body">
       {metadataDraft && (
-        <InspectorDrawer id="sceneMetadata" label="Scene Metadata" drawerOpen={drawerOpen} onToggle={toggleDrawer}>
+        <InspectorDrawer id="sceneMetadata" label={t("ui.inspector.scene.metadata")} drawerOpen={drawerOpen} onToggle={toggleDrawer}>
           <div className="metadata-form">
             <label className="metadata-field">
-              <span>Status</span>
+              <span>{t("ui.inspector.status")}</span>
               <select
                 value={metadataDraft.status}
                 onChange={e => {
@@ -404,41 +405,41 @@ function InspectorBody({
                 }}
                 onBlur={() => flushMetadataChange()}
               >
-                <option value="draft">Draft</option>
-                <option value="revised">Revised</option>
-                <option value="needsWork">Needs work</option>
-                <option value="complete">Complete</option>
+                <option value="draft">{t("ui.inspector.draft")}</option>
+                <option value="revised">{t("ui.inspector.revised")}</option>
+                <option value="needsWork">{t("ui.inspector.needs.work")}</option>
+                <option value="complete">{t("ui.inspector.complete")}</option>
               </select>
             </label>
             <label className="metadata-field">
-              <span>POV</span>
+              <span>{t("ui.inspector.pov")}</span>
               <input
                 value={metadataDraft.pov}
                 onChange={e => scheduleMetadataChange({ ...metadataDraft, pov: e.target.value })}
                 onBlur={() => flushMetadataChange()}
-                placeholder="Character or narrator"
+                placeholder={t("ui.inspector.character.or.narrator")}
               />
             </label>
             <label className="metadata-field">
-              <span>Location</span>
+              <span>{t("ui.inspector.location")}</span>
               <input
                 value={metadataDraft.location}
                 onChange={e => scheduleMetadataChange({ ...metadataDraft, location: e.target.value })}
                 onBlur={() => flushMetadataChange()}
-                placeholder="Where this happens"
+                placeholder={t("ui.inspector.where.this.happens")}
               />
             </label>
             <label className="metadata-field">
-              <span>Timeline</span>
+              <span>{t("ui.inspector.timeline")}</span>
               <input
                 value={metadataDraft.timeline}
                 onChange={e => scheduleMetadataChange({ ...metadataDraft, timeline: e.target.value })}
                 onBlur={() => flushMetadataChange()}
-                placeholder="Day 3, Winter, 1998..."
+                placeholder={t("ui.inspector.day.3.winter.1998")}
               />
             </label>
             <label className="metadata-field">
-              <span>Word target</span>
+              <span>{t("ui.inspector.word.target")}</span>
               <input
                 inputMode="numeric"
                 value={metadataDraft.targetWordCount || ''}
@@ -447,11 +448,11 @@ function InspectorBody({
                   scheduleMetadataChange({ ...metadataDraft, targetWordCount })
                 }}
                 onBlur={() => flushMetadataChange()}
-                placeholder="No target"
+                placeholder={t("ui.inspector.no.target")}
               />
             </label>
             <label className="metadata-field">
-              <span>Tags</span>
+              <span>{t("ui.inspector.tags")}</span>
               <input
                 value={tagInput}
                 onChange={e => setTagInput(e.target.value)}
@@ -462,40 +463,40 @@ function InspectorBody({
                     commitTags()
                   }
                 }}
-                placeholder="clue, romance, fight"
+                placeholder={t("ui.inspector.clue.romance.fight")}
               />
             </label>
             <label className="metadata-field">
-              <span>Synopsis</span>
+              <span>{t("ui.inspector.synopsis")}</span>
               <textarea
                 value={metadataDraft.synopsis}
                 onChange={e => scheduleMetadataChange({ ...metadataDraft, synopsis: e.target.value })}
                 onBlur={() => flushMetadataChange()}
-                placeholder="What changes in this scene?"
+                placeholder={t("ui.inspector.what.changes.in.this.scene")}
               />
             </label>
           </div>
         </InspectorDrawer>
       )}
-      <InspectorDrawer id="sceneLore" label="In This Scene" drawerOpen={drawerOpen} onToggle={toggleDrawer}>
+      <InspectorDrawer id="sceneLore" label={t("ui.inspector.in.this.scene")} drawerOpen={drawerOpen} onToggle={toggleDrawer}>
         {sceneLore}
       </InspectorDrawer>
-      <InspectorDrawer id="quickNote" label="Quick Note" drawerOpen={drawerOpen} onToggle={toggleDrawer}>
+      <InspectorDrawer id="quickNote" label={t("ui.inspector.quick.note")} drawerOpen={drawerOpen} onToggle={toggleDrawer}>
         <textarea
           key={project?.path ?? 'none'}
           defaultValue={quickNote}
           onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
           onChange={e => onQuickNoteChange(e.target.value)}
-          placeholder="Project scratch pad..."
+          placeholder={t("ui.inspector.project.scratch.pad")}
           className="inspector-textarea inspector-textarea-tall"
         />
       </InspectorDrawer>
-      <InspectorDrawer id="checklist" label="Checklist" drawerOpen={drawerOpen} onToggle={toggleDrawer}>
+      <InspectorDrawer id="checklist" label={t("ui.inspector.checklist")} drawerOpen={drawerOpen} onToggle={toggleDrawer}>
         <div className="checklist-wrap">
           {unchecked.map((item, index) => renderItem(item, index))}
           {checked.map(item => renderItem(item, unchecked.length))}
           <button className="checklist-add" onClick={onAddChecklistItem}>
-            <i className="ti ti-plus" aria-hidden="true" /> Add item
+            {richText("ui.inspector.add.item", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}
           </button>
         </div>
       </InspectorDrawer>

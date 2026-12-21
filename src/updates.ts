@@ -1,3 +1,4 @@
+import { t } from './localization'
 export const SCRIVUS_GITHUB_URL = 'https://github.com/ObsydianX/Scrivus'
 export const SCRIVUS_LATEST_RELEASE_API = 'https://api.github.com/repos/ObsydianX/Scrivus/releases/latest'
 
@@ -46,7 +47,7 @@ export async function checkForScrivusUpdate(currentVersion: string): Promise<Upd
   })
 
   if (!response.ok) {
-    throw new Error(`GitHub returned ${response.status}.`)
+    throw new Error(t("messages.updates.github.returned", { value1: String(response.status) }))
   }
 
   const release = await response.json() as GitHubLatestRelease
@@ -54,7 +55,7 @@ export async function checkForScrivusUpdate(currentVersion: string): Promise<Upd
   const releaseUrl = typeof release.html_url === 'string' ? release.html_url : SCRIVUS_GITHUB_URL
 
   if (!latestVersion) {
-    throw new Error('GitHub did not return a release version.')
+    throw new Error(t("messages.updates.github.did.not.return.a.release.version"))
   }
 
   if (compareVersions(latestVersion, currentVersion) > 0) {

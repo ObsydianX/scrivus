@@ -1,3 +1,4 @@
+import { t } from './localization'
 import { readFile } from '@tauri-apps/plugin-fs'
 import JSZip from 'jszip'
 import { DEFAULT_SCENE_METADATA } from './constants'
@@ -175,7 +176,7 @@ export async function parseWordDocxProject(
   const bytes = await readFile(docxPath)
   const zip = await JSZip.loadAsync(bytes)
   const documentXml = await zip.file('word/document.xml')?.async('string')
-  if (!documentXml) throw new Error('The selected Word document is missing document.xml.')
+  if (!documentXml) throw new Error(t("messages.wordImport.the.selected.word.document.is.missing.document.xml"))
   const numberingXml = await zip.file('word/numbering.xml')?.async('string') ?? null
   const numbering = parseNumberingXml(numberingXml)
   const doc = new DOMParser().parseFromString(documentXml, 'application/xml')
