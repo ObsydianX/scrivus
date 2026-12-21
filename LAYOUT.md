@@ -137,3 +137,24 @@ a workspace responsibility.
 zoom display, and implicit input labels in a temporary fixture, then captures Lore,
 Canvas, and Atlas screenshots. It uses the same development WebView connection as
 the other browser checks and does not save project data from its fixture.
+
+## Theme and scaling verification
+
+- `npm run check:theme-startup` verifies every built-in theme in the pre-paint
+  startup script, along with invalid settings and unavailable-storage fallbacks.
+- `npm run check:theme-scaling` starts an isolated Vite server and headless Edge
+  profile. It does not attach to the native app or open project files. Its shared
+  frame fixture covers all 20 themes at 100%, 125%, 150%, and 200% emulated scaling,
+  plus a 750px compact viewport: 100 cases in total. A 1920×1080 physical display
+  is modeled by adjusting both CSS viewport size and device pixel ratio.
+
+The matrix checks stationary manuscript geometry when panels collapse or Search
+opens, panel overlap, field overflow, document overflow, and existing root theme
+variables against the pre-refactor CSS at commit `362f591`. New layer variables are
+allowed. Reports and representative fixture screenshots are saved under
+`node_modules/panel-review`. Edge is used by default; set `SCRIVUS_TEST_BROWSER` to
+another compatible Chromium executable if needed. Ports 1422 and 9242 must be free.
+
+This is emulated scaling of shared frame fixtures. OS-level scaling, every
+workspace interaction, native dialogs, and all accessibility behavior still need
+their own verification; the matrix does not claim to cover those.

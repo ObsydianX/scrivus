@@ -12,6 +12,8 @@ All notable Scrivus changes are tracked here.
 - Changed: Centralized overlay stacking in App.css and added a shared overlay host for dialogs, context menus, and hints. Popups follow their owning dialog's layer, and workspace containers no longer clip global overlays.
 - Developer: Extended layer inspection to menus, dialogs, and hints; added overlay regression checks and documented remaining inline-style cleanup candidates.
 - Changed: Shared Canvas and Atlas view-control docks and property fields, plus workspace content-header frames. Preserved each workspace's zoom, reset, fit, and editing behavior while consolidating their styling in App.css.
+- Fixes: Soft Paper, Soft Sage, Soft Peach, and Soft Lilac now apply before first paint instead of briefly starting in the default dark theme.
+- Developer: Added startup-theme checks and an isolated 100-case theme/scaling matrix for shared panel geometry and existing root theme variables.
 
 ## 0.3.5
 

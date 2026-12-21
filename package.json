@@ -22,6 +22,8 @@
     "check:workspaces": "node scripts/check-workspace-controls.mjs",
     "check:layout": "node scripts/check-panel-layout.mjs",
     "check:facelift": "node scripts/check-facelift.cjs",
+    "check:theme-startup": "node scripts/check-theme-startup.cjs",
+    "check:theme-scaling": "node scripts/check-theme-scaling.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },
