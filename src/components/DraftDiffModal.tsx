@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { ModalOverlay } from './Overlay'
 import { Fragment, useEffect, useMemo } from 'react'
 import { diffDraftParagraphs } from '../draftDiff'
@@ -42,21 +43,21 @@ export function DraftDiffModal({
 
   const renderTabOptions = () => tabs.map((tab, index) => (
     <option key={index} value={index}>
-      {tab.name}{index === tabs.length - 1 ? ' (latest)' : ''}
+      {index === tabs.length - 1 ? t('dialogs.draftComparison.latestName', { name: tab.name }) : tab.name}
     </option>
   ))
 
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box draft-diff-modal">
-        <p className="modal-title">Compare Drafts — {sceneTitle}</p>
+        <p className="modal-title">{richText("dialogs.draftComparison.compare.drafts", { part1: (sceneTitle) })}</p>
 
         <div className="draft-diff-controls">
           <select
             className="modal-input draft-diff-select"
             value={safeLeft}
             onChange={e => onLeftIndexChange(Number(e.target.value))}
-            title="Older draft (removals are measured against this)"
+            title={t("dialogs.draftComparison.older.draft.removals.are.measured.against.this")}
           >
             {renderTabOptions()}
           </select>
@@ -65,15 +66,15 @@ export function DraftDiffModal({
             className="modal-input draft-diff-select"
             value={safeRight}
             onChange={e => onRightIndexChange(Number(e.target.value))}
-            title="Newer draft (additions are measured against this)"
+            title={t("dialogs.draftComparison.newer.draft.additions.are.measured.against.this")}
           >
             {renderTabOptions()}
           </select>
           <button
             type="button"
             className="draft-diff-swap"
-            title="Swap drafts"
-            aria-label="Swap drafts"
+            title={t("dialogs.draftComparison.swap.drafts")}
+            aria-label={t("dialogs.draftComparison.swap.drafts")}
             onClick={() => {
               onLeftIndexChange(safeRight)
               onRightIndexChange(safeLeft)
@@ -82,16 +83,16 @@ export function DraftDiffModal({
             <i className="ti ti-arrows-exchange" aria-hidden="true" />
           </button>
           <span className="draft-diff-stats">
-            <span className="draft-diff-stat-added">+{diff.addedWords.toLocaleString()} {diff.addedWords === 1 ? 'word' : 'words'}</span>
-            <span className="draft-diff-stat-removed">−{diff.removedWords.toLocaleString()} {diff.removedWords === 1 ? 'word' : 'words'}</span>
+            <span className="draft-diff-stat-added">{t('dialogs.draftComparison.addedCount', { count: diff.addedWords, amount: diff.addedWords.toLocaleString() })}</span>
+            <span className="draft-diff-stat-removed">{t('dialogs.draftComparison.removedCount', { count: diff.removedWords, amount: diff.removedWords.toLocaleString() })}</span>
           </span>
         </div>
 
         <div className="draft-diff-body">
           {safeLeft === safeRight ? (
-            <div className="draft-diff-empty">Select two different drafts to compare.</div>
+            <div className="draft-diff-empty">{t("dialogs.draftComparison.select.two.different.drafts.to.compare")}</div>
           ) : diff.identical ? (
-            <div className="draft-diff-empty">These drafts have identical text.</div>
+            <div className="draft-diff-empty">{t("dialogs.draftComparison.these.drafts.have.identical.text")}</div>
           ) : (
             diff.blocks.map((block, index) => {
               if (block.kind === 'same') {
@@ -134,7 +135,7 @@ export function DraftDiffModal({
         </div>
 
         <div className="modal-footer">
-          <button className="modal-btn" onClick={onClose}>Close</button>
+          <button className="modal-btn" onClick={onClose}>{t("dialogs.draftComparison.close")}</button>
         </div>
       </div>
     </ModalOverlay>

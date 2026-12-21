@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { WorkspaceHeader, WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay, ModalOverlay } from './Overlay'
 import { PanelFrame, ToolbarFrame } from './PanelFrame'
@@ -94,7 +95,7 @@ function createId(prefix: string) {
 }
 
 function formatMegapixels(megapixels: number) {
-  return `${megapixels.toFixed(1)} MP`
+  return t('dialogs.atlas.megapixelAmount', { amount: megapixels.toFixed(1) })
 }
 
 export function AtlasView({
@@ -935,30 +936,30 @@ export function AtlasView({
       {importCandidate && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box atlas-import-modal">
-            <div className="modal-title">Import Atlas Map</div>
+            <div className="modal-title">{t("dialogs.atlas.import.atlas.map")}</div>
             <div className="atlas-import-summary">
               <div>
-                <span>Name</span>
+                <span>{t("dialogs.atlas.name")}</span>
                 <strong>{importCandidate.name}</strong>
               </div>
               <div>
-                <span>Dimensions</span>
-                <strong>{importCandidate.width.toLocaleString()} x {importCandidate.height.toLocaleString()} px</strong>
+                <span>{t("dialogs.atlas.dimensions")}</span>
+                <strong>{richText("dialogs.atlas.x.px", { part1: (importCandidate.width.toLocaleString()), part2: (importCandidate.height.toLocaleString()) })}</strong>
               </div>
               <div>
-                <span>Megapixels</span>
+                <span>{t("dialogs.atlas.megapixels")}</span>
                 <strong>{formatMegapixels(importCandidate.megapixels)}</strong>
               </div>
             </div>
             {importCandidate.overWarningThreshold && (
               <div className="atlas-import-warning">
-                Large maps may use significant memory and render more slowly.
+                {t("dialogs.atlas.large.maps.may.use.significant.memory.and.render.more")}
               </div>
             )}
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setImportCandidate(null)} disabled={importing}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setImportCandidate(null)} disabled={importing}>{t("dialogs.atlas.cancel")}</button>
               <button className="welcome-btn" onClick={confirmImport} disabled={importing}>
-                {importing ? 'Importing...' : importCandidate.overWarningThreshold ? 'Import Anyway' : 'Import'}
+                {importing ? t("dialogs.atlas.importing") : importCandidate.overWarningThreshold ? t("dialogs.atlas.import.anyway") : t("dialogs.atlas.import")}
               </button>
             </div>
           </div>
@@ -967,40 +968,40 @@ export function AtlasView({
       {replaceCandidate && activeMap && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box atlas-import-modal">
-            <div className="modal-title">Replace Atlas Map Image</div>
-            <div className="modal-body">This will replace the image for {activeMap.name} and permanently delete the previous image file. Existing markers will remain.</div>
+            <div className="modal-title">{t("dialogs.atlas.replace.atlas.map.image")}</div>
+            <div className="modal-body">{richText("dialogs.atlas.this.will.replace.the.image.for.and.permanently.delete", { part1: (activeMap.name) })}</div>
             <div className="atlas-import-summary">
               <div>
-                <span>Name</span>
+                <span>{t("dialogs.atlas.name")}</span>
                 <strong>{replaceCandidate.name}</strong>
               </div>
               <div>
-                <span>Dimensions</span>
-                <strong>{replaceCandidate.width.toLocaleString()} x {replaceCandidate.height.toLocaleString()} px</strong>
+                <span>{t("dialogs.atlas.dimensions")}</span>
+                <strong>{richText("dialogs.atlas.x.px", { part1: (replaceCandidate.width.toLocaleString()), part2: (replaceCandidate.height.toLocaleString()) })}</strong>
               </div>
               <div>
-                <span>Megapixels</span>
+                <span>{t("dialogs.atlas.megapixels")}</span>
                 <strong>{formatMegapixels(replaceCandidate.megapixels)}</strong>
               </div>
             </div>
             {replaceCandidate.overWarningThreshold && (
               <div className="atlas-import-warning">
-                Large maps may use significant memory and render more slowly.
+                {t("dialogs.atlas.large.maps.may.use.significant.memory.and.render.more")}
               </div>
             )}
             {(replaceCandidate.width !== activeMap.imageWidth || replaceCandidate.height !== activeMap.imageHeight) && (
               <div className="atlas-import-warning atlas-import-warning-danger">
-                Replacement images must match the current map dimensions exactly. Current map: {activeMap.imageWidth.toLocaleString()} x {activeMap.imageHeight.toLocaleString()} px.
+                {richText("dialogs.atlas.replacement.images.must.match.the.current.map.dimensions.exactly", { part1: (activeMap.imageWidth.toLocaleString()), part2: (activeMap.imageHeight.toLocaleString()) })}
               </div>
             )}
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setReplaceCandidate(null)} disabled={importing}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setReplaceCandidate(null)} disabled={importing}>{t("dialogs.atlas.cancel")}</button>
               <button
                 className="welcome-btn"
                 onClick={confirmReplace}
                 disabled={importing || replaceCandidate.width !== activeMap.imageWidth || replaceCandidate.height !== activeMap.imageHeight}
               >
-                {importing ? 'Replacing...' : replaceCandidate.overWarningThreshold ? 'Replace Anyway' : 'Replace'}
+                {importing ? t("dialogs.atlas.replacing") : replaceCandidate.overWarningThreshold ? t("dialogs.atlas.replace.anyway") : t("dialogs.atlas.replace")}
               </button>
             </div>
           </div>
@@ -1009,13 +1010,13 @@ export function AtlasView({
       {confirmDeleteMap && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box modal-danger atlas-delete-dialog">
-            <p className="modal-title">Delete Atlas Map</p>
+            <p className="modal-title">{t("dialogs.atlas.delete.atlas.map")}</p>
             <p className="modal-danger-text">
-              This will permanently delete <strong className="dialog-emphasis-danger">{confirmDeleteMap.name}</strong> and its map image. This cannot be undone.
+              {richText("dialogs.atlas.this.will.permanently.delete.and.its.map.image.this", { part1: (<strong className="dialog-emphasis-danger">{confirmDeleteMap.name}</strong>) })}
             </p>
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setConfirmDeleteMap(null)}>Cancel</button>
-              <button className="welcome-btn modal-btn-danger" onClick={deleteActiveMap}>Delete Map</button>
+              <button className="welcome-btn" onClick={() => setConfirmDeleteMap(null)}>{t("dialogs.atlas.cancel")}</button>
+              <button className="welcome-btn modal-btn-danger" onClick={deleteActiveMap}>{t("dialogs.atlas.delete.map")}</button>
             </div>
           </div>
         </ModalOverlay>

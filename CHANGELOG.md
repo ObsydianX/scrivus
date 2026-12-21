@@ -4,6 +4,8 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Localized Draft Comparison, Word Cloud, Lore Presence, and Atlas import/replace/delete dialog text, tooltips, accessibility labels, and plural summaries in the English catalog. English remains the default; user-authored text and stored identifiers are preserved.
+
 - Changed: Finished fixed dialog/context-menu styling cleanup: menu separators and destructive states, preview indentation, Lore popup readiness, and Save-button presentation are CSS-owned. Expanded English localization to dialog components and shared tab, Binder, spellcheck, and editor menus, including local option/accessibility labels.
 - Developer: Added baseline comparisons for Project/Lore dialogs and shared context menus, including preview, disabled, and hover states; expanded catalog interpolation checks.
 

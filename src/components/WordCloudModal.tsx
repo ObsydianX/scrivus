@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { wordCloudExcerpt, type WordCloudData } from '../wordCloud'
 import { CLOUD_FONT_WEIGHT, EMPTY_WORD_CLOUD_LAYOUT, getCachedWordCloudLayout } from '../wordCloudLayout'
@@ -41,11 +42,11 @@ function WordOccurrences({
     <aside className="word-cloud-occurrences" aria-labelledby="word-cloud-occurrence-title">
       <header className="word-cloud-occurrences-header">
         <h3 ref={headingRef} id="word-cloud-occurrence-title" tabIndex={-1}>{word}</h3>
-        <span className="lorebook-backlink-repeat" aria-label={`${matches.length.toLocaleString()} occurrences`}>
-          x{matches.length.toLocaleString()}
+        <span className="lorebook-backlink-repeat" aria-label={t('dialogs.wordCloud.occurrences', { count: matches.length, amount: matches.length.toLocaleString() })}>
+          {richText("dialogs.wordCloud.x", { part1: (matches.length.toLocaleString()) })}
         </span>
-        <button type="button" className="modal-btn word-cloud-hide" disabled={hiding} onClick={onHide}>Hide</button>
-        <button type="button" className="outline-tool-btn" aria-label="Close occurrences" disabled={hiding} onClick={onClose}>
+        <button type="button" className="modal-btn word-cloud-hide" disabled={hiding} onClick={onHide}>{t("dialogs.wordCloud.hide")}</button>
+        <button type="button" className="outline-tool-btn" aria-label={t("dialogs.wordCloud.close.occurrences")} disabled={hiding} onClick={onClose}>
           <i className="ti ti-x" aria-hidden="true" />
         </button>
       </header>
@@ -72,8 +73,7 @@ function WordOccurrences({
             className="lorebook-backlinks-show-more"
             onClick={() => setVisibleCount(count => count + OCCURRENCE_PAGE_SIZE)}
           >
-            Show {Math.min(remaining, OCCURRENCE_PAGE_SIZE)} more
-            <span>{remaining.toLocaleString()} remaining</span>
+            {richText("dialogs.wordCloud.show.more", { part1: (Math.min(remaining, OCCURRENCE_PAGE_SIZE)), part2: (<span>{richText("dialogs.wordCloud.remaining", { part1: (remaining.toLocaleString()) })}</span>) })}
           </button>
         )}
       </div>
@@ -99,8 +99,8 @@ function HiddenWordsPane({
   return (
     <aside className="word-cloud-occurrences word-cloud-hidden-pane" id="word-cloud-hidden-pane" aria-labelledby="word-cloud-hidden-title">
       <header className="word-cloud-occurrences-header">
-        <h3 ref={headingRef} id="word-cloud-hidden-title" tabIndex={-1}>Hidden Words</h3>
-        <button type="button" className="outline-tool-btn" aria-label="Close Hidden Words" onClick={onClose}>
+        <h3 ref={headingRef} id="word-cloud-hidden-title" tabIndex={-1}>{t("dialogs.wordCloud.hidden.words")}</h3>
+        <button type="button" className="outline-tool-btn" aria-label={t("dialogs.wordCloud.close.hidden.words")} onClick={onClose}>
           <i className="ti ti-x" aria-hidden="true" />
         </button>
       </header>
@@ -110,7 +110,7 @@ function HiddenWordsPane({
             key={word}
             type="button"
             className="lorebook-backlink word-cloud-restore"
-            aria-label={`Restore ${word}`}
+            aria-label={t('dialogs.wordCloud.restoreWord', { word })}
             onClick={event => {
               const sibling = event.currentTarget.nextElementSibling ?? event.currentTarget.previousElementSibling
               if (sibling instanceof HTMLButtonElement) sibling.focus()
@@ -118,7 +118,7 @@ function HiddenWordsPane({
             }}
           >
             <span className="lorebook-backlink-title" title={word}>{word}</span>
-            <span className="lorebook-backlink-tab">Restore</span>
+            <span className="lorebook-backlink-tab">{t("dialogs.wordCloud.restore")}</span>
           </button>
         ))}
       </div>
@@ -256,12 +256,12 @@ export function WordCloudModal({
     ? data.words.length - [...hiddenWords].filter(word => data.occurrences.has(word)).length
     : 0
   const message = failed
-    ? 'Could not read the manuscript for the word cloud.'
+    ? t('dialogs.wordCloud.failed')
     : !data || !fontReady
-      ? 'Counting manuscript words…'
+      ? t('dialogs.wordCloud.loading')
       : data.words.length === 0
-        ? 'No words found in this manuscript.'
-        : availableWordCount === 0 ? 'All words are hidden.' : null
+        ? t('dialogs.wordCloud.empty')
+        : availableWordCount === 0 ? t('dialogs.wordCloud.allHidden') : null
   const closeModal = () => {
     if (pendingHide) onHiddenWordChange(pendingHide.word, true)
     onClose()
@@ -277,7 +277,7 @@ export function WordCloudModal({
         closeModal()
       }}
     >
-      <h2 id="word-cloud-title" className="modal-title">Word Cloud</h2>
+      <h2 id="word-cloud-title" className="modal-title">{t("dialogs.wordCloud.word.cloud")}</h2>
       <div className="word-cloud-body" ref={bodyRef}>
         {hiddenPaneOpen && hiddenWords.size > 0 && (
           <HiddenWordsPane
@@ -295,7 +295,7 @@ export function WordCloudModal({
             }}
           />
         )}
-        <div className="word-cloud-stage" ref={stageRef} role="group" aria-label="Manuscript words" aria-busy={fadingOut} tabIndex={-1}>
+        <div className="word-cloud-stage" ref={stageRef} role="group" aria-label={t("dialogs.wordCloud.manuscript.words")} aria-busy={fadingOut} tabIndex={-1}>
           {message && <p className="word-cloud-status" role="status">{message}</p>}
           {visibleWords.length > 0 && (
             <svg ref={viewportRef} className="word-cloud-viewport" viewBox={`0 0 ${layoutSize.width} ${layoutSize.height}`}>
@@ -314,8 +314,8 @@ export function WordCloudModal({
                       type="button"
                       className="word-cloud-word"
                       disabled={fadingOut}
-                      title={`${word} ×${count.toLocaleString()}`}
-                      aria-label={`${word}, ${count.toLocaleString()} occurrences`}
+                      title={t('dialogs.wordCloud.wordFrequency', { word, amount: count.toLocaleString() })}
+                      aria-label={t('dialogs.wordCloud.wordOccurrences', { word, count, amount: count.toLocaleString() })}
                       aria-expanded={selectedWord === word}
                       onClick={() => {
                         setHiddenPaneOpen(false)
@@ -356,8 +356,8 @@ export function WordCloudModal({
               type="button"
               className="modal-btn word-cloud-hidden-toggle"
               disabled={fadingOut}
-              aria-label="Hidden Words"
-              title="Hidden Words"
+              aria-label={t("dialogs.wordCloud.hidden.words")}
+              title={t("dialogs.wordCloud.hidden.words")}
               aria-expanded={hiddenPaneOpen}
               aria-controls={hiddenPaneOpen ? 'word-cloud-hidden-pane' : undefined}
               onClick={() => {
@@ -370,11 +370,11 @@ export function WordCloudModal({
           )}
           {visibleWords.length > 0 && visibleWords.length < availableWordCount && (
             <span className="word-cloud-summary">
-              Showing {visibleWords.length.toLocaleString()} of {availableWordCount.toLocaleString()} unique words
+              {t('dialogs.wordCloud.summary', { count: availableWordCount, visible: visibleWords.length.toLocaleString(), amount: availableWordCount.toLocaleString() })}
             </span>
           )}
         </div>
-        <button type="button" className="modal-btn" autoFocus onClick={closeModal}>Close</button>
+        <button type="button" className="modal-btn" autoFocus onClick={closeModal}>{t("dialogs.wordCloud.close")}</button>
       </div>
     </dialog>
   )

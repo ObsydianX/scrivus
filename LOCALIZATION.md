@@ -16,6 +16,23 @@ dynamic error/status messages produced by unrelated application services. Shared
 controls supplied by other modules remain a separate localization boundary.
 There is no language selector or browser-language detection in this pass.
 
+Additional dialog coverage includes Draft Comparison, Word Cloud (including
+loading/failure/empty states, occurrences and hidden-word controls), Lore Presence,
+and Atlas import/replace/delete dialogs. Atlas workspace controls and context
+menus remain outside this dialog-only pass. Mention/scene quantities and unmentioned
+entry summaries use complete plural messages. Singular occurrence and mention
+tooltips now use “occurrence” and “mention” rather than the previous unconditional
+plural. Numeric formatting retains existing behavior until locale formatting is
+addressed separately.
+
+`npm run check:remaining-dialogs` renders the real components with isolated sample
+data in dark, Soft Paper and high-contrast dark themes. It checks draft comparison
+states and swap callbacks, Word Cloud loading/failure/empty/hidden/occurrence/
+restore states, Lore Presence emptiness/counts, and Atlas import/warning/replace/
+dimension-mismatch/delete/busy states and callback routing. It uses bundled map
+imagery and mock image-path IPC; no project data is opened or changed and no
+screenshots are captured.
+
 Use complete messages with stable semantic keys. Named placeholders allow
 translators to reorder values; never concatenate sentence fragments. A plural
 message currently contains English `one` and `other` variants and is selected by

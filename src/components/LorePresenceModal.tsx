@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { ModalOverlay } from './Overlay'
 import { useEffect, useMemo, useState } from 'react'
 import type { LoreBacklink } from '../loreBacklinks'
@@ -104,7 +105,7 @@ export function LorePresenceModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box lore-presence-modal">
-        <p className="modal-title">Presence Chart</p>
+        <p className="modal-title">{t("dialogs.lorePresence.presence.chart")}</p>
 
         <div className="lore-presence-controls">
           <select
@@ -117,19 +118,18 @@ export function LorePresenceModal({
             ))}
           </select>
           <span className="lore-presence-hint">
-            Dot size shows how often an entry is mentioned in each chapter. Click a dot to open the scene.
+            {t("dialogs.lorePresence.dot.size.shows.how.often.an.entry.is.mentioned")}
           </span>
         </div>
 
         <div className="lore-presence-body">
           {chapters.length === 0 || !category ? (
             <div className="lore-presence-empty">
-              {!category ? 'Create a Lore Book category to see its presence chart.' : 'No manuscript scenes yet.'}
+              {!category ? t("dialogs.lorePresence.create.a.lore.book.category.to.see.its.presence") : t("dialogs.lorePresence.no.manuscript.scenes.yet")}
             </div>
           ) : mentionedRows.length === 0 ? (
             <div className="lore-presence-empty">
-              No entries from “{category.name}” are mentioned in the manuscript yet.
-              Mentions are matched by entry name and keywords.
+              {richText("dialogs.lorePresence.no.entries.from.are.mentioned.in.the.manuscript.yet", { part1: (category.name) })}
             </div>
           ) : (
             <div className="lore-presence-grid">
@@ -147,7 +147,7 @@ export function LorePresenceModal({
                 const rowMax = Math.max(...row.cells.map(cell => cell.mentions), 1)
                 return (
                   <div key={row.entryId} className="lore-presence-row">
-                    <span className="lore-presence-name" title={`${row.name} · ${row.totalMentions.toLocaleString()} mentions`}>
+                    <span className="lore-presence-name" title={t('dialogs.lorePresence.totalMentions', { name: row.name, count: row.totalMentions, amount: row.totalMentions.toLocaleString() })}>
                       {row.name}
                     </span>
                     <div className="lore-presence-cells">
@@ -168,7 +168,7 @@ export function LorePresenceModal({
                               type="button"
                               className="lore-presence-dot"
                               style={{ width: 5 + Math.round((cell.mentions / rowMax) * 6) * 2, height: 5 + Math.round((cell.mentions / rowMax) * 6) * 2 }}
-                              title={`${row.name} — ${chapters[columnIndex].label}\n${cell.mentions.toLocaleString()} ${cell.mentions === 1 ? 'mention' : 'mentions'} in ${cell.sceneCount} ${cell.sceneCount === 1 ? 'scene' : 'scenes'}`}
+                              title={t(cell.sceneCount === 1 ? 'dialogs.lorePresence.oneScene' : 'dialogs.lorePresence.manyScenes', { name: row.name, chapter: chapters[columnIndex].label, count: cell.mentions, amount: cell.mentions.toLocaleString(), scenes: cell.sceneCount })}
                               onClick={() => {
                                 if (cell.firstSceneId === null) return
                                 onClose()
@@ -188,11 +188,9 @@ export function LorePresenceModal({
 
         <div className="modal-footer lore-presence-footer">
           <span className="lore-presence-footnote">
-            {unmentionedCount > 0 && category
-              ? `${unmentionedCount.toLocaleString()} ${unmentionedCount === 1 ? 'entry' : 'entries'} in “${category.name}” ${unmentionedCount === 1 ? 'has' : 'have'} no manuscript mentions.`
-              : ''}
+            {unmentionedCount > 0 && category ? t('dialogs.lorePresence.unmentioned', { count: unmentionedCount, amount: unmentionedCount.toLocaleString(), category: category.name }) : ''}
           </span>
-          <button className="modal-btn" onClick={onClose}>Close</button>
+          <button className="modal-btn" onClick={onClose}>{t("dialogs.lorePresence.close")}</button>
         </div>
       </div>
     </ModalOverlay>

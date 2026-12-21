@@ -18,6 +18,11 @@ for (const [key, value] of Object.entries(en)) {
 }
 assert.equal(t('menus.duplicateCount', { count: 3 }), 'Duplicate 3 items')
 assert.equal(t('menus.trashCount', { count: 1 }), 'Move to Trash')
+assert.equal(t('dialogs.draftComparison.addedCount', { count: 1, amount: '1' }), '+1 word')
+assert.equal(t('dialogs.wordCloud.wordOccurrences', { word: 'User {name}', count: 2, amount: '2' }), 'User {name}, 2 occurrences')
+for (const mentions of [1, 2]) for (const scenes of [1, 2]) {
+  assert.equal(t(scenes === 1 ? 'dialogs.lorePresence.oneScene' : 'dialogs.lorePresence.manyScenes', { name: 'Entry', chapter: 'Chapter', count: mentions, amount: String(mentions), scenes }), `Entry — Chapter\n${mentions} ${mentions === 1 ? 'mention' : 'mentions'} in ${scenes} ${scenes === 1 ? 'scene' : 'scenes'}`)
+}
 assert.equal(t('dialogs.trash.title'), 'Move to trash?')
 assert.equal(t('dialogs.trash.body', { name: 'My {name} manuscript' }), 'My {name} manuscript will be moved to the trash.')
 for (const count of [0, 1, 2, 50]) assert.equal(t('dialogs.bulkRename.confirm', { count }), `Rename ${count} ${count === 1 ? 'item' : 'items'}`)
