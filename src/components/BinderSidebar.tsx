@@ -1,3 +1,4 @@
+import { PanelFrame, PanelHeader } from './PanelFrame'
 import { getFolderProgress } from '../folderProgress'
 import { FolderProgressIcon } from './FolderProgressIcon'
 import { useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react'
@@ -41,6 +42,7 @@ function getFolderRole(node: TreeNode) {
 }
 
 type BinderSidebarProps = {
+  hidden?: boolean
   wordCountDisplay: BinderWordCountDisplay
   sceneWordCounts: Record<number, number>
   binderOpen: boolean
@@ -129,6 +131,7 @@ function InlineRenameInput({ id, label, onRenameNode, onRenamingIdChange }: Inli
 }
 
 export function BinderSidebar({
+  hidden = false,
   wordCountDisplay,
   sceneWordCounts,
   binderOpen,
@@ -421,13 +424,13 @@ export function BinderSidebar({
   }
 
   return (
-    <div id="sidebar" className={`${binderOpen ? '' : 'collapsed'} ${workspace !== 'editor' && workspace !== 'revision' ? 'hidden' : ''}`}>
-      <div id="sidebar-header">
+    <PanelFrame id="sidebar" hidden={hidden} className={binderOpen ? '' : 'collapsed'}>
+      <PanelHeader id="sidebar-header">
         {binderOpen && <span>Binder</span>}
         <div style={{ display: 'flex', flexDirection: binderOpen ? 'row' : 'column', gap: 2, alignItems: 'center' }}>
           {!binderOpen && (
             <button
-              title={panelLockActive ? 'Binder unavailable below 960px' : 'Expand binder'}
+              title={panelLockActive ? 'Binder unavailable at this window width' : 'Expand binder'}
               onClick={() => onBinderOpenChange(true)}
               disabled={panelLockActive}
             >
@@ -480,7 +483,7 @@ export function BinderSidebar({
             </>
           )}
         </div>
-      </div>
+      </PanelHeader>
 
       {binderOpen && <div id="tree">
         {manuscripts.length > 0 && !reviewMode && (
@@ -560,6 +563,6 @@ export function BinderSidebar({
           </div>
         )}
       </div>}
-    </div>
+    </PanelFrame>
   )
 }

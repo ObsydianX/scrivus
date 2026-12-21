@@ -1,3 +1,4 @@
+import { ToolbarFrame } from './PanelFrame'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { join } from '@tauri-apps/api/path'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -452,7 +453,7 @@ export function AtlasView({
 
   return (
     <div id="atlas-view" className={sidebarOpen ? undefined : 'atlas-sidebar-collapsed'}>
-      <div id="atlas-toolbar">
+      <ToolbarFrame id="atlas-toolbar">
         <details className="atlas-map-settings">
           <summary><i className="ti ti-settings" aria-hidden="true" />Map settings</summary>
           <div className="atlas-settings-content">
@@ -550,7 +551,7 @@ export function AtlasView({
             </>
           )}
         </div>
-      </div>
+      </ToolbarFrame>
 
       {activeMap && <div className="atlas-view-dock" role="toolbar" aria-label="Map view controls">
         <button className="atlas-tool-btn" onClick={() => updateViewport({ ...activeMap.viewport, zoom: activeMap.viewport.zoom - 0.12 })} title="Zoom out" aria-label="Zoom out"><i className="ti ti-minus" aria-hidden="true" /></button>

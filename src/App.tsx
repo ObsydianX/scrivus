@@ -49,6 +49,7 @@ import { BinderSidebar } from './components/BinderSidebar'
 import { CompileModal } from './components/CompileModal'
 import { BinderContextMenu, EditorContextMenu, SpellcheckContextMenu, TabContextMenu } from './components/ContextMenus'
 import { DraftDiffModal } from './components/DraftDiffModal'
+import { LayoutDebug } from './components/LayoutDebug'
 import { GradientOverlay } from './components/GradientOverlay'
 import { LorePresenceModal } from './components/LorePresenceModal'
 import { InspectorPanel } from './components/InspectorPanel'
@@ -244,6 +245,8 @@ import { MindMapView } from './components/MindMapView'
 import { AtlasView } from './components/AtlasView'
 import { LoreBookView } from './components/LoreBookView'
 import './App.css'
+import './workspaceLayout.css'
+import { resolveWorkspaceLayout, useWorkspaceViewport } from './workspaceLayout'
 import { CommandPalette } from './components/CommandPalette'
 import { normalizeBinderWordCountDisplay, type BinderWordCountDisplay, getBinderWordCounts } from './binderWordCounts'
 
@@ -277,7 +280,7 @@ const EMPTY_HIDDEN_CLOUD_WORDS: ReadonlySet<string> = new Set()
 
 export default function App() {
   // #region === STATE ===
-  const SIDE_PANEL_LOCK_WIDTH = 960
+  const { width: viewportWidth, compact: sidePanelsLocked } = useWorkspaceViewport()
 
   // ── App Message system ──
   const [appMessage, setAppMessage] = useState<AppMessage | null>(null)
@@ -358,7 +361,7 @@ export default function App() {
   const [focusMode, setFocusMode] = useState(false)
 
   // ── Binder states ──
-  const [binderOpen, setBinderOpen] = useState(window.innerWidth >= SIDE_PANEL_LOCK_WIDTH)
+  const [binderOpen, setBinderOpen] = useState(true)
 
   // ── Context Menu states ──
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; node: TreeNode; depth: number } | null>(null)
@@ -433,11 +436,11 @@ export default function App() {
   const [fnrUndoSnapshot, setFnrUndoSnapshot] = useState<{ fileId: string; content: string }[]>([])
 
   // ── Inspector Panel ──
-  const [inspectorOpen, setInspectorOpen] = useState(window.innerWidth >= SIDE_PANEL_LOCK_WIDTH)
-  const [sidePanelsLocked, setSidePanelsLocked] = useState(window.innerWidth < SIDE_PANEL_LOCK_WIDTH)
+  const [inspectorOpen, setInspectorOpen] = useState(true)
+  const [commentsOpen, setCommentsOpen] = useState(true)
 
   // ── Statusbar Panel ──
-  const [isNarrow, setIsNarrow] = useState(window.innerWidth < 600);
+  const isNarrow = sidePanelsLocked;
 
 
   // ── Inspector / notes state ──
@@ -1474,23 +1477,6 @@ export default function App() {
       cleanup?.()
     }
   }, [])
-
-  // --- Collapse panels on small window EFFECT --- 
-  useEffect(() => {
-    const handleResize = () => {
-      const locked = window.innerWidth < SIDE_PANEL_LOCK_WIDTH;
-      setIsNarrow(locked);
-      setSidePanelsLocked(locked);
-      if (locked) {
-        setBinderOpen(false);
-        setInspectorOpen(false);
-      }
-    };
-
-    window.addEventListener('resize', handleResize);
-    handleResize();
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // --- Disable browser context menu EFFECT --- 
 
@@ -6030,6 +6016,8 @@ export default function App() {
     (workspace === 'editor' || workspace === 'revision'))
   const canUseFindReplace = canUseProjectSearch && workspace === 'editor'
   const showFindReplace = showFnR && canUseFindReplace
+  const rightTool = showFindReplace ? 'replace' : showSearch && canUseProjectSearch ? 'search' : null
+  const panelLayout = resolveWorkspaceLayout(viewportWidth, workspace, focusMode, rightTool)
 
   useEffect(() => {
     if (!showFindReplace || !project || !fnrFind.trim()) {
@@ -7694,7 +7682,7 @@ export default function App() {
     : null
 
   return (
-    <div id="app" className={focusMode ? 'app-workspace editor-focus-mode' : 'app-workspace'} style={{ position: 'relative', ['--revise-glow-opacity' as string]: (reviseGlowPreview ?? (reviseGlowEnabled ? reviseGlowIntensity : 0)) / 100 }}>
+    <div id="app" data-workspace={workspace} data-compact={panelLayout.compact} data-right-tool={rightTool ?? undefined} className={focusMode ? 'app-workspace editor-focus-mode' : 'app-workspace'} style={{ ...panelLayout.style, position: 'relative', ['--revise-glow-opacity' as string]: (reviseGlowPreview ?? (reviseGlowEnabled ? reviseGlowIntensity : 0)) / 100 }}>
       {(Object.keys(workspaceViews) as (keyof typeof workspaceViews)[]).map(id => {
         const session = floating.current(id)
         if (!session) return null
@@ -7780,7 +7768,8 @@ export default function App() {
       <BinderSidebar
         wordCountDisplay={binderWordCountDisplay}
         sceneWordCounts={liveWordCounts}
-        binderOpen={binderOpen}
+        binderOpen={binderOpen && !panelLayout.compact}
+        hidden={!panelLayout.showBinder}
         workspace={workspace}
         projectOpen={!!project}
         reviewMode={Boolean(reviewPackage)}
@@ -7864,7 +7853,7 @@ export default function App() {
         onRestoreFromTrash={restoreFromTrash}
       />
       <SearchPanel
-        open={showSearch && canUseProjectSearch}
+        open={rightTool === 'search'}
         query={searchQuery}
         results={searchResults}
         loading={searchLoading}
@@ -7878,7 +7867,7 @@ export default function App() {
       />
 
       <FindReplacePanel
-        open={showFindReplace}
+        open={rightTool === 'replace'}
         find={fnrFind}
         replace={fnrReplace}
         scope={fnrScope}
@@ -8015,6 +8004,9 @@ export default function App() {
       />
       {workspace === 'revision' && revisionActiveId !== null && (
         <RevisionCommentsPane
+          hidden={!panelLayout.showComments}
+          open={commentsOpen && !panelLayout.compact}
+          onOpenChange={setCommentsOpen}
           panelLockActive={sidePanelsLocked}
           activeId={revisionActiveId}
           comments={revisionComments}
@@ -8041,9 +8033,9 @@ export default function App() {
         loreBook={loreBook}
         sceneContent={editor?.getHTML() ?? ''}
         onOpenLoreEntry={openLoreEntryById}
-        open={inspectorOpen && !reviewPackage}
+        hidden={!panelLayout.showInspector}
+        open={inspectorOpen && !reviewPackage && !panelLayout.compact}
         panelLockActive={sidePanelsLocked}
-        workspace={workspace}
         project={project}
         activeSceneId={activeNode?.type === 'doc' && !isTrashPreview ? activeNode.id : null}
         activeSceneMetadata={activeSceneMetadata}
@@ -8143,6 +8135,7 @@ export default function App() {
       />
       {renderSharedModals()}
 
+      {import.meta.env.DEV && <LayoutDebug />}
       {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
     </div>
   )

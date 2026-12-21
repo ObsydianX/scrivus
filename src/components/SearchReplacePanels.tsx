@@ -1,3 +1,4 @@
+import { PanelFrame, PanelHeader } from './PanelFrame'
 import type { RefObject } from 'react'
 import type { SearchResult } from '../search'
 import type { FindReplaceMatch } from '../findReplacePreview'
@@ -28,13 +29,13 @@ export function SearchPanel({
   if (!open) return null
 
   return (
-    <div id="search-panel">
-      <div id="search-panel-header">
+    <PanelFrame id="search-panel">
+      <PanelHeader id="search-panel-header">
         Search
         <button onClick={onClose}>
           <i className="ti ti-x" aria-hidden="true" />
         </button>
-      </div>
+      </PanelHeader>
       <div id="search-input-wrap">
         <input
           id="search-input"
@@ -81,7 +82,7 @@ export function SearchPanel({
           </div>
         ))}
       </div>
-    </div>
+    </PanelFrame>
   )
 }
 
@@ -121,13 +122,13 @@ export function FindReplacePanel({
   if (!open) return null
 
   return (
-    <div id="fnr-panel">
-      <div id="fnr-panel-header">
+    <PanelFrame id="fnr-panel">
+      <PanelHeader id="fnr-panel-header">
         Find & Replace
         <button onClick={onClose}>
           <i className="ti ti-x" aria-hidden="true" />
         </button>
-      </div>
+      </PanelHeader>
       <div id="fnr-body">
         <input
           ref={inputRef}
@@ -194,6 +195,6 @@ export function FindReplacePanel({
           )}
         </section>
       )}
-    </div>
+    </PanelFrame>
   )
 }

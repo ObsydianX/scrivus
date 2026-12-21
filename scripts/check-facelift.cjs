@@ -19,6 +19,7 @@ async function main() {
         import { orderLoreSubcategories } from './src/loreSubcategories'
         import { countLatestRevisionWords } from './src/wordCount'
         import { parseSceneTabs, formatSceneTabTitle, getTabIndexAfterRemoval } from './src/sceneTabs'
+        import { resolveWorkspaceLayout } from './src/workspaceLayout'
         import { getActiveComments, RevisionCommentsPane } from './src/components/RevisionView'
         import { OutlineView } from './src/components/OutlineView'
         import { LoreBookView } from './src/components/LoreBookView'
@@ -262,8 +263,24 @@ async function main() {
         assert.ok(html.includes('A difficult arrival'))
         assert.ok(html.includes('<th>POV</th>'))
         assert.ok(!html.includes('<th>Location</th>'))
+        // Tool changes must preserve reserved manuscript geometry at every supported width.
+        for (const width of [750, 900, 959, 960, 1280, 1920]) {
+          const normal = resolveWorkspaceLayout(width, 'editor', false, null)
+          for (const tool of ['search', 'replace']) {
+            const withTool = resolveWorkspaceLayout(width, 'editor', false, tool)
+            assert.deepEqual(withTool.style, normal.style)
+            assert.equal(withTool.showInspector, false)
+            assert.equal(withTool.showBinder, true)
+          }
+          assert.equal(normal.compact, width < 960)
+          assert.equal(normal.showInspector, true)
+          assert.equal(resolveWorkspaceLayout(width, 'revision', false, 'search').showComments, false)
+          assert.equal(resolveWorkspaceLayout(width, 'revision', false, null).showComments, true)
+          assert.equal(resolveWorkspaceLayout(width, 'editor', true, null).showBinder, false)
+          assert.equal(resolveWorkspaceLayout(width, 'atlas', false, null).showBinder, false)
+        }
         const lockedComments = renderToStaticMarkup(<RevisionCommentsPane panelLockActive activeId={3} comments={comments} activeTabIndex={0} tabs={tabs} activeCommentId={null} pendingComment={null} content='' draftText='' />)
-        assert(lockedComments.includes('class="collapsed"'))
+        assert(/class="[^"]*\bcollapsed\b[^"]*"/.test(lockedComments))
         assert(lockedComments.includes('disabled=""'))
         assert(!lockedComments.includes('revision-comment-filters'))
         html = renderToStaticMarkup(<RevisionCommentsPane activeId={3} comments={comments} activeTabIndex={0} tabs={tabs} activeCommentId={null} pendingComment={null} content='' draftText='' />)

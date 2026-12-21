@@ -1,3 +1,4 @@
+import { PanelFrame, PanelHeader } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ChecklistItem, LoreBook, Project, SceneMetadata } from '../types'
 import { countLoreMentions } from '../loreBacklinks'
@@ -42,12 +43,12 @@ function InspectorDrawer({
 }
 
 export function InspectorPanel({
+  hidden = false,
   loreBook,
   sceneContent,
   onOpenLoreEntry,
   open,
   panelLockActive,
-  workspace,
   project,
   activeSceneId,
   activeSceneMetadata,
@@ -69,12 +70,12 @@ export function InspectorPanel({
   onChecklistDropIndexChange,
   onAddChecklistItem,
 }: {
+  hidden?: boolean
   loreBook: LoreBook
   sceneContent: string
   onOpenLoreEntry: (categoryId: string, entryId: string) => void
   open: boolean
   panelLockActive: boolean
-  workspace: 'editor' | 'revision' | 'outline' | 'lorebook' | 'mindmap' | 'atlas'
   project: Project | null
   activeSceneId: number | null
   activeSceneMetadata: SceneMetadata | null
@@ -114,12 +115,12 @@ export function InspectorPanel({
   }
 
   return (
-    <div id="inspector" className={`${open ? '' : 'collapsed'} ${workspace !== 'editor' ? 'hidden' : ''}`}>
-      <div id="inspector-header">
+    <PanelFrame id="inspector" hidden={hidden} className={open ? '' : 'collapsed'}>
+      <PanelHeader id="inspector-header">
         <div style={{ display: 'flex', flexDirection: open ? 'row' : 'column', gap: 2, alignItems: 'center' }}>
           {!open && (
             <button
-              title={panelLockActive ? 'Inspector unavailable below 960px' : 'Expand inspector'}
+              title={panelLockActive ? 'Inspector unavailable at this window width' : 'Expand inspector'}
               onClick={() => onOpenChange(true)}
               disabled={panelLockActive}
             >
@@ -136,7 +137,7 @@ export function InspectorPanel({
           )}
         </div>
         {open && <span>Inspector</span>}
-      </div>
+      </PanelHeader>
       {open && <div className="inspector-sections" role="group" aria-label="Inspector sections">
         {([['scene', 'Scene'], ['notes', 'Notes']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>{label}</button>)}
       </div>}
@@ -178,7 +179,7 @@ export function InspectorPanel({
         />
         </div>
       )}
-    </div>
+    </PanelFrame>
   )
 }
 

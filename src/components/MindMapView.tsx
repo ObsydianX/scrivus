@@ -1,3 +1,4 @@
+import { ToolbarFrame } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CanvasMinimap, fitCanvasBounds, getCanvasBounds } from './CanvasMinimap'
 import { MIN_CANVAS_ZOOM, MAX_CANVAS_ZOOM } from '../constants'
@@ -606,7 +607,7 @@ export function MindMapView({
 
   return (
     <div id="mindmap-view">
-      <div id="mindmap-toolbar">
+      <ToolbarFrame id="mindmap-toolbar">
         <div className="mindmap-toolbar-group canvas-tool-dock" role="toolbar" aria-label="Canvas tools">
           <button className="mindmap-tool-btn mindmap-tool-btn-primary" onClick={addNode} title="Add node">
             <i className="ti ti-plus" aria-hidden="true" />
@@ -695,7 +696,7 @@ export function MindMapView({
             <span className="mindmap-toolbar-hint">Drag the canvas to pan. Select a node to link it to a scene or connect it to another node.</span>
           )}
         </div>
-      </div>
+      </ToolbarFrame>
 
       <div id="mindmap-canvas-wrap" ref={canvasRef}>
         <CanvasMinimap nodes={minimapNodes} edges={map.edges} viewport={viewport} view={{ x: viewX, y: viewY, width: viewWidth, height: viewHeight }} selectedId={selectedNodeId} onNavigate={updateViewport} />

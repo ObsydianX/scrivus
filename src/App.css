@@ -849,29 +849,8 @@ body,
    -------------------------------------------------------------------------- */
 
 /* Left binder panel containing manuscript/notes/trash tree. */
-#sidebar {
-  width: 260px;
-  min-width: 260px;
-  display: flex;
-  flex-direction: column;
-  background: var(--panel-bg);
-  border-right: 1px solid var(--border-main);
-  padding-top: 36px;
-}
 
 /* Header row for the binder panel. */
-#sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px 6px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  user-select: none;
-}
 
 #sidebar-header .header-buttons {
   display: flex;
@@ -910,18 +889,6 @@ body,
 }
 
 /* Collapsed binder rail */
-#sidebar.collapsed {
-  width: 36px;
-  min-width: 36px;
-}
-
-#sidebar.collapsed #sidebar-header {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 0;
-  gap: 2px;
-}
 
 /* Vertical divider between icon group and collapse button (expanded state) */
 .sidebar-sep {
@@ -5039,28 +5006,6 @@ mark.fnr-highlight {
    -------------------------------------------------------------------------- */
 
 /* Side panel for project-wide search results. */
-#search-panel {
-  width: 280px;
-  min-width: 280px;
-  display: flex;
-  flex-direction: column;
-  background: #252526;
-  border-right: 1px solid #111;
-  padding-top: 36px;
-  overflow: hidden;
-}
-
-#search-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px 6px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #858585;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
 
 #search-panel-header button {
   border: none;
@@ -5207,28 +5152,6 @@ mark.fnr-highlight {
    -------------------------------------------------------------------------- */
 
 /* Side panel for find-and-replace controls. */
-#fnr-panel {
-  width: 280px;
-  min-width: 280px;
-  display: flex;
-  flex-direction: column;
-  background: #252526;
-  border-right: 1px solid #111;
-  padding-top: 36px;
-  overflow: hidden;
-}
-
-#fnr-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px 6px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #858585;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
 
 #fnr-panel-header button {
   border: none;
@@ -5350,42 +5273,7 @@ mark.fnr-highlight {
    -------------------------------------------------------------------------- */
 
 #inspector {
-  width: 260px;
-  min-width: 260px;
-  display: flex;
-  flex-direction: column;
-  background: #252526;
-  border-left: 1px solid #111;
-  padding-top: 36px;
-  flex-shrink: 0;
-  overflow: hidden;
   user-select: none;
-}
-
-#inspector.collapsed {
-  width: 36px;
-  min-width: 36px;
-}
-
-#inspector-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px 6px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #858585;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  user-select: none;
-}
-
-#inspector.collapsed #inspector-header {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 0;
-  gap: 2px;
 }
 
 #inspector-header button {
@@ -9563,10 +9451,13 @@ body.atlas-dragging * {
 
 #scene-tab-bar,
 #revision-tab-bar,
-#inspector,
 #revision-comments,
 #lorebook-sidebar {
   background: var(--panel-bg);
+  border-color: var(--border-main);
+}
+
+#inspector {
   border-color: var(--border-main);
 }
 
@@ -10572,37 +10463,8 @@ button.welcome-update-notice:focus-visible {
 /* #region === REVISION COMMENTS PANE === */
 
 /* Fixed-width panel on the right */
-#revision-comments-pane {
-  width: 260px;
-  min-width: 260px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid #111;
-  background: #252526;
-  overflow: hidden;
-  padding-top: 36px;
-}
-
-#revision-comments-pane.collapsed {
-  width: 36px;
-  min-width: 36px;
-}
 
 /* Header row */
-#revision-comments-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px 6px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #858585;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  flex-shrink: 0;
-  user-select: none;
-}
 
 .revision-comments-title {
   display: flex;
@@ -10610,14 +10472,6 @@ button.welcome-update-notice:focus-visible {
   justify-content: flex-end;
   gap: 8px;
   min-width: 0;
-}
-
-#revision-comments-pane.collapsed #revision-comments-header {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 0;
-  gap: 2px;
 }
 
 #revision-comments-header button {
@@ -10964,12 +10818,7 @@ button.welcome-update-notice:focus-visible {
 }
 
 #revision-comments-pane {
-  background: var(--panel-bg);
   border-left-color: var(--border-main);
-}
-
-#revision-comments-header {
-  color: var(--text-muted);
 }
 
 #revision-comments-list {
@@ -11046,10 +10895,13 @@ button.welcome-update-notice:focus-visible {
 }
 
 #scene-tab-bar,
-#inspector,
 #revision-comments,
 #lorebook-sidebar {
   background: var(--panel-bg);
+  border-color: var(--border-main);
+}
+
+#inspector {
   border-color: var(--border-main);
 }
 
@@ -11087,7 +10939,6 @@ button.welcome-update-notice:focus-visible {
   color: var(--text-muted);
 }
 
-#inspector-header,
 #empty-state,
 #revision-empty,
 #revision-empty i,
@@ -11264,14 +11115,8 @@ button.welcome-update-notice:focus-visible {
 
 #search-panel,
 #fnr-panel {
-  background: var(--panel-bg);
   border-right-color: var(--border-main);
   color: var(--text-main);
-}
-
-#search-panel-header,
-#fnr-panel-header {
-  color: var(--text-muted);
 }
 
 #search-panel-header button,
@@ -11684,15 +11529,7 @@ button.welcome-update-notice:focus-visible {
   /* Keep teal as the fallback across themes; high-contrast themes override it. */
   --revision-status-complete: #77cbbd;
 }
-
-#app.app-workspace { --shell-height: 60px; --inspector-width: 260px; }
-#inspector:not(.collapsed),
-#revision-comments-pane:not(.collapsed) {
-  width: var(--inspector-width);
-  min-width: var(--inspector-width);
-}
 #menubar.workspace-header {
-  height: var(--shell-height);
   gap: 12px;
   padding: 0 14px;
 }
@@ -11754,17 +11591,8 @@ button.welcome-update-notice:focus-visible {
 .workspace-navigation button.active i { color: var(--accent); }
 .workspace-header > .app-menus { margin-right: auto; }
 .workspace-header .theme-menu { margin-left: 0; }
-#app.app-workspace > #sidebar,
-#app.app-workspace > #editor-area,
-#app.app-workspace > #inspector,
-#app.app-workspace > #search-panel,
-#app.app-workspace > #fnr-panel,
-#app.app-workspace > #revision-comments-pane { padding-top: var(--shell-height); }
 #app.app-workspace.editor-focus-mode > #editor-area { padding-top: 0; }
 #app.app-workspace.floating-workspace > #editor-area { padding-top: 0; }
-
-#sidebar-header, #inspector-header { min-height: 48px; padding: 10px 14px; }
-#sidebar.collapsed #sidebar-header, #inspector.collapsed #inspector-header { padding: 10px 4px; }
 .tree-item { min-height: 32px; border-radius: 6px; margin: 1px 7px; }
 .tree-item.active {
   background: color-mix(in srgb, var(--accent) 14%, var(--panel-bg));
@@ -12160,9 +11988,7 @@ button.welcome-update-notice:focus-visible {
 .revision-reading-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 40px; padding: 9px 24px; background: var(--panel-bg); border-bottom: 1px solid var(--border-main); font-size: 11px; color: var(--text-muted); }
 .revision-reading-toolbar > span:first-child { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
 #revision-wrap { padding-top: 44px; padding-bottom: 64px; }
-#revision-comments-pane.collapsed { min-width: 36px; }
-#revision-comments-header { min-height: 48px; padding: 10px 14px; border-bottom: 0; }
-#revision-comments-pane.collapsed #revision-comments-header { padding: 10px 4px; }
+#revision-comments-header { border-bottom: 0; }
 .revision-comment-filters { display: flex; gap: 4px; padding: 12px; border-bottom: 0; }
 .revision-comment-filters button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-muted); font: inherit; font-size: 11px; cursor: pointer; }
 .revision-comment-filters button[aria-pressed='true'] { background: var(--panel-bg-2); border-color: var(--border-soft); color: var(--text-main); }
@@ -12386,15 +12212,6 @@ button.welcome-update-notice:focus-visible {
     margin: 0;
     justify-self: stretch;
     justify-content: center;
-  }
-}
-@media (max-width: 959px) {
-  #revision-comments-pane.collapsed #revision-comments-header button {
-    opacity: .38;
-    color: var(--text-muted);
-    background: none;
-    cursor: default;
-    pointer-events: none;
   }
 }
 /* Interface chrome should not become part of a dragged text selection. */

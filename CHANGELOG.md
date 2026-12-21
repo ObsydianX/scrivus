@@ -5,6 +5,10 @@ All notable Scrivus changes are tracked here.
 ## 0.3.6
 
 - Changed: Updated the Scrivus logo across the app, desktop icons, installer, and website.
+- Changed: Consolidated duplicate dark-theme colors without changing the appearance of any of the 20 themes. Documented the shared teal completion-status fallback.
+- Changed: Added shared panel and toolbar frames with centralized workspace layout rules. Opening or closing side panels no longer shifts or rewraps manuscript text; window resizing remains responsive.
+- Changed: Search and Find and Replace now temporarily use the right-hand Inspector slot. Closing them restores the previous panel state. Search uses the same slot in Revise, temporarily replacing comments.
+- Developer: Added a development-only layer inspector (Ctrl+Alt+Shift+L) and layout regression checks with screenshot capture.
 
 ## 0.3.5
 

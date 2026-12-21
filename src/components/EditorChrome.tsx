@@ -1,3 +1,4 @@
+import { ToolbarFrame } from './PanelFrame'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Editor } from '@tiptap/react'
 import type { SceneTab, SprintTimerState } from '../types'
@@ -230,7 +231,7 @@ export function EditorToolbar({
   }
 
   return (
-    <div id="editor-toolbar">
+    <ToolbarFrame id="editor-toolbar">
       <div className="editor-toolbar-group">
         <button
           type="button"
@@ -343,7 +344,7 @@ export function EditorToolbar({
           <i className="ti ti-link" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </ToolbarFrame>
   )
 }
 

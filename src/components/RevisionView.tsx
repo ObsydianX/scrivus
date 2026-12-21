@@ -1,3 +1,4 @@
+import { PanelFrame, PanelHeader, ToolbarFrame } from './PanelFrame'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import { escapeAttr } from '../text'
 import type { RevisionComment, SceneTab } from '../types'
@@ -33,6 +34,9 @@ type RevisionViewProps = {
 }
 
 type RevisionCommentsPaneProps = {
+  hidden?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   panelLockActive?: boolean
   activeId: number | null
   comments: RevisionComment[]
@@ -258,7 +262,7 @@ export function RevisionView({
             })}
           </div>
         )}
-        <div className="revision-reading-toolbar"><span><i className="ti ti-message-circle" aria-hidden="true" /> Review</span><span>Select text to add a comment <span aria-hidden="true">·</span> Read-only manuscript</span></div>
+        <ToolbarFrame className="revision-reading-toolbar"><span><i className="ti ti-message-circle" aria-hidden="true" /> Review</span><span>Select text to add a comment <span aria-hidden="true">·</span> Read-only manuscript</span></ToolbarFrame>
         <DocumentTitleBar title={titleBarText} bookmarked={bookmarked} />
         <div className="revision-text-viewport">
         <div id="revision-scroll" ref={scrollRef}>
@@ -292,6 +296,9 @@ export function RevisionView({
 }
 
 export function RevisionCommentsPane({
+  hidden = false,
+  open = true,
+  onOpenChange = () => {},
   panelLockActive = false,
   activeId,
   comments,
@@ -310,17 +317,9 @@ export function RevisionCommentsPane({
   onUnresolveComment,
   onDeleteCommentRequest,
 }: RevisionCommentsPaneProps) {
-  const [commentsExpanded, setCommentsOpen] = useState(true)
-  const [narrowWindow, setNarrowWindow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 960)
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 959px)')
-    const update = () => setNarrowWindow(query.matches)
-    update()
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  const commentsLocked = panelLockActive || narrowWindow
-  const commentsOpen = commentsExpanded && !commentsLocked
+  const setCommentsOpen = onOpenChange
+  const commentsLocked = panelLockActive
+  const commentsOpen = open && !commentsLocked
   const [commentFilter, setCommentFilter] = useState<'all' | 'open' | 'resolved'>('all')
   const activeComments = getActiveComments(comments, activeId, activeTabIndex, tabs)
   const openCount = activeComments.filter(comment => !comment.resolved).length
@@ -328,8 +327,8 @@ export function RevisionCommentsPane({
   const visibleComments = activeComments.filter(comment => commentFilter === 'all' || (commentFilter === 'resolved' ? comment.resolved : !comment.resolved))
 
   return (
-    <div id="revision-comments-pane" className={commentsOpen ? '' : 'collapsed'}>
-      <div id="revision-comments-header">
+    <PanelFrame hidden={hidden} id="revision-comments-pane" className={commentsOpen ? '' : 'collapsed'}>
+      <PanelHeader id="revision-comments-header">
         <div style={{ display: 'flex', flexDirection: commentsOpen ? 'row' : 'column', gap: 2, alignItems: 'center' }}>
           {!commentsOpen && (
             <button disabled={commentsLocked} title={commentsLocked ? 'Comments unavailable at this window width' : 'Expand comments'} onClick={() => { if (!commentsLocked) setCommentsOpen(true) }}>
@@ -355,7 +354,7 @@ export function RevisionCommentsPane({
             )}
           </div>
         )}
-      </div>
+      </PanelHeader>
 
       {commentsOpen && <div className="revision-comment-filters" role="group" aria-label="Filter comments">
         {([['all', 'All', activeComments.length], ['open', 'Open', openCount], ['resolved', 'Resolved', resolvedCount]] as const).map(([filter, label, count]) => <button key={filter} type="button" aria-pressed={commentFilter === filter} onClick={() => setCommentFilter(filter)}>{label}<span>{count}</span></button>)}
@@ -486,6 +485,6 @@ export function RevisionCommentsPane({
           </div>
         ))}
       </div>}
-    </div>
+    </PanelFrame>
   )
 }
