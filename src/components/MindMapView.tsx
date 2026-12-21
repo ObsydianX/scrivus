@@ -1,6 +1,6 @@
 import { WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay } from './Overlay'
-import { ToolbarFrame } from './PanelFrame'
+import { PanelFrame, ToolbarFrame } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CanvasMinimap, fitCanvasBounds, getCanvasBounds } from './CanvasMinimap'
 import { MIN_CANVAS_ZOOM, MAX_CANVAS_ZOOM } from '../constants'
@@ -623,7 +623,7 @@ export function MindMapView({
           </button>
         </div>
 
-        <div data-layout-layer="panels" className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label="Selection properties">
+        <PanelFrame variant="properties" className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label="Selection properties">
           {selectedNode ? (
             <>
               <WorkspaceField label="Kind" className="mindmap-field mindmap-field-short">
@@ -692,7 +692,7 @@ export function MindMapView({
           ) : (
             <span className="mindmap-toolbar-hint">Drag the canvas to pan. Select a node to link it to a scene or connect it to another node.</span>
           )}
-        </div>
+        </PanelFrame>
       </ToolbarFrame>
 
       <div id="mindmap-canvas-wrap" ref={canvasRef}>

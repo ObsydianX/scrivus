@@ -486,7 +486,7 @@ export function AtlasView({
           </div>
         </details>
 
-        <div data-layout-layer="panels" className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label="Selected place">
+        <PanelFrame variant="properties" className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label="Selected place">
           {selectedMarker && (
             <>
               <WorkspaceHeader layout="stacked"><span>{getMarkerKind(selectedMarker.kind).label}</span><h2>{selectedMarker.label || 'Unnamed place'}</h2><button className="atlas-tool-btn" title="Close place card" aria-label="Close place card" onClick={() => setSelectedMarkerId(null)}><i className="ti ti-x" aria-hidden="true" /></button></WorkspaceHeader>
@@ -549,7 +549,7 @@ export function AtlasView({
               )}
             </>
           )}
-        </div>
+        </PanelFrame>
       </ToolbarFrame>
 
       {activeMap && <WorkspaceViewControls className="atlas-view-dock" buttonClassName="atlas-tool-btn" label="Map view controls"

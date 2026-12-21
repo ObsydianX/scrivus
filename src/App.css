@@ -11769,8 +11769,7 @@ button.welcome-update-notice:focus-visible {
 /* Canvas tools overlay the board instead of consuming a full-width strip. */
 #mindmap-view { position: relative; }
 #mindmap-toolbar { display: contents; }
-#mindmap-view .canvas-tool-dock,
-#mindmap-view .canvas-properties.has-selection {
+#mindmap-view .canvas-tool-dock {
   position: absolute;
   z-index: var(--layer-workspace-controls);
   padding: 7px;
@@ -11801,9 +11800,6 @@ button.welcome-update-notice:focus-visible {
   right: 16px;
   width: min(300px, calc(100% - 100px));
   max-height: calc(100% - 100px);
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   padding: 16px;
   pointer-events: auto;
@@ -11871,7 +11867,7 @@ button.welcome-update-notice:focus-visible {
 .atlas-settings-content .atlas-toolbar-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .atlas-settings-content .atlas-map-overlay-picker { width: 100%; }
 #atlas-view .atlas-place-card { display: none; }
-#atlas-view .atlas-place-card.has-selection { position: absolute; right: 16px; top: 16px; z-index: var(--layer-workspace-controls); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(320px, calc(100% - 280px)); max-height: calc(100% - 90px); overflow-y: auto; gap: 14px; padding: 18px; background: var(--panel-bg); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: 0 8px 28px #0003; }
+#atlas-view .atlas-place-card.has-selection { right: 16px; top: 16px; width: min(320px, calc(100% - 280px)); max-height: calc(100% - 90px); gap: 14px; padding: 18px; --property-panel-shadow: 0 8px 28px #0003; }
 .atlas-place-card header { position: relative; grid-column: 1 / -1; padding-right: 30px; }
 .atlas-place-card header > span { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .atlas-place-card header h2 { margin-top: 6px; font: 600 23px Georgia, serif; overflow-wrap: anywhere; }
@@ -12481,13 +12477,24 @@ button.lore-image-missing {
 
 /* #region === WORKSPACE LAYOUT === */
 /* Layout ownership lives here. Workspace content keeps its own styling. */
-.panel-frame {
+.panel-frame:not(.panel-frame-properties) {
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
   background: var(--panel-bg);
   color: var(--text-main);
+}
+:is(#mindmap-view, #atlas-view) .panel-frame-properties.has-selection {
+  position: absolute;
+  z-index: var(--layer-workspace-controls);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  box-shadow: var(--property-panel-shadow, 0 6px 24px #0003);
 }
 .panel-header {
   display: flex;

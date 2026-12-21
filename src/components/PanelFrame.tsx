@@ -1,8 +1,8 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 /** Shared panel structure. Placement and visibility belong to the app layout. */
-export function PanelFrame({ as: Element = 'div', className = '', ...props }: ComponentPropsWithoutRef<'div'> & { as?: 'div' | 'nav' | 'section' | 'aside' }) {
-  return <Element data-layout-layer="panels" {...props} className={`panel-frame ${className}`.trim()} />
+export function PanelFrame({ as: Element = 'div', variant = 'sidebar', className = '', ...props }: ComponentPropsWithoutRef<'div'> & { as?: 'div' | 'nav' | 'section' | 'aside'; variant?: 'sidebar' | 'properties' }) {
+  return <Element data-layout-layer="panels" {...props} className={`panel-frame panel-frame-${variant} ${className}`.trim()} />
 }
 
 export function PanelHeader({ className = '', ...props }: ComponentPropsWithoutRef<'div'>) {

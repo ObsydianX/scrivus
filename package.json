@@ -29,6 +29,7 @@
     "check:layers": "node scripts/check-layer-ownership.mjs",
     "check:lore-panels": "node scripts/check-lore-panels.mjs",
     "check:outline-layout": "node scripts/check-outline-layout.mjs",
+    "check:property-panels": "node scripts/check-property-panels.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

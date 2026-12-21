@@ -198,6 +198,22 @@ semantic tags and should not introduce extra wrappers or workspace placement rul
 
 ## Theme and scaling verification
 
+Canvas and Atlas property surfaces now use PanelFrame's properties variant.
+The selected-card grid, border, background, radius, vertical scrolling, and shadow
+are shared in App.css. Canvas keeps its 300px width, 12px gap, 16px padding and
+empty-selection hint; Atlas keeps its 320px width, 14px gap, 18px padding, stronger
+shadow, and hidden empty state. Workspace-specific positioning and height limits
+remain CSS-owned; each component retains selection and field/action behavior.
+No wrapper elements were added. Sidebar defaults are separate from property-card
+presentation so the latter does not inherit flex-column layout or clipping.
+
+`npm run check:property-panels` compares real Canvas/Atlas components and committed
+CSS at `18ee1c5` against the shared frames. Ten cases cover no selection, Canvas
+node/edge selection, and Atlas marker selection at 1280px and 750px. It compares
+card/descendant geometry and visual styles and verifies panel layer ownership.
+The isolated fixture uses bundled samples and mock image-path IPC, with no user
+project I/O or screenshots.
+
 Lore navigation and entry browsing now use PanelFrame's semantic nav/section
 variants. Collapse state is local UI state; grid dimensions, responsive widths,
 and 36px rails are centralized in App.css. Collapsing either panel releases its
