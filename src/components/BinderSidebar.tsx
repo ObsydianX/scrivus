@@ -1,7 +1,7 @@
-import { PanelFrame, PanelHeader } from './PanelFrame'
+import { PanelFrame, PanelHeader, PanelHeaderActions } from './PanelFrame'
 import { getFolderProgress } from '../folderProgress'
 import { FolderProgressIcon } from './FolderProgressIcon'
-import { useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import type { DropTarget, Manuscript, SceneStatus, TreeNode } from '../types'
 import { normalizeSceneMetadata } from '../constants'
 import { showBinderWordCount, type BinderWordCountDisplay } from '../binderWordCounts'
@@ -208,12 +208,12 @@ export function BinderSidebar({
             else toggleExpand({ stopPropagation: () => { } } as React.MouseEvent)
           }}
         >
-          <span style={{ width: depth * 14 + 4, flexShrink: 0, display: 'inline-block' }} />
+          <span className="binder-tree-indent" style={{ '--tree-depth': depth } as CSSProperties} />
           {node.type === 'folder'
             ? <span className="toggle" onClick={toggleExpand}>
               <i className={`ti ti-chevron-${isExpanded ? 'down' : 'right'}`} aria-hidden="true" />
             </span>
-            : <span style={{ width: 16, flexShrink: 0 }} />
+            : <span className="binder-toggle-spacer" />
           }
           <span className="item-icon">
             <i className={`ti ti-${manuscript ? 'book-2' : node.type === 'folder' ? 'folder' : 'file-text'}`} aria-hidden="true" />
@@ -280,7 +280,7 @@ export function BinderSidebar({
       }
 
       return (
-        <div key={n.id} style={{ opacity: isDragSource ? 0.4 : 1 }}>
+        <div key={n.id} className="binder-tree-node" data-drag-source={isDragSource}>
           {isDropBefore && !isProtected && <div className="drop-line" />}
           <div
             className={`tree-item${activeId === n.id ? ' active' : ''}${isSelected ? ' selected' : ''}${isDropFolder ? ' drag-over-folder' : ''}`}
@@ -359,10 +359,10 @@ export function BinderSidebar({
               onContextMenuChange({ x: e.clientX, y: e.clientY, node: n, depth })
             }}
           >
-            <span style={{ width: depth * 14 + 4, flexShrink: 0, display: 'inline-block' }} />
+            <span className="binder-tree-indent" style={{ '--tree-depth': depth } as CSSProperties} />
             {n.type === 'folder'
               ? <span className="toggle"><i className={`ti ti-chevron-${n.open ? 'down' : 'right'}`} aria-hidden="true" /></span>
-              : <span style={{ width: 16, flexShrink: 0 }} />
+              : <span className="binder-toggle-spacer" />
             }
             {n.type === 'folder' && <span className="item-icon">
               <i className={`ti ti-${n.id === 1 ? 'book-2' :
@@ -427,7 +427,7 @@ export function BinderSidebar({
     <PanelFrame id="sidebar" hidden={hidden} className={binderOpen ? '' : 'collapsed'}>
       <PanelHeader id="sidebar-header">
         {binderOpen && <span>Binder</span>}
-        <div style={{ display: 'flex', flexDirection: binderOpen ? 'row' : 'column', gap: 2, alignItems: 'center' }}>
+        <PanelHeaderActions>
           {!binderOpen && (
             <button
               title={panelLockActive ? 'Binder unavailable at this window width' : 'Expand binder'}
@@ -482,7 +482,7 @@ export function BinderSidebar({
               </button>
             </>
           )}
-        </div>
+        </PanelHeaderActions>
       </PanelHeader>
 
       {binderOpen && <div id="tree">
@@ -513,7 +513,7 @@ export function BinderSidebar({
         )}
         {renderNodes(tree, 0)}
         <div
-          style={{ flex: 1, minHeight: 40 }}
+          className="binder-drop-end"
           onDragOver={e => {
             if (reviewMode) return
             e.preventDefault()
@@ -526,15 +526,15 @@ export function BinderSidebar({
           onDrop={reviewMode ? undefined : e => { e.preventDefault(); onDrop(-1) }}
         />
         {!reviewMode && <div
-          className="tree-item"
+          className="tree-item binder-trash-row"
           onClick={e => {
             if ((e.target as HTMLElement).closest('.item-actions')) return
             onTrashOpenChange(v => !v)
             if (!trashOpen) onLoadTrash()
           }}
-          style={{ marginTop: 4, paddingTop: 6 }}
+
         >
-          <span style={{ width: 4, flexShrink: 0, display: 'inline-block' }} />
+          <span className="binder-tree-indent" />
           <span className="toggle">
             <i className={`ti ti-chevron-${trashOpen ? 'down' : 'right'}`} aria-hidden="true" />
           </span>

@@ -146,7 +146,58 @@ zoom display, and implicit input labels in a temporary fixture, then captures Lo
 Canvas, and Atlas screenshots. It uses the same development WebView connection as
 the other browser checks and does not save project data from its fixture.
 
+## Remaining workspace audit (after a053ced)
+
+This audit records remaining candidates. Lore navigation framing and independent
+collapse have since been implemented as described below; other migrations remain pending.
+
+Priority 1 is now implemented: PanelHeaderActions supplies the repeated action
+container for Binder, Inspector, and revision comments. App.css derives its
+orientation from the containing collapsed frame. Binder indentation uses a
+runtime depth custom property; spacer dimensions, end-drop area, trash spacing,
+and Binder/checklist drag opacity are CSS-owned. Tree traversal and drag/drop
+callbacks remain unchanged. Binder has only its two runtime depth style inputs;
+Inspector has no inline styles. Outline remains the next candidate.
+
+| Priority | Area | Finding and proposed scope |
+| --- | --- | --- |
+| 1 | Binder, Inspector, revision comments | All already use PanelFrame/PanelHeader. Their header-action containers repeat the same inline flex layout, including row/column switching. Share a small header-actions primitive and let App.css derive orientation from the parent collapsed state. Keep collapse/lock callbacks in the caller. |
+| 1 | Binder and Inspector trees | Fixed spacer sizes, Binder scroll/trash spacing, and drag opacity remain inline. Move fixed values and drag-state presentation to CSS; pass tree depth as a custom property. Keep drag/drop and tree traversal local. |
+| 2 | Outline | Header controls use a plain div and inherit the workspace-surface layer rather than tools ownership. Column widths (224/148/96/200/156/132px), minimum-table-width arithmetic, and 18px depth spacing remain in JSX. Consolidate widths in CSS with column/state classes and depth inputs; retain real table/col semantics and chart data. Give the controls explicit tool ownership without changing their layout. |
+| 3 | Lore | Category nav and entry-browser section have panel ownership and repeat flex-column/min-height/overflow structure. Entry header already uses WorkspaceHeader. Consider a semantic frame variant that preserves nav/section tags and browser-specific background/scroll regions. Move the subcategory 28px + depth * 12px padding formula to CSS. |
+| 3 | Canvas and Atlas | Selection-property surfaces already share WorkspaceField; Atlas also uses WorkspaceHeader. Both retain custom grid cards rather than PanelFrame. Reuse framing only with an explicit grid/card variant: the current flex-column default is not a drop-in replacement. Keep selection, map/graph actions, placement, and gestures local. |
+| 4 | Minimap | Shared between Canvas and Atlas and already has panel ownership. It is a collapsible section, not another shell sidebar. Preserve its semantics and viewport drawing; only share framing if it removes actual repeated CSS. |
+| Later | Project variables | Modal-local category sidebar is already fully class-styled (no inline styles). Preserve aside semantics and dialog ownership; do not give it shell placement or independent workspace visibility. |
+
+Search and Find/Replace already use shared frames and headers and contain no
+inline styles. No further structural extraction is indicated there.
+
+Other small fixed candidates: EditorChrome's tab wrapper flex layout,
+WorkspaceShell's delete-comment button color, and Atlas's delete-map dialog width
+and emphasis color. They can move to App.css in their relevant cleanup passes.
+
+Keep runtime inputs for map transforms/dimensions and marker positions, popup
+coordinates, editor typography/zoom, user colors, progress percentages, chart
+geometry, and minimap viewport geometry. Moving these values into a generic panel
+would spread behavioral authority rather than reduce duplication.
+
+Recommended next pass: priority 1 only, checked in expanded/collapsed and drag
+states. Follow with Outline as a separate pass. Frame variants should preserve
+semantic tags and should not introduce extra wrappers or workspace placement rules.
+
 ## Theme and scaling verification
+
+Lore navigation and entry browsing now use PanelFrame's semantic nav/section
+variants. Collapse state is local UI state; grid dimensions, responsive widths,
+and 36px rails are centralized in App.css. Collapsing either panel releases its
+grid space to the entry detail. Hidden contents remain mounted, retaining search,
+selection, and scroll containers; remounting Lore starts with both panels open.
+Pinned names truncate with CSS ellipsis and retain a full-name title.
+
+`npm run check:lore-panels` uses real Lore components with bundled sample data in
+an isolated browser. At 1280px and 750px it checks all four collapse combinations,
+released detail space, search retention, semantic frames, and pinned ellipsis.
+It does not open project files or capture screenshots.
 
 - `npm run check:theme-startup` verifies every built-in theme in the pre-paint
   startup script, along with invalid settings and unavailable-storage fallbacks.

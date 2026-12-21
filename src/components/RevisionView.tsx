@@ -1,4 +1,4 @@
-import { PanelFrame, PanelHeader, ToolbarFrame } from './PanelFrame'
+import { PanelFrame, PanelHeader, PanelHeaderActions, ToolbarFrame } from './PanelFrame'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import { escapeAttr } from '../text'
 import type { RevisionComment, SceneTab } from '../types'
@@ -329,7 +329,7 @@ export function RevisionCommentsPane({
   return (
     <PanelFrame hidden={hidden} id="revision-comments-pane" className={commentsOpen ? '' : 'collapsed'}>
       <PanelHeader id="revision-comments-header">
-        <div style={{ display: 'flex', flexDirection: commentsOpen ? 'row' : 'column', gap: 2, alignItems: 'center' }}>
+        <PanelHeaderActions>
           {!commentsOpen && (
             <button disabled={commentsLocked} title={commentsLocked ? 'Comments unavailable at this window width' : 'Expand comments'} onClick={() => { if (!commentsLocked) setCommentsOpen(true) }}>
               <i className="ti ti-chevrons-left" aria-hidden="true" />
@@ -343,7 +343,7 @@ export function RevisionCommentsPane({
               <div className="sidebar-sep" />
             </>
           )}
-        </div>
+        </PanelHeaderActions>
         {commentsOpen && (
           <div className="revision-comments-title">
             <span>Comments</span>

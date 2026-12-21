@@ -1,4 +1,4 @@
-import { PanelFrame, PanelHeader } from './PanelFrame'
+import { PanelFrame, PanelHeader, PanelHeaderActions } from './PanelFrame'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ChecklistItem, LoreBook, Project, SceneMetadata } from '../types'
 import { countLoreMentions } from '../loreBacklinks'
@@ -117,7 +117,7 @@ export function InspectorPanel({
   return (
     <PanelFrame id="inspector" hidden={hidden} className={open ? '' : 'collapsed'}>
       <PanelHeader id="inspector-header">
-        <div style={{ display: 'flex', flexDirection: open ? 'row' : 'column', gap: 2, alignItems: 'center' }}>
+        <PanelHeaderActions>
           {!open && (
             <button
               title={panelLockActive ? 'Inspector unavailable at this window width' : 'Expand inspector'}
@@ -135,7 +135,7 @@ export function InspectorPanel({
               <div className="sidebar-sep" />
             </>
           )}
-        </div>
+        </PanelHeaderActions>
         {open && <span>Inspector</span>}
       </PanelHeader>
       {open && <div className="inspector-sections" role="group" aria-label="Inspector sections">
@@ -301,7 +301,7 @@ function InspectorBody({
         {isDropTarget && <div className="checklist-drop-line" />}
         <div
           className="checklist-item"
-          style={{ opacity: isDragging ? 0.4 : 1 }}
+          data-drag-source={isDragging}
           onDragOver={!item.checked ? e => {
             e.preventDefault()
             e.stopPropagation()
@@ -332,7 +332,7 @@ function InspectorBody({
             >
               <i className="ti ti-grip-vertical" aria-hidden="true" />
             </span>
-            : <span style={{ width: 20, flexShrink: 0 }} />
+            : <span className="checklist-handle-spacer" />
           }
           <input
             type="checkbox"

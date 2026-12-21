@@ -4,6 +4,10 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Shared Binder, Inspector, and revision-comments header-action structure. Centralized collapsed orientation, tree/checklist spacing, and drag-state presentation in App.css.
+
+- Changed: Lore category navigation and the entry browser now use shared semantic panel frames and collapse independently to give the entry more room. Pinned entry names truncate to one line with an ellipsis; hovering shows the full name.
+
 - Changed: Updated the Scrivus logo across the app, desktop icons, installer, and website.
 - Changed: Consolidated duplicate dark-theme colors without changing the appearance of any of the 20 themes. Documented the shared teal completion-status fallback.
 - Changed: Added shared panel and toolbar frames with centralized workspace layout rules. Opening or closing side panels no longer shifts or rewraps manuscript text; window resizing remains responsive.

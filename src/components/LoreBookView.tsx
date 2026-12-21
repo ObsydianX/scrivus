@@ -1,4 +1,5 @@
 import { WorkspaceHeader } from './WorkspaceControls'
+import { PanelFrame } from './PanelFrame'
 import { ModalOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -103,6 +104,8 @@ export function LoreBookView(props: LoreBookViewProps) {
 
   const [hierarchyCategoryId, setHierarchyCategoryId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [categoriesOpen, setCategoriesOpen] = useState(true)
+  const [entriesOpen, setEntriesOpen] = useState(true)
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('scrivus-lore-collapsed-categories') ?? '{}')
@@ -164,14 +167,18 @@ export function LoreBookView(props: LoreBookViewProps) {
     ?? category?.entries[0]
 
   return (
-    <div data-layout-layer="writing" className="lore-workspace">
-      <nav data-layout-layer="panels" className="lore-category-rail" aria-label="Lore Book categories">
-        <div className="lore-category-rail-scroll">
+    <div data-layout-layer="writing" className="lore-workspace" data-categories-open={categoriesOpen} data-entries-open={entriesOpen}>
+      <PanelFrame as="nav" className={`lore-category-rail${categoriesOpen ? '' : ' collapsed'}`} aria-label="Lore Book categories">
+        <WorkspaceHeader className="lore-navigation-header">
+          {categoriesOpen && <span>Categories</span>}
+          <button className="lore-panel-toggle" type="button" aria-label={`${categoriesOpen ? 'Collapse' : 'Expand'} category panel`} title={`${categoriesOpen ? 'Collapse' : 'Expand'} category panel`} aria-expanded={categoriesOpen} aria-controls="lore-category-content" onClick={() => setCategoriesOpen(open => !open)}><i className={`ti ti-chevrons-${categoriesOpen ? 'left' : 'right'}`} aria-hidden="true" /></button>
+        </WorkspaceHeader>
+        <div id="lore-category-content" className="lore-category-rail-scroll" hidden={!categoriesOpen}>
         <label className="lore-search"><i className="ti ti-search" aria-hidden="true" />
           <input aria-label="Search all lore by name or keyword" placeholder="Search all lore…" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
         {pinned.length > 0 && <section><h2>Pinned</h2>{pinned.map(({ cat, entry }) => (
-          <button key={`${cat.id}:${entry.id}`} className="lore-nav-row" onClick={() => selectEntry(cat, entry)}>
+          <button key={`${cat.id}:${entry.id}`} className="lore-nav-row lore-pinned-row" title={formatLoreEntryName(entry)} onClick={() => selectEntry(cat, entry)}>
             <LoreEntryIcon category={cat} entry={entry} projectPath={props.projectPath} /><span>{formatLoreEntryName(entry)}</span>
           </button>
         ))}</section>}
@@ -199,15 +206,15 @@ export function LoreBookView(props: LoreBookViewProps) {
           <button className="lore-nav-row lore-add" onClick={props.onNewCategory}><i className="ti ti-plus" aria-hidden="true" />New category</button>
         </section>
         </div>
-        <footer className="lore-presence-footer"><button className="lore-nav-row" onClick={props.onOpenPresence}><i className="ti ti-chart-bar" aria-hidden="true" />Presence chart</button></footer>
-      </nav>
-      <section data-layout-layer="panels" className="lore-entry-browser" aria-label="Lore entries">
-        <WorkspaceHeader><h2>{search ? 'Search results' : category?.name || 'Entries'}</h2>{category && <>
+        <footer hidden={!categoriesOpen} className="lore-presence-footer"><button className="lore-nav-row" onClick={props.onOpenPresence}><i className="ti ti-chart-bar" aria-hidden="true" />Presence chart</button></footer>
+      </PanelFrame>
+      <PanelFrame as="section" className={`lore-entry-browser${entriesOpen ? '' : ' collapsed'}`} aria-label="Lore entries">
+        <WorkspaceHeader className="lore-navigation-header">{entriesOpen && <><h2>{search ? 'Search results' : category?.name || 'Entries'}</h2>{category && <>
           <button title="Edit category" aria-label="Edit category" onClick={() => props.onEditCategory(category)}><i className="ti ti-edit" aria-hidden="true" /></button>
           <button title={canShowHierarchy ? 'Show hierarchy' : 'Hierarchy requires nested subcategories'} aria-label="Show hierarchy" disabled={!canShowHierarchy} onClick={() => setHierarchyCategoryId(category.id)}><i className="ti ti-hierarchy" aria-hidden="true" /></button>
           <button className="lore-add-entry" title="Add entry" aria-label="Add entry" onClick={props.onNewEntry}><i className="ti ti-plus" aria-hidden="true" /></button>
-        </>}</WorkspaceHeader>
-        <div className="lore-entry-browser-scroll">
+        </>}</>}{entriesOpen && <span className="sidebar-sep" aria-hidden="true" />}<button className="lore-panel-toggle" type="button" aria-label={`${entriesOpen ? 'Collapse' : 'Expand'} entry browser`} title={`${entriesOpen ? 'Collapse' : 'Expand'} entry browser`} aria-expanded={entriesOpen} aria-controls="lore-entry-content" onClick={() => setEntriesOpen(open => !open)}><i className={`ti ti-chevrons-${entriesOpen ? 'left' : 'right'}`} aria-hidden="true" /></button></WorkspaceHeader>
+        <div id="lore-entry-content" className="lore-entry-browser-scroll" hidden={!entriesOpen}>
           {groups.map(group => <section key={`${group.cat.id}:${group.id}`} className={`lorebook-entry-group-${group.color}`}>
             <h3><span className="lore-subcategory-dot" aria-hidden="true" />{search ? `${group.cat.name} / ` : ''}{group.name}</h3>
             {group.entries.map(entry => <button key={entry.id} className={`lore-entry-row${entry.id === selectedEntry?.id && group.cat.id === category?.id ? ' active' : ''}`} aria-current={entry.id === selectedEntry?.id && group.cat.id === category?.id ? 'true' : undefined} onClick={() => selectEntry(group.cat, entry)}>
@@ -218,12 +225,12 @@ export function LoreBookView(props: LoreBookViewProps) {
           </section>)}
           {!groups.length && <p className="lore-browser-empty">{search ? 'No entries match this search.' : 'No entries here yet. Add an entry to get started.'}</p>}
         </div>
-        {category && <footer className="lore-category-footer">
+        {category && <footer hidden={!entriesOpen} className="lore-category-footer">
           <button type="button" className="lore-delete-category" onClick={() => props.onDeleteCategoryRequest(category)}>
             <i className="ti ti-trash" aria-hidden="true" />Delete category
           </button>
         </footer>}
-      </section>
+      </PanelFrame>
       <div className="lore-detail-pane">
         {category && selectedEntry ? <LoreBookContent {...props} activeCategoryId={category.id} expandedEntryId={selectedEntry.id} loreView="entry" /> : <div className="lore-detail-empty"><h2>{category ? category.name : 'Lore Book'}</h2><p>{category ? 'Add an entry to begin building this category.' : 'Create a category to begin your Lore Book.'}</p><button className="lorebook-add-entry-btn" onClick={category ? props.onNewEntry : props.onNewCategory}>{category ? 'Add entry' : 'New category'}</button></div>}
       </div>
