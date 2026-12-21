@@ -4,6 +4,9 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Matched Lore's category and entry-browser header buttons to Write and Revise, with borderless styling, consistent hover colors, and collapse controls at the right edge of each header.
+- Developer: Added isolated regression checks for Lore panel collapse and reclaimed entry space, Outline column combinations, Canvas/Atlas property cards, navigation/shared controls, and the remaining dialog states and actions.
+
 - Changed: Completed app-owned UI text extraction for the remaining workspaces, status/progress messages, native-picker labels, generated feedback, and error messages. English remains the default; user content, stored identifiers, and document conventions retain their existing values.
 - Developer: Added source-wide localization/placeholder coverage guards and workspace regression comparisons. Centralized UI number/date formatting, added plural-category fallback support, and removed unused catalog entries.
 
