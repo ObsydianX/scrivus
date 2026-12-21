@@ -497,7 +497,7 @@ export function StatusBar({
   })()
 
   return (
-    <div id="statusbar" className={onGoalClick ? 'has-goal' : undefined}>
+    <div data-layout-layer="writing" id="statusbar" className={onGoalClick ? 'has-goal' : undefined}>
       <span title="Words in current scene">
         Scene: {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
       </span>

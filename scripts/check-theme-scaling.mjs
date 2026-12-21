@@ -1,32 +1,16 @@
 // Isolated browser fixture: never connects to the user's native app or project files.
 import assert from 'node:assert/strict'
-import { spawn, execFileSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { createServer } from 'vite'
-import { connectScrivus } from './lib/scrivus-webview.mjs'
+import { openIsolatedBrowser } from './lib/isolated-browser.mjs'
 
 const options = readFileSync('src/components/ProjectModals.tsx', 'utf8')
 const start = options.indexOf('export const THEME_OPTIONS')
 const themes = [...options.slice(start, options.indexOf('\n]', start)).matchAll(/id: '([^']+)'/g)].map(match => match[1])
 const baselineCss = execFileSync('git', ['show', '362f591:src/App.css'], { encoding: 'utf8' })
-const server = await createServer({ server: { host: '127.0.0.1', port: 1422, strictPort: true } })
-let browser, page
+const session = await openIsolatedBrowser('theme-scaling')
+const { page } = session
 try {
-  await server.listen()
-  const executable = process.env.SCRIVUS_TEST_BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
-  browser = spawn(executable, ['--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--no-proxy-server', '--remote-debugging-port=9242', `--user-data-dir=${resolve('node_modules/.theme-scaling-browser')}`, 'about:blank'], { stdio: 'ignore', windowsHide: true })
-  browser.on('error', error => console.error(error.message))
-  process.env.SCRIVUS_DEBUG_URL = 'http://127.0.0.1:9242'
-  for (let attempt = 0; attempt < 100; attempt++) {
-    try { page = await connectScrivus(); break } catch { await new Promise(done => setTimeout(done, 100)) }
-  }
-  assert(page, 'Headless browser did not start')
-  await page.send('Network.enable')
-  await page.send('Network.setBlockedURLs', { urls: ['https://api.github.com/*'] })
-  await page.send('Page.enable')
-  await page.send('Page.navigate', { url: 'http://127.0.0.1:1422/' })
-  await page.wait(() => page.run(`!!document.querySelector('style[data-vite-dev-id$="/src/App.css"]')`))
   await page.run(`(async () => { window.__layoutMatrix = (await import('/scripts/fixtures/layout-matrix.tsx')).mountLayoutMatrix(); })()`)
   const currentCss = await page.run(`document.querySelector('style[data-vite-dev-id$="/src/App.css"]').textContent`)
   const setCss = css => page.run(`document.querySelector('style[data-vite-dev-id$="/src/App.css"]').textContent = ${JSON.stringify(css)}`)
@@ -87,8 +71,4 @@ try {
   const report = { themes: themes.length, cases, emulatedScaling: [100, 125, 150, 200], compactWidth: 750, existingRootVariableDifferences: differences, scope: 'Shared frame fixture in an isolated browser; not an OS-level scaling or every-workspace interaction test.' }
   writeFileSync('node_modules/panel-review/theme-scaling-report.json', JSON.stringify(report, null, 2))
   console.log(JSON.stringify(report, null, 2))
-} finally {
-  if (page) { await page.send('Browser.close').catch(() => {}); page.close() }
-  browser?.kill()
-  await server.close()
-}
+} finally { await session.close() }

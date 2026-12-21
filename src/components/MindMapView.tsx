@@ -608,7 +608,7 @@ export function MindMapView({
   }
 
   return (
-    <div id="mindmap-view">
+    <div data-layout-layer="writing" id="mindmap-view">
       <ToolbarFrame id="mindmap-toolbar">
         <div className="mindmap-toolbar-group canvas-tool-dock" role="toolbar" aria-label="Canvas tools">
           <button className="mindmap-tool-btn mindmap-tool-btn-primary" onClick={addNode} title="Add node">
@@ -623,7 +623,7 @@ export function MindMapView({
           </button>
         </div>
 
-        <div className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label="Selection properties">
+        <div data-layout-layer="panels" className={`mindmap-toolbar-group mindmap-toolbar-group-wide canvas-properties${selectedNode || selectedEdge ? ' has-selection' : ''}`} role="region" aria-label="Selection properties">
           {selectedNode ? (
             <>
               <WorkspaceField label="Kind" className="mindmap-field mindmap-field-short">

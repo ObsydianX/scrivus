@@ -1,6 +1,6 @@
 import { WorkspaceHeader, WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay, ModalOverlay } from './Overlay'
-import { ToolbarFrame } from './PanelFrame'
+import { PanelFrame, ToolbarFrame } from './PanelFrame'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { join } from '@tauri-apps/api/path'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -454,7 +454,7 @@ export function AtlasView({
     : undefined
 
   return (
-    <div id="atlas-view" className={sidebarOpen ? undefined : 'atlas-sidebar-collapsed'}>
+    <div data-layout-layer="writing" id="atlas-view" className={sidebarOpen ? undefined : 'atlas-sidebar-collapsed'}>
       <ToolbarFrame id="atlas-toolbar">
         <details className="atlas-map-settings">
           <summary><i className="ti ti-settings" aria-hidden="true" />Map settings</summary>
@@ -486,7 +486,7 @@ export function AtlasView({
           </div>
         </details>
 
-        <div className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label="Selected place">
+        <div data-layout-layer="panels" className={`atlas-toolbar-group atlas-toolbar-group-wide atlas-place-card${selectedMarker ? ' has-selection' : ''}`} role="region" aria-label="Selected place">
           {selectedMarker && (
             <>
               <WorkspaceHeader layout="stacked"><span>{getMarkerKind(selectedMarker.kind).label}</span><h2>{selectedMarker.label || 'Unnamed place'}</h2><button className="atlas-tool-btn" title="Close place card" aria-label="Close place card" onClick={() => setSelectedMarkerId(null)}><i className="ti ti-x" aria-hidden="true" /></button></WorkspaceHeader>
@@ -565,7 +565,7 @@ export function AtlasView({
         return { id: marker.id, x: marker.x - size / 2, y: marker.y - size / 2, width: size, height: size, color: 'cyan' }
       })} edges={[]} selectedId={selectedMarkerId} viewport={activeMap.viewport} view={{ x: activeMap.viewport.x - canvasSize.width / activeMap.viewport.zoom / 2, y: activeMap.viewport.y - canvasSize.height / activeMap.viewport.zoom / 2, width: canvasSize.width / activeMap.viewport.zoom, height: canvasSize.height / activeMap.viewport.zoom }} onNavigate={updateViewport} />}
 
-        <div
+        <PanelFrame
           className="atlas-map-overlay"
           data-gradient-include=""
           aria-label="Active map selector"
@@ -704,7 +704,7 @@ export function AtlasView({
             </div>
           </div>
         )}
-        </div>
+        </PanelFrame>
 
       <div
         ref={viewportRef}

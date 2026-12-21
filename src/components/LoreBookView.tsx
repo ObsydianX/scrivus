@@ -164,8 +164,8 @@ export function LoreBookView(props: LoreBookViewProps) {
     ?? category?.entries[0]
 
   return (
-    <div className="lore-workspace">
-      <nav className="lore-category-rail" aria-label="Lore Book categories">
+    <div data-layout-layer="writing" className="lore-workspace">
+      <nav data-layout-layer="panels" className="lore-category-rail" aria-label="Lore Book categories">
         <div className="lore-category-rail-scroll">
         <label className="lore-search"><i className="ti ti-search" aria-hidden="true" />
           <input aria-label="Search all lore by name or keyword" placeholder="Search all lore…" value={query} onChange={event => setQuery(event.target.value)} />
@@ -201,7 +201,7 @@ export function LoreBookView(props: LoreBookViewProps) {
         </div>
         <footer className="lore-presence-footer"><button className="lore-nav-row" onClick={props.onOpenPresence}><i className="ti ti-chart-bar" aria-hidden="true" />Presence chart</button></footer>
       </nav>
-      <section className="lore-entry-browser" aria-label="Lore entries">
+      <section data-layout-layer="panels" className="lore-entry-browser" aria-label="Lore entries">
         <WorkspaceHeader><h2>{search ? 'Search results' : category?.name || 'Entries'}</h2>{category && <>
           <button title="Edit category" aria-label="Edit category" onClick={() => props.onEditCategory(category)}><i className="ti ti-edit" aria-hidden="true" /></button>
           <button title={canShowHierarchy ? 'Show hierarchy' : 'Hierarchy requires nested subcategories'} aria-label="Show hierarchy" disabled={!canShowHierarchy} onClick={() => setHierarchyCategoryId(category.id)}><i className="ti ti-hierarchy" aria-hidden="true" /></button>

@@ -220,7 +220,7 @@ export function OutlineView({
   const collapseAllFolders = () => onCollapsedFolderIdsChange(new Set(folderIds))
 
   return (
-    <div id="outline-view">
+    <div data-layout-layer="writing" id="outline-view">
       <div id="outline-header">
         <div className="outline-title-group">
           <h1>Outline</h1>

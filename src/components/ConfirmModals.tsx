@@ -41,10 +41,10 @@ export function ConfirmDeleteModal({
   if (!target) return null
   return (
     <ModalOverlay className="modal-overlay">
-      <div className="modal-box modal-danger" style={{ width: 380 }}>
+      <div className="modal-box modal-danger dialog-size-compact">
         <p className="modal-title">Permanently delete?</p>
         <p className="modal-danger-text">
-          <strong style={{ color: '#cc8888' }}>{target.node.label}</strong> will be permanently deleted and cannot be recovered.
+          <strong className="dialog-emphasis-danger">{target.node.label}</strong> will be permanently deleted and cannot be recovered.
         </p>
         <div className="modal-footer">
           <button className="welcome-btn" onClick={onCancel}>Cancel</button>
@@ -69,10 +69,10 @@ export function ConfirmBinDeleteModal({
   if (!target) return null
   return (
     <ModalOverlay className="modal-overlay">
-      <div className="modal-box" style={{ width: 380 }}>
+      <div className="modal-box dialog-size-compact">
         <p className="modal-title">Move to trash?</p>
         <p className="modal-danger-text">
-          <strong style={{ color: '#d4d4d4' }}>{target.label}</strong> will be moved to the trash.
+          <strong className="dialog-emphasis">{target.label}</strong> will be moved to the trash.
         </p>
         <div className="modal-footer">
           <button className="welcome-btn" onClick={onCancel}>Cancel</button>
@@ -103,10 +103,10 @@ export function ConfirmEmptyTrashModal({
   }, 0)
   return (
     <ModalOverlay className="modal-overlay">
-      <div className="modal-box modal-danger" style={{ width: 380 }}>
+      <div className="modal-box modal-danger dialog-size-compact">
         <p className="modal-title">Empty Trash?</p>
         <p className="modal-danger-text">
-          All <strong style={{ color: '#cc8888' }}>{total} {total === 1 ? 'item' : 'items'}</strong> in the trash will be permanently deleted and cannot be recovered.
+          All <strong className="dialog-emphasis-danger">{total} {total === 1 ? 'item' : 'items'}</strong> in the trash will be permanently deleted and cannot be recovered.
         </p>
         <div className="modal-footer">
           <button className="welcome-btn" onClick={onCancel}>Cancel</button>
@@ -129,20 +129,15 @@ export function AppMessageModal({
   aboveCompile?: boolean
 }) {
   if (!message) return null
-  const colors = {
-    info: { border: '#1f6a9a', icon: 'ti-info-circle', iconColor: '#4fc3f7' },
-    warning: { border: '#9a7a1f', icon: 'ti-alert-triangle', iconColor: '#ffd54f' },
-    error: { border: '#9a1f1f', icon: 'ti-circle-x', iconColor: '#ef9a9a' },
-  }
-  const c = colors[message.kind]
+  const icons = { info: 'ti-info-circle', warning: 'ti-alert-triangle', error: 'ti-circle-x' }
   return (
     <ModalOverlay className={aboveCompile ? 'modal-overlay modal-overlay-top' : 'modal-overlay'} layer={aboveCompile ? 'top-dialog' : 'confirmation'}>
-      <div className="modal-box" style={{ width: message.wide ? 560 : 380, borderColor: c.border }}>
+      <div className={`modal-box app-message app-message-${message.kind} ${message.wide ? 'dialog-size-wide' : 'dialog-size-compact'}`}>
         <div className="modal-message-header">
-          <i className={`ti ${c.icon}`} style={{ color: c.iconColor }} aria-hidden="true" />
+          <i className={`ti ${icons[message.kind]} app-message-icon`} aria-hidden="true" />
           <p className="modal-title">{message.title}</p>
         </div>
-        <p className="modal-danger-text" style={{ overflowWrap: 'anywhere' }}>{message.body}</p>
+        <p className="modal-danger-text app-message-body">{message.body}</p>
         <div className="modal-footer">
           {message.action && (
             <button className="welcome-btn" onClick={() => { message.action?.onClick(); onClose() }}>
@@ -170,13 +165,13 @@ export function ProjectRecoveryModal({
   if (!target) return null
   return (
     <ModalOverlay layer="recovery" className="modal-overlay">
-      <div className="modal-box" style={{ width: 480 }}>
+      <div className="modal-box dialog-size-medium">
         <div className="modal-message-header">
-          <i className="ti ti-alert-triangle" style={{ color: '#ffd54f' }} aria-hidden="true" />
+          <i className="ti ti-alert-triangle dialog-warning-icon"  aria-hidden="true" />
           <p className="modal-title">Project Could Not Open</p>
         </div>
         <p className="modal-danger-text">
-          Scrivus could not open <strong style={{ color: '#d4d4d4' }}>{target.name}</strong>. You can try restoring the latest backup or inspect the backup folder.
+          Scrivus could not open <strong className="dialog-emphasis">{target.name}</strong>. You can try restoring the latest backup or inspect the backup folder.
         </p>
         <pre className="modal-error-details">{target.details}</pre>
         <div className="modal-footer">
@@ -274,7 +269,7 @@ export function RestoreBackupModal({
   const selected = backups.find(backup => backup.name === selectedBackupName)
   return (
     <ModalOverlay layer="confirmation" className="modal-overlay">
-      <div className="modal-box" style={{ width: 560 }}>
+      <div className="modal-box dialog-size-wide">
         <p className="modal-title">Restore Backup</p>
         <p className="modal-danger-text">
           Choose a backup to restore. Scrivus will create a pre-restore backup first.
@@ -319,10 +314,10 @@ export function ConfirmDeleteTabModal({
 }) {
   return (
     <ModalOverlay className="modal-overlay">
-      <div className="modal-box modal-danger" style={{ width: 380 }}>
+      <div className="modal-box modal-danger dialog-size-compact">
         <p className="modal-title">Delete tab?</p>
         <p className="modal-danger-text">
-          <strong style={{ color: '#cc8888' }}>{tabName}</strong> will be removed. Its content will be preserved in the scene file and can be manually recovered if needed.
+          <strong className="dialog-emphasis-danger">{tabName}</strong> will be removed. Its content will be preserved in the scene file and can be manually recovered if needed.
         </p>
         <div className="modal-footer">
           <button className="welcome-btn" onClick={onCancel}>Cancel</button>
@@ -347,10 +342,10 @@ export function ConfirmDeleteLoreCategoryModal({
   if (!category) return null
   return (
     <ModalOverlay layer="confirmation" className="modal-overlay">
-      <div className="modal-box modal-danger" style={{ width: 380 }}>
+      <div className="modal-box modal-danger dialog-size-compact">
         <p className="modal-title">Delete category?</p>
         <p className="modal-danger-text">
-          <strong style={{ color: '#cc8888' }}>{category.name}</strong> and all its entries will be permanently deleted.
+          <strong className="dialog-emphasis-danger">{category.name}</strong> and all its entries will be permanently deleted.
         </p>
         <div className="modal-footer">
           <button className="welcome-btn" onClick={onCancel}>Cancel</button>
@@ -377,10 +372,10 @@ export function ConfirmDeleteLoreEntryModal({
   if (!entry) return null
   return (
     <ModalOverlay layer="confirmation" className="modal-overlay">
-      <div className="modal-box modal-danger" style={{ width: 380 }}>
+      <div className="modal-box modal-danger dialog-size-compact">
         <p className="modal-title">Delete entry?</p>
         <p className="modal-danger-text">
-          <strong style={{ color: '#cc8888' }}>{formatLoreEntryName(entry)}</strong> will be permanently deleted.
+          <strong className="dialog-emphasis-danger">{formatLoreEntryName(entry)}</strong> will be permanently deleted.
         </p>
         <div className="modal-footer">
           <button className="welcome-btn" onClick={onCancel}>Cancel</button>

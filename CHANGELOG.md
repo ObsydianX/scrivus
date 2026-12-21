@@ -14,6 +14,10 @@ All notable Scrivus changes are tracked here.
 - Changed: Shared Canvas and Atlas view-control docks and property fields, plus workspace content-header frames. Preserved each workspace's zoom, reset, fit, and editing behavior while consolidating their styling in App.css.
 - Fixes: Soft Paper, Soft Sage, Soft Peach, and Soft Lilac now apply before first paint instead of briefly starting in the default dark theme.
 - Developer: Added startup-theme checks and an isolated 100-case theme/scaling matrix for shared panel geometry and existing root theme variables.
+- Changed: Moved fixed confirmation, message, recovery, backup, and Compile dialog styling into App.css. Message and selection states now use CSS variants; preview typography and hierarchy indentation remain runtime inputs.
+- Developer: Added inline-style policy checks and baseline comparisons for 19 dialog states across dark, Soft Paper, and high-contrast dark themes.
+- Fixes: Assigned the stats bar and read-only edge glow to the workspace surface layer. Layer inspection now includes workspace canvases, minimaps, property cards, and Lore navigation; disabling all layers leaves only the inspector visible.
+- Changed: Atlas's Places sidebar now uses the shared panel frame, preserving its appearance, collapse behavior, and map-specific controls.
 
 ## 0.3.5
 

@@ -32,7 +32,7 @@ export function CanvasMinimap({ nodes, edges, viewport, view, selectedId, onNavi
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(current.inverse)
     onNavigate({ ...viewport, x: point.x + current.offsetX, y: point.y + current.offsetY })
   }
-  return <section className={`canvas-minimap ${className}`} aria-label={label}>
+  return <section data-layout-layer="panels" className={`canvas-minimap ${className}`} aria-label={label}>
     <button className="canvas-minimap-toggle" aria-expanded={!collapsed} onClick={() => setCollapsed(value => {
       const next = !value
       try { localStorage.setItem(storageKey, next ? '1' : '0') } catch { /* Session preference still works. */ }

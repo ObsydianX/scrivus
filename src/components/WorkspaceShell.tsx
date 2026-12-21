@@ -199,7 +199,7 @@ function EditorSplitView({
         </button>
       </div>
       <DocumentTitleBar title={splitTitle} />
-      <div className="read-only-text-viewport">
+      <div data-layout-layer="writing" className="read-only-text-viewport">
         <div id="editor-split-scroll">
           <div id="editor-split-wrap">
             <div
@@ -441,7 +441,7 @@ export function WorkspaceShell({
 
       {workspace === 'editor' && (showEditor
         ? <>
-          <div id="editor-split-stack" className={splitTabIndex !== null ? 'has-split' : ''}>
+          <div data-layout-layer="writing" id="editor-split-stack" className={splitTabIndex !== null ? 'has-split' : ''}>
             <div id="editor-scroll" className={typewriterScrolling ? 'typewriter-mode' : undefined}>
               <div id="editor-wrap">
                 {isTrashPreview && (

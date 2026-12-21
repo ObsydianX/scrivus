@@ -24,6 +24,9 @@
     "check:facelift": "node scripts/check-facelift.cjs",
     "check:theme-startup": "node scripts/check-theme-startup.cjs",
     "check:theme-scaling": "node scripts/check-theme-scaling.mjs",
+    "check:inline-styles": "node scripts/check-inline-styles.cjs",
+    "check:dialog-styles": "node scripts/check-dialog-styles.mjs",
+    "check:layers": "node scripts/check-layer-ownership.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },

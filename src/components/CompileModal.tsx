@@ -1,5 +1,5 @@
 import { ModalOverlay } from './Overlay'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { COMPILE_STYLE_PRESETS, LOREM_PREVIEW } from '../constants'
 import type { CompileChapterEntry, CompileFormat, ProjectStyles } from '../types'
 
@@ -189,45 +189,26 @@ export function CompileModal({
         className="compile-dialog"
         onClick={e => e.stopPropagation()}
       >
-        <div style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid var(--border-main)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          flexShrink: 0,
-        }}>
-          <span style={{ color: 'var(--text-main)', fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}>
+        <div className="compile-header">
+          <span className="compile-title">
             COMPILE MANUSCRIPT
           </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="compile-header-actions">
             {!loading && (
-              <select
+              <select className="compile-preset-select"
                 value={style}
                 disabled={format === 'epub' || busy}
                 title={format === 'epub' ? 'Style presets apply to DOCX exports; e-readers control EPUB styling' : undefined}
                 onChange={event => onStyleChange(event.target.value as CompileStylePreset)}
-                style={{
-                  background: 'var(--input-bg)',
-                  color: 'var(--text-muted)',
-                  fontSize: 12,
-                  border: '1px solid var(--border-soft)',
-                  borderRadius: 4,
-                  padding: '4px 26px 4px 8px',
-                  outline: 'none',
-                  opacity: format === 'epub' ? 0.45 : 1,
-                  cursor: format === 'epub' ? 'not-allowed' : 'pointer',
-                }}
+                data-format={format}
               >
                 {COMPILE_STYLE_PRESETS.map(preset => (
                   <option key={preset} value={preset}>{preset}</option>
                 ))}
               </select>
             )}
-            <button
+            <button className="compile-close-button"
               onClick={busy ? undefined : onClose}
-              style={{
-                background: 'none', border: 'none', color: 'var(--text-muted)',
-                cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: 2,
-              }}
             >
               <i className="ti ti-x" />
             </button>
@@ -236,59 +217,39 @@ export function CompileModal({
 
         {loading
           ? (
-            <div style={{
-              flex: 1, display: 'flex', alignItems: 'center',
-              justifyContent: 'center', color: 'var(--text-soft)', fontSize: 16,
-              letterSpacing: '0.02em',
-            }}>
+            <div className="compile-loading">
               Reading scenes<span className="compile-loading-ellipsis" aria-hidden="true">...</span>
             </div>
           )
           : (
-            <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-              <div style={{
-                width: 160, flexShrink: 0,
-                borderRight: '1px solid var(--border-main)',
-                padding: '16px 12px',
-                display: 'flex', flexDirection: 'column', gap: 4,
-              }}>
-                <div style={{ color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', marginBottom: 8 }}>
+            <div className="compile-body">
+              <div className="compile-options">
+                <div className="compile-section-label">
                   FORMAT
                 </div>
-                <label style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer',
-                }}>
-                  <input
+                <label className="compile-option">
+                  <input className="compile-checkbox"
                     type="radio"
                     name="compile-format"
                     checked={format === 'docx'}
                     onChange={() => onFormatChange('docx')}
-                    style={{ accentColor: 'var(--accent)' }}
                   />
                   docx
                 </label>
-                <label style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer',
-                }}>
-                  <input
+                <label className="compile-option">
+                  <input className="compile-checkbox"
                     type="radio"
                     name="compile-format"
                     checked={format === 'epub'}
                     onChange={() => onFormatChange('epub')}
-                    style={{ accentColor: 'var(--accent)' }}
                   />
                   epub
                 </label>
 
-                <div style={{ color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', marginTop: 20, marginBottom: 8 }}>
+                <div className="compile-section-label-spaced">
                   FRONT MATTER
                 </div>
-                <label style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer',
-                }}>
+                <label className="compile-option">
                   <input
                     type="checkbox"
                     checked={frontMatter}
@@ -297,13 +258,10 @@ export function CompileModal({
                   Cover page
                 </label>
 
-                <div style={{ color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', marginTop: 20, marginBottom: 8 }}>
+                <div className="compile-section-label-spaced">
                   STRUCTURE
                 </div>
-                <label style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer',
-                }}>
+                <label className="compile-option">
                   <input
                     type="checkbox"
                     checked={includeActHeadings}
@@ -311,11 +269,7 @@ export function CompileModal({
                   />
                   Include act headings
                 </label>
-                <label style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer',
-                  marginTop: 8,
-                }}>
+                <label className="compile-option-spaced">
                   <input
                     type="checkbox"
                     checked={includeSceneTitles}
@@ -325,185 +279,80 @@ export function CompileModal({
                 </label>
               </div>
 
-              <div style={{
-                flex: 1,
-                borderRight: '1px solid var(--border-main)',
-                padding: '16px',
-                display: 'flex', flexDirection: 'column',
-                overflow: 'hidden',
-              }}>
-                <div style={{ color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', marginBottom: 12 }}>
+              <div className="compile-preview-pane">
+                <div className="compile-preview-label">
                   PREVIEW
                 </div>
-                <div style={{
-                  flex: 1,
-                  background: '#fff',
-                  borderRadius: 3,
-                  padding: '32px 40px',
-                  overflowY: 'auto',
-                }}>
-                  <div style={{
-                    fontFamily: preview.headingFont,
-                    fontSize: preview.headingSize,
-                    fontWeight: preview.headingWeight,
-                    fontStyle: preview.headingStyle,
-                    color: '#111',
-                    marginBottom: 16,
-                    textAlign: preview.headingAlign,
-                  }}>
+                <div className="compile-preview-paper">
+                  <div className="compile-preview-heading" style={{ fontFamily: preview.headingFont, fontSize: preview.headingSize, fontWeight: preview.headingWeight, fontStyle: preview.headingStyle, textAlign: preview.headingAlign }}>
                     {preview.chapterText}
                   </div>
                   {includeSceneTitles && (
-                    <div style={{
-                      fontFamily: preview.headingFont,
-                      fontSize: preview.headingSize,
-                      fontWeight: preview.headingWeight,
-                      fontStyle: preview.headingStyle,
-                      color: '#111',
-                      marginBottom: 16,
-                      textAlign: 'center',
-                    }}>
+                    <div className="compile-preview-scene-heading" style={{ fontFamily: preview.headingFont, fontSize: preview.headingSize, fontWeight: preview.headingWeight, fontStyle: preview.headingStyle }}>
                       {preview.sceneText}
                     </div>
                   )}
                   {LOREM_PREVIEW.split('\n\n').map((para, i) => (
-                    <p key={i} style={{
-                      fontFamily: preview.bodyFont,
-                      fontSize: preview.bodySize,
-                      textAlign: preview.bodyAlign,
-                      textIndent: preview.bodyIndent,
-                      lineHeight: preview.lineHeight,
-                      margin: '0 0 8px 0',
-                      color: '#111',
-                    }}>
+                    <p className="compile-preview-paragraph" key={i} style={{ fontFamily: preview.bodyFont, fontSize: preview.bodySize, textAlign: preview.bodyAlign, textIndent: preview.bodyIndent, lineHeight: preview.lineHeight }}>
                       {para.trim()}
                     </p>
                   ))}
                 </div>
               </div>
 
-              <div style={{
-                width: 'clamp(260px, 38vw, 420px)', flexShrink: 0,
-                display: 'flex', flexDirection: 'column',
-                overflow: 'hidden',
-              }}>
-                <div style={{
-                  color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em',
-                  padding: '16px 12px 8px',
-                  flexShrink: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                }}>
+              <div className="compile-selection-pane">
+                <div className="compile-selection-header">
                   <span>SCENE SELECTION</span>
-                  <span style={{ display: 'flex', gap: 4, letterSpacing: 0 }}>
-                    <button
+                  <span className="compile-selection-actions">
+                    <button className="compile-tree-action"
                       type="button"
                       title="Expand all"
                       onClick={() => setAllCollapsed(false)}
-                      style={{
-                        background: 'var(--button-bg)',
-                        border: '1px solid var(--border-soft)',
-                        borderRadius: 3,
-                        color: 'var(--text-soft)',
-                        cursor: 'pointer',
-                        fontSize: 11,
-                        lineHeight: 1,
-                        padding: '3px 5px',
-                      }}
                     >
                       <i className="ti ti-chevrons-down" aria-hidden="true" />
                     </button>
-                    <button
+                    <button className="compile-tree-action"
                       type="button"
                       title="Collapse all"
                       onClick={() => setAllCollapsed(true)}
-                      style={{
-                        background: 'var(--button-bg)',
-                        border: '1px solid var(--border-soft)',
-                        borderRadius: 3,
-                        color: 'var(--text-soft)',
-                        cursor: 'pointer',
-                        fontSize: 11,
-                        lineHeight: 1,
-                        padding: '3px 5px',
-                      }}
                     >
                       <i className="ti ti-chevrons-up" aria-hidden="true" />
                     </button>
-                    <button
+                    <button className="compile-bulk-action"
                       type="button"
                       title="Select all"
                       onClick={() => setAllIncluded(true)}
-                      style={{
-                        background: 'var(--button-bg)',
-                        border: '1px solid var(--border-soft)',
-                        borderRadius: 3,
-                        color: 'var(--text-soft)',
-                        cursor: 'pointer',
-                        fontSize: 10,
-                        padding: '2px 6px',
-                      }}
                     >
                       All
                     </button>
-                    <button
+                    <button className="compile-bulk-action"
                       type="button"
                       title="Select none"
                       onClick={() => setAllIncluded(false)}
-                      style={{
-                        background: 'var(--button-bg)',
-                        border: '1px solid var(--border-soft)',
-                        borderRadius: 3,
-                        color: 'var(--text-soft)',
-                        cursor: 'pointer',
-                        fontSize: 10,
-                        padding: '2px 6px',
-                      }}
                     >
                       None
                     </button>
                   </span>
                 </div>
-                <div ref={sceneListRef} className="compile-scene-list" style={{ flex: 1, overflowY: 'auto', padding: '0 12px 12px' }}>
+                <div ref={sceneListRef} className="compile-scene-list compile-scene-list-layout">
                   {draftChapters.map((chapter, ci) => {
                     if (isChapterHidden(ci)) return null
                     const canCollapse = chapterHasChildren(chapter, ci)
                     const chapterCollapsed = isChapterCollapsed(chapter)
                     return (
-                    <div key={chapter.folderId} style={{ marginBottom: 8 }}>
-                      <div style={{
-                        display: 'flex', alignItems: 'center', gap: 6,
-                        color: 'var(--text-soft)', fontSize: 12, cursor: 'pointer',
-                        padding: '3px 0',
-                        paddingLeft: (chapter.depth ?? 0) * 12,
-                      }}>
+                    <div className="compile-chapter-group" key={chapter.folderId} >
+                      <div className="compile-chapter-row" style={{ '--compile-depth': chapter.depth ?? 0 } as CSSProperties}>
                         {canCollapse
                           ? (
-                            <button
+                            <button className="compile-chapter-toggle"
                               type="button"
                               title={chapterCollapsed ? 'Expand' : 'Collapse'}
                               onClick={() => toggleChapterCollapsed(chapter)}
-                              style={{
-                                background: 'none',
-                                border: 'none',
-                                color: 'var(--text-muted)',
-                                cursor: 'pointer',
-                                fontSize: 10,
-                                lineHeight: 1,
-                                padding: 0,
-                                width: 16,
-                                flexShrink: 0,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
                             >
                               <i className={`ti ti-chevron-${chapterCollapsed ? 'right' : 'down'}`} aria-hidden="true" />
                             </button>
                           )
-                          : <span style={{ width: 16, flexShrink: 0 }} />
+                          : <span className="compile-chapter-toggle-placeholder"  />
                         }
                         <input
                           type="checkbox"
@@ -532,24 +381,20 @@ export function CompileModal({
                             onIncludeChange(updates)
                           }}
                         />
-                        <span style={{ fontWeight: 600, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span className="compile-chapter-title">
                           {chapter.label}
                         </span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                        <span className="compile-chapter-role">
                           {folderLabel(chapter)}
                         </span>
                       </div>
 
                       {!chapterCollapsed && chapter.scenes.map((scene, si) => (
-                        <div key={scene.docId} style={{
-                          display: 'flex', alignItems: 'center', gap: 6,
-                          paddingLeft: 36 + (chapter.depth ?? 0) * 12, paddingTop: 2, paddingBottom: 2,
-                        }}>
-                          <input
+                        <div className="compile-scene-row" key={scene.docId} style={{ '--compile-depth': chapter.depth ?? 0 } as CSSProperties}>
+                          <input className="compile-scene-checkbox"
                             type="checkbox"
                             checked={scene.included}
                             disabled={busy}
-                            style={{ flexShrink: 0 }}
                             onChange={e => {
                               const checked = e.target.checked
                               preserveSceneListScroll()
@@ -567,15 +412,10 @@ export function CompileModal({
                               })
                             }}
                           />
-                          <span style={{
-                            color: scene.included ? 'var(--text-soft)' : 'var(--text-muted)',
-                            opacity: scene.included ? 1 : 0.5,
-                            fontSize: 11, flex: 1, minWidth: 0,
-                            overflowWrap: 'anywhere',
-                          }}>
+                          <span className="compile-scene-title" data-included={scene.included}>
                             {scene.label}
                           </span>
-                          <select
+                          <select className="compile-draft-select"
                             value={scene.selectedTab}
                             disabled={!scene.included || busy}
                             onChange={e => {
@@ -590,21 +430,6 @@ export function CompileModal({
                                 }
                               ))
                               onSelectionChange(scene.fileId, val)
-                            }}
-                            style={{
-                              background: 'var(--input-bg)',
-                              border: '1px solid var(--border-soft)',
-                              borderRadius: 3,
-                              color: scene.included && !busy ? 'var(--text-main)' : 'var(--text-muted)',
-                              opacity: scene.included && !busy ? 1 : 0.55,
-                              fontSize: 10,
-                              padding: '2px 4px',
-                              width: 110,
-                              minWidth: 110,
-                              maxWidth: 110,
-                              flexShrink: 0,
-                              overflow: 'hidden',
-                              cursor: scene.included && !busy ? 'pointer' : 'not-allowed',
                             }}
                           >
                             <option value="__last__">Use Last Tab</option>
@@ -623,16 +448,11 @@ export function CompileModal({
           )
         }
 
-        <div style={{
-          padding: '10px 16px',
-          borderTop: '1px solid var(--border-main)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
-          flexShrink: 0,
-        }}>
+        <div className="compile-footer">
           <button className="modal-btn" onClick={onOpenStyles} disabled={busy}>
             <i className="ti ti-palette" aria-hidden="true" /> Styles
           </button>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <div className="compile-footer-actions">
             <button className="modal-btn" onClick={onClose} disabled={busy}>
               Cancel
             </button>

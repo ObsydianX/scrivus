@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-const layers = [
-  ['writing', 'Writing surface'],
+export const LAYOUT_LAYERS = [
+  ['writing', 'Workspace surface'],
   ['panels', 'Side panels'],
   ['tools', 'Toolbars and tabs'],
   ['header', 'App header'],
@@ -33,7 +33,7 @@ export function LayoutDebug() {
   return (
     <aside className="layout-debug" aria-label="Layout layer inspector">
       <header><strong>Layout layers · dev</strong><button onClick={() => setOpen(false)} aria-label="Close layer inspector">×</button></header>
-      {layers.map(([id, label]) => (
+      {LAYOUT_LAYERS.map(([id, label]) => (
         <label key={id}><input type="checkbox" checked={!hidden.includes(id)} onChange={() => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />{label}</label>
       ))}
       <button onClick={() => setHidden([])}>Show all layers</button>
