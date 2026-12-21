@@ -1,12 +1,18 @@
+import { t, richText, type MessageKey } from '../localization'
 import { ModalOverlay } from './Overlay'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { COMPILE_STYLE_PRESETS, LOREM_PREVIEW } from '../constants'
 import type { CompileChapterEntry, CompileFormat, ProjectStyles } from '../types'
 
 type CompileStylePreset = typeof COMPILE_STYLE_PRESETS[number]
+const presetLabels: Record<CompileStylePreset, MessageKey> = {
+  'Standard Manuscript': 'dialogs.compile.presets.standard',
+  'Proof Copy': 'dialogs.compile.presets.proof',
+  'Manuscript (Shunn)': 'dialogs.compile.presets.shunn',
+}
 
 function folderLabel(chapter: CompileChapterEntry) {
-  return chapter.role === 'act' ? 'Act' : 'Chapter'
+  return chapter.role === 'act' ? t("dialogs.compile.options.act") : t("dialogs.compile.options.chapter")
 }
 
 function isRowInFolderRange(chapters: CompileChapterEntry[], parentIndex: number, index: number) {
@@ -191,19 +197,19 @@ export function CompileModal({
       >
         <div className="compile-header">
           <span className="compile-title">
-            COMPILE MANUSCRIPT
+            {t("dialogs.compile.compile.manuscript")}
           </span>
           <div className="compile-header-actions">
             {!loading && (
               <select className="compile-preset-select"
                 value={style}
                 disabled={format === 'epub' || busy}
-                title={format === 'epub' ? 'Style presets apply to DOCX exports; e-readers control EPUB styling' : undefined}
+                title={format === 'epub' ? t("dialogs.compile.options.style.presets.apply.to.docx.exports.e.readers.control.epub") : undefined}
                 onChange={event => onStyleChange(event.target.value as CompileStylePreset)}
                 data-format={format}
               >
                 {COMPILE_STYLE_PRESETS.map(preset => (
-                  <option key={preset} value={preset}>{preset}</option>
+                  <option key={preset} value={preset}>{t(presetLabels[preset])}</option>
                 ))}
               </select>
             )}
@@ -215,73 +221,66 @@ export function CompileModal({
           </div>
         </div>
 
-        {loading
-          ? (
+        {loading ? (
             <div className="compile-loading">
-              Reading scenes<span className="compile-loading-ellipsis" aria-hidden="true">...</span>
+              {richText("dialogs.compile.reading.scenes", { part1: (<span className="compile-loading-ellipsis" aria-hidden="true">...</span>) })}
             </div>
-          )
-          : (
+          ) : (
             <div className="compile-body">
               <div className="compile-options">
                 <div className="compile-section-label">
-                  FORMAT
+                  {t("dialogs.compile.format")}
                 </div>
                 <label className="compile-option">
-                  <input className="compile-checkbox"
+                  {richText("dialogs.compile.docx", { part1: (<input className="compile-checkbox"
                     type="radio"
                     name="compile-format"
                     checked={format === 'docx'}
                     onChange={() => onFormatChange('docx')}
-                  />
-                  docx
+                  />) })}
                 </label>
                 <label className="compile-option">
-                  <input className="compile-checkbox"
+                  {richText("dialogs.compile.epub", { part1: (<input className="compile-checkbox"
                     type="radio"
                     name="compile-format"
                     checked={format === 'epub'}
                     onChange={() => onFormatChange('epub')}
-                  />
-                  epub
+                  />) })}
                 </label>
 
                 <div className="compile-section-label-spaced">
-                  FRONT MATTER
+                  {t("dialogs.compile.front.matter")}
                 </div>
                 <label className="compile-option">
-                  <input
+                  {richText("dialogs.compile.cover.page", { part1: (<input
                     type="checkbox"
                     checked={frontMatter}
                     onChange={e => onFrontMatterChange(e.target.checked)}
-                  />
-                  Cover page
+                  />) })}
                 </label>
 
                 <div className="compile-section-label-spaced">
-                  STRUCTURE
+                  {t("dialogs.compile.structure")}
                 </div>
                 <label className="compile-option">
-                  <input
+                  {richText("dialogs.compile.include.act.headings", { part1: (<input
                     type="checkbox"
                     checked={includeActHeadings}
                     onChange={e => onIncludeActHeadingsChange(e.target.checked)}
-                  />
-                  Include act headings
+                  />) })}
                 </label>
                 <label className="compile-option-spaced">
-                  <input
+                  {richText("dialogs.compile.include.scene.titles", { part1: (<input
                     type="checkbox"
                     checked={includeSceneTitles}
                     onChange={e => onIncludeSceneTitlesChange(e.target.checked)}
-                  />
-                  Include scene titles
+                  />) })}
                 </label>
               </div>
 
               <div className="compile-preview-pane">
                 <div className="compile-preview-label">
-                  PREVIEW
+                  {t("dialogs.compile.preview")}
                 </div>
                 <div className="compile-preview-paper">
                   <div className="compile-preview-heading" style={{ fontFamily: preview.headingFont, fontSize: preview.headingSize, fontWeight: preview.headingWeight, fontStyle: preview.headingStyle, textAlign: preview.headingAlign }}>
@@ -302,35 +301,35 @@ export function CompileModal({
 
               <div className="compile-selection-pane">
                 <div className="compile-selection-header">
-                  <span>SCENE SELECTION</span>
+                  <span>{t("dialogs.compile.scene.selection")}</span>
                   <span className="compile-selection-actions">
                     <button className="compile-tree-action"
                       type="button"
-                      title="Expand all"
+                      title={t("dialogs.compile.expand.all")}
                       onClick={() => setAllCollapsed(false)}
                     >
                       <i className="ti ti-chevrons-down" aria-hidden="true" />
                     </button>
                     <button className="compile-tree-action"
                       type="button"
-                      title="Collapse all"
+                      title={t("dialogs.compile.collapse.all")}
                       onClick={() => setAllCollapsed(true)}
                     >
                       <i className="ti ti-chevrons-up" aria-hidden="true" />
                     </button>
                     <button className="compile-bulk-action"
                       type="button"
-                      title="Select all"
+                      title={t("dialogs.compile.select.all")}
                       onClick={() => setAllIncluded(true)}
                     >
-                      All
+                      {t("dialogs.compile.all")}
                     </button>
                     <button className="compile-bulk-action"
                       type="button"
-                      title="Select none"
+                      title={t("dialogs.compile.select.none")}
                       onClick={() => setAllIncluded(false)}
                     >
-                      None
+                      {t("dialogs.compile.none")}
                     </button>
                   </span>
                 </div>
@@ -342,18 +341,15 @@ export function CompileModal({
                     return (
                     <div className="compile-chapter-group" key={chapter.folderId} >
                       <div className="compile-chapter-row" style={{ '--compile-depth': chapter.depth ?? 0 } as CSSProperties}>
-                        {canCollapse
-                          ? (
+                        {canCollapse ? (
                             <button className="compile-chapter-toggle"
                               type="button"
-                              title={chapterCollapsed ? 'Expand' : 'Collapse'}
+                              title={chapterCollapsed ? t("dialogs.compile.options.expand") : t("dialogs.compile.options.collapse")}
                               onClick={() => toggleChapterCollapsed(chapter)}
                             >
                               <i className={`ti ti-chevron-${chapterCollapsed ? 'right' : 'down'}`} aria-hidden="true" />
                             </button>
-                          )
-                          : <span className="compile-chapter-toggle-placeholder"  />
-                        }
+                          ) : <span className="compile-chapter-toggle-placeholder"  />}
                         <input
                           type="checkbox"
                           className="compile-checkbox"
@@ -432,7 +428,7 @@ export function CompileModal({
                               onSelectionChange(scene.fileId, val)
                             }}
                           >
-                            <option value="__last__">Use Last Tab</option>
+                            <option value="__last__">{t("dialogs.compile.use.last.tab")}</option>
                             {scene.tabs.map(t => (
                               <option key={t} value={t}>{t}</option>
                             ))}
@@ -445,30 +441,29 @@ export function CompileModal({
                 </div>
               </div>
             </div>
-          )
-        }
+          )}
 
         <div className="compile-footer">
           <button className="modal-btn" onClick={onOpenStyles} disabled={busy}>
-            <i className="ti ti-palette" aria-hidden="true" /> Styles
+            {richText("dialogs.compile.styles", { part1: (<i className="ti ti-palette" aria-hidden="true" />) })}
           </button>
           <div className="compile-footer-actions">
             <button className="modal-btn" onClick={onClose} disabled={busy}>
-              Cancel
+              {t("dialogs.compile.cancel")}
             </button>
             <button
               className="modal-btn modal-btn-primary"
               onClick={() => onCreateReviewPackage(draftChapters)}
               disabled={loading || busy || draftChapters.every(ch => !ch.included)}
             >
-              Create Review Package
+              {t("dialogs.compile.create.review.package")}
             </button>
             <button
               className="modal-btn modal-btn-primary"
               onClick={() => onExport(draftChapters)}
               disabled={loading || busy || draftChapters.every(ch => !ch.included)}
             >
-              Export
+              {t("dialogs.compile.export")}
             </button>
           </div>
         </div>

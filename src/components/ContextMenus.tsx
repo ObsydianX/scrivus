@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { PopupOverlay } from './Overlay'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import type { LoreBook, Manuscript, TreeNode } from '../types'
@@ -92,34 +93,33 @@ export function TabContextMenu({
       onClick={e => e.stopPropagation()}
     >
       <button className="ctx-menu-item" onClick={() => onRename(menu.index)}>
-        <i className="ti ti-pencil" /> Rename
+        {richText("menus.rename", { part1: (<i className="ti ti-pencil" />) })}
       </button>
       <button className="ctx-menu-item" onClick={() => onDuplicate(menu.index)}>
-        <i className="ti ti-copy" /> Duplicate Tab
+        {richText("menus.duplicate.tab", { part1: (<i className="ti ti-copy" />) })}
       </button>
       {canCompare && (
         <button className="ctx-menu-item" onClick={() => onCompare(menu.index)}>
-          <i className="ti ti-file-diff" /> Compare Drafts
+          {richText("menus.compare.drafts", { part1: (<i className="ti ti-file-diff" />) })}
         </button>
       )}
       {canOpenSplit && (
         <button className="ctx-menu-item" onClick={() => onOpenSplit(menu.index)}>
-          <i className="ti ti-layout-bottombar" /> Open in Split View
+          {richText("menus.open.in.split.view", { part1: (<i className="ti ti-layout-bottombar" />) })}
         </button>
       )}
       {splitOpen && (
         <button className="ctx-menu-item" onClick={onCloseSplit}>
-          <i className="ti ti-layout-bottombar-collapse" /> Close Split View
+          {richText("menus.close.split.view", { part1: (<i className="ti ti-layout-bottombar-collapse" />) })}
         </button>
       )}
-      <div style={{ height: 1, background: '#3c3c3c', margin: '4px 0' }} />
+      <div className="legacy-context-menu-separator" />
       <button
-        className="ctx-menu-item"
-        style={{ color: canDelete ? '#cc8888' : '#4a4a4a' }}
+        className="ctx-menu-item ctx-menu-item-danger"
         disabled={!canDelete}
         onClick={() => { if (canDelete) onDelete(menu.index) }}
       >
-        <i className="ti ti-trash" /> Delete
+        {richText("menus.delete", { part1: (<i className="ti ti-trash" />) })}
       </button>
     </PopupOverlay>
   )
@@ -166,62 +166,73 @@ export function BinderContextMenu({
     >
       {canRename && (
         <button className="ctx-menu-item" onClick={() => onRename(menu.node.id)}>
-          <i className="ti ti-pencil" /> Rename
+          {richText("menus.rename", { part1: (<i className="ti ti-pencil" />) })}
         </button>
       )}
 
       {canDestructivelyAct && (
         <button className="ctx-menu-item" onClick={() => onDuplicate(menu.node.id)}>
-          <i className="ti ti-copy" /> {actionCount > 1 ? `Duplicate ${actionCount} items` : 'Duplicate'}
+          <i className="ti ti-copy" /> {t('menus.duplicateCount', { count: actionCount })}
         </button>
       )}
 
       {canDestructivelyAct && actionCount > 1 && (
         <button className="ctx-menu-item" onClick={() => onBulkRename(menu.node.id)}>
-          <i className="ti ti-list-numbers" /> Bulk Rename...
+          {richText("menus.bulk.rename", { part1: (<i className="ti ti-list-numbers" />) })}
         </button>
       )}
 
       {workspace === 'editor' && (
         <>
+
           <button className="ctx-menu-item" onClick={() => onAddScene(menu.node)}>
-            <i className="ti ti-file-plus" /> Add Scene
+            {richText("menus.add.scene", { part1: (<i className="ti ti-file-plus" />) })}
           </button>
+
+
 
           {canAddFolder && (
             <button className="ctx-menu-item" onClick={() => onAddFolder(menu.node, menu.depth)}>
-              <i className="ti ti-folder-plus" /> Add Folder
+              {richText("menus.add.folder", { part1: (<i className="ti ti-folder-plus" />) })}
             </button>
           )}
+
         </>
       )}
 
       {canDestructivelyAct && folderRole && (
         <>
-          <div style={{ height: 1, background: '#3c3c3c', margin: '4px 0' }} />
+
+          <div className="legacy-context-menu-separator" />
+
           <button
             className="ctx-menu-item"
             disabled={folderRole === 'chapter'}
             onClick={() => onSetFolderRole(menu.node.id, 'chapter')}
           >
-            <i className="ti ti-book-2" /> Set as Chapter
+            {richText("menus.set.as.chapter", { part1: (<i className="ti ti-book-2" />) })}
           </button>
+
           <button
             className="ctx-menu-item"
             disabled={folderRole === 'act'}
             onClick={() => onSetFolderRole(menu.node.id, 'act')}
           >
-            <i className="ti ti-books" /> Set as Act
+            {richText("menus.set.as.act", { part1: (<i className="ti ti-books" />) })}
           </button>
+
         </>
       )}
 
       {canDestructivelyAct && (
         <>
-          <div style={{ height: 1, background: '#3c3c3c', margin: '4px 0' }} />
-          <button className="ctx-menu-item" style={{ color: '#cc8888' }} onClick={() => onMoveToTrash(menu.node)}>
-            <i className="ti ti-trash" /> {actionCount > 1 ? `Move ${actionCount} items to Trash` : 'Move to Trash'}
+
+          <div className="legacy-context-menu-separator" />
+
+          <button className="ctx-menu-item ctx-menu-item-danger" onClick={() => onMoveToTrash(menu.node)}>
+            <i className="ti ti-trash" /> {t('menus.trashCount', { count: actionCount })}
           </button>
+
         </>
       )}
     </PopupOverlay>
@@ -252,11 +263,11 @@ export function SpellcheckContextMenu({
           </button>
         ))
       ) : (
-        <div className="ctx-menu-empty">No suggestions</div>
+        <div className="ctx-menu-empty">{t("menus.no.suggestions")}</div>
       )}
       <div className="ctx-menu-sep" />
       <button className="ctx-menu-item" onClick={() => onAddToDictionary(menu.word)}>
-        <i className="ti ti-book" aria-hidden="true" /> Add to Project Dictionary
+        {richText("menus.add.to.project.dictionary", { part1: (<i className="ti ti-book" aria-hidden="true" />) })}
       </button>
     </FloatingContextMenu>
   )
@@ -322,31 +333,35 @@ export function EditorContextMenu({
     >
       {menu.showFormatting && (
         <>
-          <div className="editor-ctx-formatbar" aria-label="Formatting" onMouseEnter={clearLoreSubmenus}>
-            <button type="button" title="Bold" onClick={onBold}>
+
+          <div className="editor-ctx-formatbar" aria-label={t("menus.formatting")} onMouseEnter={clearLoreSubmenus}>
+            <button type="button" title={t("menus.bold")} onClick={onBold}>
               <i className="ti ti-bold" aria-hidden="true" />
             </button>
-            <button type="button" title="Italic" onClick={onItalic}>
+            <button type="button" title={t("menus.italic")} onClick={onItalic}>
               <i className="ti ti-italic" aria-hidden="true" />
             </button>
-            <button type="button" title="Underline" onClick={onUnderline}>
+            <button type="button" title={t("menus.underline")} onClick={onUnderline}>
               <i className="ti ti-underline" aria-hidden="true" />
             </button>
-            <button type="button" title="Bulleted list" onClick={onBulletList}>
+            <button type="button" title={t("menus.bulleted.list")} onClick={onBulletList}>
               <i className="ti ti-list" aria-hidden="true" />
             </button>
-            <button type="button" title="Numbered list" onClick={onOrderedList}>
+            <button type="button" title={t("menus.numbered.list")} onClick={onOrderedList}>
               <i className="ti ti-list-numbers" aria-hidden="true" />
             </button>
-            <button type="button" title="Block quote" onClick={onBlockQuote}>
+            <button type="button" title={t("menus.block.quote")} onClick={onBlockQuote}>
               <i className="ti ti-blockquote" aria-hidden="true" />
             </button>
           </div>
+
           <div className="ctx-menu-sep" />
+
         </>
       )}
       {menu.hasSelection && (
         <>
+
           <div
             className="ctx-submenu-wrap"
             onMouseEnter={() => {
@@ -356,8 +371,7 @@ export function EditorContextMenu({
             }}
           >
             <button className="ctx-menu-item" disabled={!canLinkLoreKeyword}>
-              <i className="ti ti-link-plus" aria-hidden="true" /> Link to Lore Book Entry
-              <i className="ti ti-chevron-right ctx-menu-chevron" aria-hidden="true" />
+              {richText("menus.link.to.lore.book.entry", { part1: (<i className="ti ti-link-plus" aria-hidden="true" />), part2: (<i className="ti ti-chevron-right ctx-menu-chevron" aria-hidden="true" />) })}
             </button>
             {canLinkLoreKeyword && activeLoreMenu === 'link' && (
               <div className="ctx-submenu ctx-submenu-level-1 open">
@@ -380,7 +394,7 @@ export function EditorContextMenu({
                             onClick={() => onLinkLoreKeyword(category.id, entry.id, menu.selectedText)}
                           >
                             <i className="ti ti-book" aria-hidden="true" />
-                            {entry.name || 'Unnamed entry'}
+                            {entry.name || t("menus.unnamed.entry")}
                           </button>
                         ))}
                       </div>
@@ -390,6 +404,7 @@ export function EditorContextMenu({
               </div>
             )}
           </div>
+
           <div
             className="ctx-submenu-wrap"
             onMouseEnter={() => {
@@ -399,8 +414,7 @@ export function EditorContextMenu({
             }}
           >
             <button className="ctx-menu-item" disabled={!canCreateLoreEntry}>
-              <i className="ti ti-book-upload" aria-hidden="true" /> Create Lore Book Entry
-              <i className="ti ti-chevron-right ctx-menu-chevron" aria-hidden="true" />
+              {richText("menus.create.lore.book.entry", { part1: (<i className="ti ti-book-upload" aria-hidden="true" />), part2: (<i className="ti ti-chevron-right ctx-menu-chevron" aria-hidden="true" />) })}
             </button>
             {canCreateLoreEntry && activeLoreMenu === 'create' && (
               <div className="ctx-submenu ctx-submenu-level-1 open">
@@ -420,8 +434,7 @@ export function EditorContextMenu({
                           className="ctx-menu-item"
                           onClick={() => onCreateLoreEntry(category.id, menu.selectedText)}
                         >
-                          <i className="ti ti-plus" aria-hidden="true" />
-                          New Entry
+                          {richText("menus.new.entry", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}
                         </button>
                       </div>
                     )}
@@ -430,21 +443,23 @@ export function EditorContextMenu({
               </div>
             )}
           </div>
+
           <div className="ctx-menu-sep" />
+
         </>
       )}
       <button className="ctx-menu-item" disabled={!menu.hasSelection} onMouseEnter={clearLoreSubmenus} onClick={() => { if (menu.hasSelection) onCut() }}>
-        <i className="ti ti-cut" aria-hidden="true" /> Cut
+        {richText("menus.cut", { part1: (<i className="ti ti-cut" aria-hidden="true" />) })}
       </button>
       <button className="ctx-menu-item" disabled={!menu.hasSelection} onMouseEnter={clearLoreSubmenus} onClick={() => { if (menu.hasSelection) onCopy() }}>
-        <i className="ti ti-copy" aria-hidden="true" /> Copy
+        {richText("menus.copy", { part1: (<i className="ti ti-copy" aria-hidden="true" />) })}
       </button>
       <button className="ctx-menu-item" onMouseEnter={clearLoreSubmenus} onClick={onPastePlainText}>
-        <i className="ti ti-clipboard" aria-hidden="true" /> Paste
+        {richText("menus.paste", { part1: (<i className="ti ti-clipboard" aria-hidden="true" />) })}
       </button>
       <div className="ctx-menu-sep" />
       <button className="ctx-menu-item" onMouseEnter={clearLoreSubmenus} onClick={onSelectAll}>
-        <i className="ti ti-select-all" aria-hidden="true" /> Select All
+        {richText("menus.select.all", { part1: (<i className="ti ti-select-all" aria-hidden="true" />) })}
       </button>
     </FloatingContextMenu>
   )

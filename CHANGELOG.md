@@ -4,6 +4,12 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
+- Changed: Finished fixed dialog/context-menu styling cleanup: menu separators and destructive states, preview indentation, Lore popup readiness, and Save-button presentation are CSS-owned. Expanded English localization to dialog components and shared tab, Binder, spellcheck, and editor menus, including local option/accessibility labels.
+- Developer: Added baseline comparisons for Project/Lore dialogs and shared context menus, including preview, disabled, and hover states; expanded catalog interpolation checks.
+
+- Developer: Added an English localization catalog and typed message-key helper with named placeholders, English plural forms, and safe React rich-text interpolation. Initial coverage includes bulk trash/rename, manuscript deletion, review-package creation, and Lore field deletion dialogs.
+- Changed: Moved the scoped dialogs' fixed widths and emphasis colors into App.css. Bulk rename now uses the singular “item” when one item is selected.
+
 - Changed: Moved Lore navigation indentation, scene-tab wrapper layout, delete-comment button color, and Atlas delete-map dialog width/emphasis into App.css while retaining their existing values.
 
 - Changed: Canvas selection properties and Atlas place cards use a shared property-panel frame for grid structure, scrolling, and card presentation, preserving workspace-specific placement, dimensions, and controls.

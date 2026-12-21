@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { ModalOverlay } from './Overlay'
 import { collectDocs } from '../tree'
 import type { ProjectBackup } from '../backups'
@@ -42,14 +43,14 @@ export function ConfirmDeleteModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-danger dialog-size-compact">
-        <p className="modal-title">Permanently delete?</p>
+        <p className="modal-title">{t("dialogs.confirm.permanently.delete")}</p>
         <p className="modal-danger-text">
-          <strong className="dialog-emphasis-danger">{target.node.label}</strong> will be permanently deleted and cannot be recovered.
+          {richText("dialogs.confirm.will.be.permanently.deleted.and.cannot.be.recovered", { part1: (<strong className="dialog-emphasis-danger">{target.node.label}</strong>) })}
         </p>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button className="welcome-btn modal-btn-danger" onClick={() => onConfirm(target.sidecarId, target.node)}>
-            Delete permanently
+            {t("dialogs.confirm.delete.permanently")}
           </button>
         </div>
       </div>
@@ -70,14 +71,14 @@ export function ConfirmBinDeleteModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box dialog-size-compact">
-        <p className="modal-title">Move to trash?</p>
+        <p className="modal-title">{t("dialogs.confirm.move.to.trash")}</p>
         <p className="modal-danger-text">
-          <strong className="dialog-emphasis">{target.label}</strong> will be moved to the trash.
+          {richText("dialogs.confirm.will.be.moved.to.the.trash", { part1: (<strong className="dialog-emphasis">{target.label}</strong>) })}
         </p>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button className="welcome-btn" onClick={() => onConfirm(target.id)}>
-            Move to trash
+            {t("dialogs.confirm.move.to.trash.2")}
           </button>
         </div>
       </div>
@@ -104,14 +105,14 @@ export function ConfirmEmptyTrashModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-danger dialog-size-compact">
-        <p className="modal-title">Empty Trash?</p>
+        <p className="modal-title">{t("dialogs.confirm.empty.trash")}</p>
         <p className="modal-danger-text">
-          All <strong className="dialog-emphasis-danger">{total} {total === 1 ? 'item' : 'items'}</strong> in the trash will be permanently deleted and cannot be recovered.
+          {richText("dialogs.confirm.all.in.the.trash.will.be.permanently.deleted.and", { part1: (<strong className="dialog-emphasis-danger">{richText('dialogs.confirm.itemCount', { count: total })}</strong>) })}
         </p>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button className="welcome-btn modal-btn-danger" onClick={onConfirm}>
-            Empty Trash
+            {t("dialogs.confirm.empty.trash.2")}
           </button>
         </div>
       </div>
@@ -144,7 +145,7 @@ export function AppMessageModal({
               {message.action.label}
             </button>
           )}
-          <button className="welcome-btn" onClick={onClose}>{message.action ? 'Cancel' : 'OK'}</button>
+          <button className="welcome-btn" onClick={onClose}>{message.action ? t("dialogs.confirm.cancel") : t("dialogs.confirm.ok")}</button>
         </div>
       </div>
     </ModalOverlay>
@@ -168,16 +169,16 @@ export function ProjectRecoveryModal({
       <div className="modal-box dialog-size-medium">
         <div className="modal-message-header">
           <i className="ti ti-alert-triangle dialog-warning-icon"  aria-hidden="true" />
-          <p className="modal-title">Project Could Not Open</p>
+          <p className="modal-title">{t("dialogs.confirm.project.could.not.open")}</p>
         </div>
         <p className="modal-danger-text">
-          Scrivus could not open <strong className="dialog-emphasis">{target.name}</strong>. You can try restoring the latest backup or inspect the backup folder.
+          {richText("dialogs.confirm.scrivus.could.not.open.you.can.try.restoring.the", { part1: (<strong className="dialog-emphasis">{target.name}</strong>) })}
         </p>
         <pre className="modal-error-details">{target.details}</pre>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onDismiss}>Dismiss</button>
-          <button className="welcome-btn" onClick={onOpenBackupFolder}>Open Backup Folder</button>
-          <button className="welcome-btn" onClick={onRestoreLatest}>Restore Latest Backup</button>
+          <button className="welcome-btn" onClick={onDismiss}>{t("dialogs.confirm.dismiss")}</button>
+          <button className="welcome-btn" onClick={onOpenBackupFolder}>{t("dialogs.confirm.open.backup.folder")}</button>
+          <button className="welcome-btn" onClick={onRestoreLatest}>{t("dialogs.confirm.restore.latest.backup")}</button>
         </div>
       </div>
     </ModalOverlay>
@@ -209,32 +210,32 @@ export function AboutModal({
       <div className="modal-box about-modal">
         <div className="modal-message-header">
           <img src="/scrivus.svg" width="32" height="32" alt="" />
-          <p className="modal-title">About Scrivus</p>
+          <p className="modal-title">{t("dialogs.confirm.about.scrivus")}</p>
         </div>
         <div className="about-content">
-          <p>Scrivus {version}</p>
-          <p>Made by ObsydianX.</p>
-          <p className="about-muted">Application license: MIT.</p>
-          <button className="about-link" onClick={onOpenGithub}>GitHub page</button>
+          <p>{richText("dialogs.confirm.scrivus", { part1: (version) })}</p>
+          <p>{t("dialogs.confirm.made.by.obsydianx")}</p>
+          <p className="about-muted">{t("dialogs.confirm.application.license.mit")}</p>
+          <button className="about-link" onClick={onOpenGithub}>{t("dialogs.confirm.github.page")}</button>
           <details className="about-licenses">
-            <summary>Release notes</summary>
+            <summary>{t("dialogs.confirm.release.notes")}</summary>
             <pre>{changelog}</pre>
           </details>
           <details className="about-licenses">
-            <summary>Project compatibility</summary>
+            <summary>{t("dialogs.confirm.project.compatibility")}</summary>
             <pre>{projectFormatCompatibility}</pre>
           </details>
           <details className="about-licenses">
-            <summary>Privacy</summary>
+            <summary>{t("dialogs.confirm.privacy")}</summary>
             <pre>{privacyNote}</pre>
           </details>
           <details className="about-licenses">
-            <summary>Third-party licenses</summary>
+            <summary>{t("dialogs.confirm.third.party.licenses")}</summary>
             <pre>{thirdPartyLicenses}</pre>
           </details>
         </div>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onClose}>Close</button>
+          <button className="welcome-btn" onClick={onClose}>{t("dialogs.confirm.close")}</button>
         </div>
       </div>
     </ModalOverlay>
@@ -270,13 +271,13 @@ export function RestoreBackupModal({
   return (
     <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box dialog-size-wide">
-        <p className="modal-title">Restore Backup</p>
+        <p className="modal-title">{t("dialogs.confirm.restore.backup")}</p>
         <p className="modal-danger-text">
-          Choose a backup to restore. Scrivus will create a pre-restore backup first.
+          {t("dialogs.confirm.choose.a.backup.to.restore.scrivus.will.create.a")}
         </p>
         <div className="backup-list">
           {backups.length === 0 ? (
-            <div className="backup-empty">No backups found for this project.</div>
+            <div className="backup-empty">{t("dialogs.confirm.no.backups.found.for.this.project")}</div>
           ) : backups.map(backup => (
             <button
               key={backup.name}
@@ -289,13 +290,13 @@ export function RestoreBackupModal({
           ))}
         </div>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button
             className="welcome-btn"
             disabled={!selected}
             onClick={onRestore}
           >
-            Restore
+            {t("dialogs.confirm.restore")}
           </button>
         </div>
       </div>
@@ -315,14 +316,14 @@ export function ConfirmDeleteTabModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-danger dialog-size-compact">
-        <p className="modal-title">Delete tab?</p>
+        <p className="modal-title">{t("dialogs.confirm.delete.tab")}</p>
         <p className="modal-danger-text">
-          <strong className="dialog-emphasis-danger">{tabName}</strong> will be removed. Its content will be preserved in the scene file and can be manually recovered if needed.
+          {richText("dialogs.confirm.will.be.removed.its.content.will.be.preserved.in", { part1: (<strong className="dialog-emphasis-danger">{tabName}</strong>) })}
         </p>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button className="welcome-btn modal-btn-danger" onClick={onConfirm}>
-            Delete
+            {t("dialogs.confirm.delete")}
           </button>
         </div>
       </div>
@@ -343,14 +344,14 @@ export function ConfirmDeleteLoreCategoryModal({
   return (
     <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box modal-danger dialog-size-compact">
-        <p className="modal-title">Delete category?</p>
+        <p className="modal-title">{t("dialogs.confirm.delete.category")}</p>
         <p className="modal-danger-text">
-          <strong className="dialog-emphasis-danger">{category.name}</strong> and all its entries will be permanently deleted.
+          {richText("dialogs.confirm.and.all.its.entries.will.be.permanently.deleted", { part1: (<strong className="dialog-emphasis-danger">{category.name}</strong>) })}
         </p>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button className="welcome-btn modal-btn-danger" onClick={() => onConfirm(category.id)}>
-            Delete
+            {t("dialogs.confirm.delete")}
           </button>
         </div>
       </div>
@@ -373,14 +374,14 @@ export function ConfirmDeleteLoreEntryModal({
   return (
     <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box modal-danger dialog-size-compact">
-        <p className="modal-title">Delete entry?</p>
+        <p className="modal-title">{t("dialogs.confirm.delete.entry")}</p>
         <p className="modal-danger-text">
-          <strong className="dialog-emphasis-danger">{formatLoreEntryName(entry)}</strong> will be permanently deleted.
+          {richText("dialogs.confirm.will.be.permanently.deleted", { part1: (<strong className="dialog-emphasis-danger">{formatLoreEntryName(entry)}</strong>) })}
         </p>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.confirm.cancel")}</button>
           <button className="welcome-btn modal-btn-danger" onClick={() => categoryId && onConfirm(categoryId, entry.id)}>
-            Delete
+            {t("dialogs.confirm.delete")}
           </button>
         </div>
       </div>

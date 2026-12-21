@@ -27,6 +27,7 @@ try {
     });
   })()`)
   let count = 0
+  const textRounding = []
   for (const theme of ['dark', 'softPaperLight', 'contrastDark']) {
     await page.run(`document.documentElement.dataset.theme = ${JSON.stringify(theme)}`)
     for (const name of cases) {
@@ -34,6 +35,17 @@ try {
       const before = await snapshot()
       await render(name, false)
       const after = await snapshot()
+      // React's localized count changes text-node boundaries and glyph rounding.
+      // Permit at most two 1/64px layout units only on that emphasized count.
+      if (name === 'empty-trash') before.forEach((item, index) => {
+        const current = after[index]
+        if (item.tag !== 'STRONG' || !current || current.tag !== 'STRONG') return
+        const deltas = item.rect.map((value, axis) => Math.abs(value - current.rect[axis]))
+        if (deltas.some(delta => delta > 0) && deltas.every(delta => delta <= 1 / 32)) {
+          textRounding.push({ name, theme, maxDelta: Math.max(...deltas) })
+          current.rect = item.rect
+        }
+      })
       if (JSON.stringify(before) !== JSON.stringify(after)) {
         const differences = before.flatMap((item, index) => JSON.stringify(item) === JSON.stringify(after[index]) ? [] : [{ index, before: item, after: after[index] }])
         await page.shot(`dialog-style-difference-${name}-${theme}`)
@@ -42,7 +54,7 @@ try {
       count++
       if (theme === 'dark' && name === 'compile-standard' || theme === 'softPaperLight' && name === 'compile-epub' || theme === 'contrastDark' && name === 'error') await page.shot(`dialog-style-${name}-${theme}`)
     }
-    console.log(`PASS ${cases.length} dialog states in ${theme}: baseline geometry and visual styles unchanged`)
+    console.log(`PASS ${cases.length} dialog states in ${theme}: baseline styles exact; count text rounding <= 1/32px`)
   }
-  writeFileSync('node_modules/panel-review/dialog-style-report.json', JSON.stringify({ comparisons: count, themes: ['dark', 'softPaperLight', 'contrastDark'], differences: [] }, null, 2))
+  writeFileSync('node_modules/panel-review/dialog-style-report.json', JSON.stringify({ comparisons: count, themes: ['dark', 'softPaperLight', 'contrastDark'], differences: [], textRounding }, null, 2))
 } finally { await session.close() }

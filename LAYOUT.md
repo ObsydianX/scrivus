@@ -101,6 +101,15 @@ Dialog masking also hides owned descendants so nested panels cannot escape it.
 
 ## Inline styling audit
 
+The broader dialog cleanup is now implemented for fixed widths/emphasis in App
+and Lore dialogs, shared context-menu separators/destructive colors, Project
+preview indentation, Lore Add-menu fixed positioning/readiness, and empty-name
+Save opacity. Dynamic preview typography, colors, crop geometry, popup coordinates
+and measured maximum heights remain runtime inputs. Save-button availability and
+callbacks are unchanged; this pass only moves its opacity rule. Dialog and shared
+context-menu text now uses the English catalog; see LOCALIZATION.md for scope and
+verification. The candidate inventory below records the earlier audit snapshot.
+
 Fixed Compile backdrop/dialog framing and two context-menu frames have moved to
 `App.css`. Numeric stacking policy has been removed from component inline styles.
 These are the next candidates for a separate, appearance-preserving cleanup:

@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { ModalOverlay, PopupOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
@@ -26,16 +27,16 @@ import { getInvalidLoreEntryParentIds } from '../loreEntryParents'
 import { getLoreCategoryIconClass, LORE_CATEGORY_ICONS, type LoreCategoryIcon } from '../loreCategoryIcons'
 
 const LORE_SUBCATEGORY_COLORS: { value: LoreSubcategoryColor; label: string }[] = [
-  { value: 'default', label: 'Default' },
-  { value: 'blue', label: 'Blue' },
-  { value: 'green', label: 'Green' },
-  { value: 'rose', label: 'Rose' },
-  { value: 'gold', label: 'Gold' },
-  { value: 'violet', label: 'Violet' },
-  { value: 'cyan', label: 'Cyan' },
-  { value: 'orange', label: 'Orange' },
-  { value: 'red', label: 'Red' },
-  { value: 'slate', label: 'Slate' },
+  { value: 'default', label: t("dialogs.lore.options.default") },
+  { value: 'blue', label: t("dialogs.lore.options.blue") },
+  { value: 'green', label: t("dialogs.lore.options.green") },
+  { value: 'rose', label: t("dialogs.lore.options.rose") },
+  { value: 'gold', label: t("dialogs.lore.options.gold") },
+  { value: 'violet', label: t("dialogs.lore.options.violet") },
+  { value: 'cyan', label: t("dialogs.lore.options.cyan") },
+  { value: 'orange', label: t("dialogs.lore.options.orange") },
+  { value: 'red', label: t("dialogs.lore.options.red") },
+  { value: 'slate', label: t("dialogs.lore.options.slate") },
 ]
 
 const resizeLoreEntryTextarea = (textarea: HTMLTextAreaElement | null) => {
@@ -191,16 +192,16 @@ export function LoreTemplateEditorModal({
   const displayFieldLabel = (field: LoreTemplateElement) => {
     const label = field.label?.trim()
     if (label) return label
-    return field.type === 'field' ? 'Unnamed field' :
-      field.type === 'textarea' ? 'Unnamed description' :
-        field.type === 'list' ? 'Unnamed list' :
-          field.type === 'selection' ? 'Unnamed selection' :
-            field.type === 'multi-selection' ? 'Unnamed multi-selection' :
-              field.type === 'derived' ? 'Unnamed derived element' :
-                field.type === 'child-of' ? 'Child Of' :
-                  field.type === 'image' ? 'Unnamed image' :
-            field.type === 'header' ? 'Unnamed header' :
-            'Divider'
+    return field.type === 'field' ? t("dialogs.lore.options.unnamed.field") :
+      field.type === 'textarea' ? t("dialogs.lore.options.unnamed.description") :
+        field.type === 'list' ? t("dialogs.lore.options.unnamed.list") :
+          field.type === 'selection' ? t("dialogs.lore.options.unnamed.selection") :
+            field.type === 'multi-selection' ? t("dialogs.lore.options.unnamed.multi.selection") :
+              field.type === 'derived' ? t("dialogs.lore.options.unnamed.derived.element") :
+                field.type === 'child-of' ? t("dialogs.lore.options.child.of") :
+                  field.type === 'image' ? t("dialogs.lore.options.unnamed.image") :
+            field.type === 'header' ? t("dialogs.lore.options.unnamed.header") :
+            t("dialogs.lore.options.divider")
   }
 
   const hardDeleteField = (fieldId: string) => {
@@ -388,30 +389,30 @@ export function LoreTemplateEditorModal({
             value={local.name}
             onChange={e => setLocal(prev => prev ? { ...prev, name: e.target.value } : prev)}
             onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-            placeholder="Category name"
+            placeholder={t("dialogs.lore.category.name")}
           />
           <select
             className="modal-input lore-template-category-icon-select"
             value={local.icon ?? ''}
             onChange={event => setLocal(prev => prev ? { ...prev, icon: (event.target.value || undefined) as LoreCategoryIcon | undefined } : prev)}
-            aria-label="Category icon"
-            title="Category icon"
+            aria-label={t("dialogs.lore.category.icon")}
+            title={t("dialogs.lore.category.icon")}
           >
-            <option value="">No icon</option>
+            <option value="">{t("dialogs.lore.no.icon")}</option>
             {LORE_CATEGORY_ICONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </div>
 
         <div className="lore-template-entry-name">
-          <span className="lore-template-locked-label">Entry Name</span>
-          <span className="lore-template-locked-hint">(set when creating an entry)</span>
+          <span className="lore-template-locked-label">{t("dialogs.lore.entry.name")}</span>
+          <span className="lore-template-locked-hint">{t("dialogs.lore.set.when.creating.an.entry")}</span>
         </div>
 
         <div className="lore-template-subcategories">
           <div className="lore-template-section-heading">
-            <span>Subcategories</span>
+            <span>{t("dialogs.lore.subcategories")}</span>
             <button type="button" onClick={addSubcategory}>
-              <i className="ti ti-plus" aria-hidden="true" /> Add
+              {richText("dialogs.lore.add", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}
             </button>
           </div>
           {subcategories.length > 0 ? (
@@ -421,7 +422,7 @@ export function LoreTemplateEditorModal({
                 const isDropTarget = subcategoryDropIndex === index
                 const isCollapsed = subcategory.collapsedInEditor === true
                 const parentName = subcategory.parentId
-                  ? subcategories.find(candidate => candidate.id === subcategory.parentId)?.name || 'Unknown subcategory'
+                  ? subcategories.find(candidate => candidate.id === subcategory.parentId)?.name || t("dialogs.lore.options.unknown.subcategory")
                   : null
                 return (
                   <div key={subcategory.id}>
@@ -455,7 +456,7 @@ export function LoreTemplateEditorModal({
                           onClick={() => updateSubcategoryCollapsed(subcategory.id, false)}
                         >
                           <span className={`lore-subcategory-color-swatch lore-subcategory-color-${subcategory.color ?? 'default'}`} />
-                          <span>{subcategory.name || 'Unnamed subcategory'}, {parentName ? `child of ${parentName}` : 'top level'}</span>
+                          <span>{subcategory.name || t("dialogs.lore.unnamed.subcategory")}, {parentName ? t("dialogs.lore.child.of", { value1: (parentName) }) : t("dialogs.lore.top.level")}</span>
                         </button>
                       ) : <div className="lore-template-subcategory-fields">
                         <input
@@ -463,27 +464,27 @@ export function LoreTemplateEditorModal({
                           value={subcategory.name}
                           onChange={e => updateSubcategory(subcategory.id, e.target.value)}
                           onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-                          placeholder="Subcategory name..."
+                          placeholder={t("dialogs.lore.subcategory.name")}
                         />
                         <label className="lore-template-subcategory-option">
-                          <span>Child of</span>
+                          <span>{t("dialogs.lore.child.of.2")}</span>
                           <select
                             className="modal-input"
                             value={subcategory.parentId ?? ''}
                             onChange={e => updateSubcategoryParent(subcategory.id, e.target.value)}
                           >
-                            <option value="">Nothing (top level)</option>
+                            <option value="">{t("dialogs.lore.nothing.top.level")}</option>
                             {orderLoreSubcategories(subcategories)
                               .filter(candidate => !getInvalidLoreParentIds(subcategories, subcategory.id).has(candidate.id))
                               .map(candidate => (
                                 <option key={candidate.id} value={candidate.id}>
-                                  {`${'— '.repeat(candidate.depth)}${candidate.name || 'Unnamed subcategory'}`}
+                                  {t("dialogs.lore.message", { value1: ('— '.repeat(candidate.depth)), value2: (candidate.name || t("dialogs.lore.options.unnamed.subcategory")) })}
                                 </option>
                               ))}
                           </select>
                         </label>
                         <label className="lore-template-subcategory-option lore-template-subcategory-color">
-                          <span>Color</span>
+                          <span>{t("dialogs.lore.color")}</span>
                           <span className={`lore-subcategory-color-swatch lore-subcategory-color-${subcategory.color ?? 'default'}`} />
                           <select
                             className="modal-input"
@@ -500,15 +501,15 @@ export function LoreTemplateEditorModal({
                       <button
                         type="button"
                         className="lore-template-subcategory-collapse"
-                        title={isCollapsed ? 'Expand subcategory' : 'Collapse subcategory'}
-                        aria-label={isCollapsed ? 'Expand subcategory' : 'Collapse subcategory'}
+                        title={isCollapsed ? t("dialogs.lore.options.expand.subcategory") : t("dialogs.lore.options.collapse.subcategory")}
+                        aria-label={isCollapsed ? t("dialogs.lore.options.expand.subcategory") : t("dialogs.lore.options.collapse.subcategory")}
                         onClick={() => updateSubcategoryCollapsed(subcategory.id, !isCollapsed)}
                       >
                         <i className={`ti ${isCollapsed ? 'ti-chevron-down' : 'ti-chevron-up'}`} aria-hidden="true" />
                       </button>
                       <button
                         className="lore-template-remove-btn"
-                        title="Remove"
+                        title={t("dialogs.lore.remove")}
                         onClick={() => removeSubcategory(subcategory.id)}
                       >
                         <i className="ti ti-trash" aria-hidden="true" />
@@ -519,7 +520,7 @@ export function LoreTemplateEditorModal({
               })}
             </div>
           ) : (
-            <div className="lore-template-subcategory-empty">Entries can remain uncategorized.</div>
+            <div className="lore-template-subcategory-empty">{t("dialogs.lore.entries.can.remain.uncategorized")}</div>
           )}
         </div>
 
@@ -559,7 +560,7 @@ export function LoreTemplateEditorModal({
                         value={el.label ?? ''}
                         onChange={e => updateLabel(el.id, e.target.value)}
                         onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-                        placeholder={el.type === 'field' ? 'Field label...' : el.type === 'textarea' ? 'Description label...' : el.type === 'list' ? 'List label...' : el.type === 'selection' ? 'Selection label...' : el.type === 'multi-selection' ? 'Multi-selection label...' : el.type === 'derived' ? 'Derived element label...' : el.type === 'child-of' ? 'Child Of label...' : el.type === 'image' ? 'Image label...' : 'Header text...'}
+                        placeholder={el.type === 'field' ? t("dialogs.lore.options.field.label") : el.type === 'textarea' ? t("dialogs.lore.options.description.label") : el.type === 'list' ? t("dialogs.lore.options.list.label") : el.type === 'selection' ? t("dialogs.lore.options.selection.label") : el.type === 'multi-selection' ? t("dialogs.lore.options.multi.selection.label") : el.type === 'derived' ? t("dialogs.lore.options.derived.element.label") : el.type === 'child-of' ? t("dialogs.lore.options.child.of.label") : el.type === 'image' ? t("dialogs.lore.options.image.label") : t("dialogs.lore.options.header.text")}
                       />
                       {(el.type === 'selection' || el.type === 'multi-selection') && <div className="lore-template-selection-options">
                         {(el.options ?? []).map((option, optionIndex) => {
@@ -576,45 +577,45 @@ export function LoreTemplateEditorModal({
                               onDrop={event => { event.preventDefault(); event.stopPropagation(); if (optionDrag?.fieldId === el.id) moveSelectionOption(el.id, optionDrag.index, optionIndex); setOptionDrag(null); setOptionDrop(null) }}
                             >
                               <span className="lore-template-selection-handle"><i className="ti ti-grip-vertical" aria-hidden="true" /></span>
-                              <input className="lore-template-label-input" value={option.label} placeholder="Selection entry..." onChange={event => updateSelectionOptions(el.id, options => options.map(item => item.id === option.id ? { ...item, label: event.target.value } : item))} />
-                              <button type="button" className="lore-template-selection-remove" title="Remove selection entry" onClick={() => removeSelectionOption(el.id, option.id)}><i className="ti ti-x" aria-hidden="true" /></button>
+                              <input className="lore-template-label-input" value={option.label} placeholder={t("dialogs.lore.selection.entry")} onChange={event => updateSelectionOptions(el.id, options => options.map(item => item.id === option.id ? { ...item, label: event.target.value } : item))} />
+                              <button type="button" className="lore-template-selection-remove" title={t("dialogs.lore.remove.selection.entry")} onClick={() => removeSelectionOption(el.id, option.id)}><i className="ti ti-x" aria-hidden="true" /></button>
                             </div>
                           </div>
                         })}
-                        <button type="button" className="lore-template-selection-add" onClick={() => updateSelectionOptions(el.id, options => [...options, { id: generateLoreId(), label: '' }])}><i className="ti ti-plus" aria-hidden="true" /> Entry</button>
+                        <button type="button" className="lore-template-selection-add" onClick={() => updateSelectionOptions(el.id, options => [...options, { id: generateLoreId(), label: '' }])}>{richText("dialogs.lore.entry", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}</button>
                       </div>}
                       {el.type === 'derived' && <div className="lore-template-derived-config">
                         <label className="lore-template-derived-source">
-                          <span>Derived from</span>
+                          <span>{t("dialogs.lore.derived.from")}</span>
                           <select className="modal-input" value={el.derivedSourceFieldId ?? ''} onChange={event => updateDerivedSource(el.id, event.target.value)}>
-                            <option value="">Select an element...</option>
+                            <option value="">{t("dialogs.lore.select.an.element")}</option>
                             {local.template.filter(field => !field.removed && field.type === 'selection').map(field => (
-                              <option key={field.id} value={field.id}>{field.label?.trim() || 'Unnamed selection'}</option>
+                              <option key={field.id} value={field.id}>{field.label?.trim() || t("dialogs.lore.unnamed.selection")}</option>
                             ))}
                           </select>
                         </label>
                         {(() => {
                           const source = local.template.find(field => !field.removed && field.type === 'selection' && field.id === el.derivedSourceFieldId)
-                          if (!source) return <span className="lore-template-derived-empty">Choose a Selection element to define its mapped values.</span>
+                          if (!source) return <span className="lore-template-derived-empty">{t("dialogs.lore.choose.a.selection.element.to.define.its.mapped.values")}</span>
                           return <div className="lore-template-derived-values">
                             {(source.options ?? []).map(option => (
                               <label key={option.id} className="lore-template-derived-value">
-                                <span>{option.label || 'Unnamed entry'}</span>
-                                <input className="modal-input" value={el.derivedValues?.[option.id] ?? ''} onChange={event => updateDerivedValue(el.id, option.id, event.target.value)} placeholder="Automatic value..." />
+                                <span>{option.label || t("dialogs.lore.unnamed.entry")}</span>
+                                <input className="modal-input" value={el.derivedValues?.[option.id] ?? ''} onChange={event => updateDerivedValue(el.id, option.id, event.target.value)} placeholder={t("dialogs.lore.automatic.value")} />
                               </label>
                             ))}
-                            {(source.options ?? []).length === 0 && <span className="lore-template-derived-empty">The selected element has no entries.</span>}
+                            {(source.options ?? []).length === 0 && <span className="lore-template-derived-empty">{t("dialogs.lore.the.selected.element.has.no.entries")}</span>}
                           </div>
                         })()}
                       </div>}
                     </div>
                   )}
                   <span className="lore-template-type-badge">
-                    {el.type === 'textarea' && el.heightMode === 'content' ? 'textarea · auto height' : el.type}
+                    {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : el.type}
                   </span>
                   <button
                     className="lore-template-remove-btn"
-                    title="Remove"
+                    title={t("dialogs.lore.remove")}
                     onClick={() => softRemove(el.id)}
                   >
                     <i className="ti ti-trash" aria-hidden="true" />
@@ -631,32 +632,30 @@ export function LoreTemplateEditorModal({
             className="lore-template-add-btn"
             onClick={() => setAddMenuOpen(v => !v)}
           >
-            <i className="ti ti-plus" aria-hidden="true" /> Add element
+            {richText("dialogs.lore.add.element", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}
           </button>
           {addMenuOpen && (
               <PopupOverlay
                 ref={addMenuRef}
-                className="lore-template-add-menu"
+                className="lore-template-add-menu" data-position-ready={Boolean(addMenuPosition)}
                 style={{
-                  position: 'fixed',
                   top: addMenuPosition?.top ?? 0,
                   left: addMenuPosition?.left ?? 0,
                   maxHeight: addMenuPosition?.maxHeight,
-                  visibility: addMenuPosition ? 'visible' : 'hidden',
                 }}
               >
                 {([
-                  { type: 'field', label: 'Field Box' },
-                  { type: 'textarea', label: 'Description Box' },
-                  { type: 'textarea', label: 'Description Box (Auto Height)', heightMode: 'content' },
-                  { type: 'list', label: 'List' },
-                  { type: 'selection', label: 'Selection' },
-                  { type: 'multi-selection', label: 'Multi-selection' },
-                  { type: 'derived', label: 'Derived Element' },
-                  { type: 'child-of', label: 'Child Of' },
-                  { type: 'image', label: 'Image' },
-                  { type: 'header', label: 'Header' },
-                  { type: 'divider', label: 'Divider' },
+                  { type: 'field', label: t("dialogs.lore.options.field.box") },
+                  { type: 'textarea', label: t("dialogs.lore.options.description.box") },
+                  { type: 'textarea', label: t("dialogs.lore.options.description.box.auto.height"), heightMode: 'content' },
+                  { type: 'list', label: t("dialogs.lore.options.list") },
+                  { type: 'selection', label: t("dialogs.lore.options.selection") },
+                  { type: 'multi-selection', label: t("dialogs.lore.options.multi.selection") },
+                  { type: 'derived', label: t("dialogs.lore.options.derived.element") },
+                  { type: 'child-of', label: t("dialogs.lore.options.child.of") },
+                  { type: 'image', label: t("dialogs.lore.options.image") },
+                  { type: 'header', label: t("dialogs.lore.options.header") },
+                  { type: 'divider', label: t("dialogs.lore.options.divider") },
                 ] as { type: LoreFieldType; label: string; heightMode?: LoreTemplateElement['heightMode'] }[])
                   .filter(option => option.type !== 'child-of' || !local.template.some(field => !field.removed && field.type === 'child-of'))
                   .map(option => (
@@ -670,23 +669,23 @@ export function LoreTemplateEditorModal({
 
         {removedElements.length > 0 && (
           <div className="lore-template-removed-section">
-            <p className="lore-template-removed-heading">Removed elements</p>
+            <p className="lore-template-removed-heading">{t("dialogs.lore.removed.elements")}</p>
             {removedElements.map(el => (
               <div key={el.id} className="lore-template-element removed">
                 <span className="lore-template-type-badge">
-                  {el.type === 'textarea' && el.heightMode === 'content' ? 'textarea · auto height' : el.type}
+                  {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : el.type}
                 </span>
                 {el.label && <span className="lore-template-removed-label">{el.label}</span>}
                 <button
                   className="lore-template-restore-btn"
-                  title="Restore"
+                  title={t("dialogs.lore.restore")}
                   onClick={() => restore(el.id)}
                 >
                   <i className="ti ti-restore" aria-hidden="true" />
                 </button>
                 <button
                   className="lore-template-hard-delete-btn"
-                  title="Permanently delete"
+                  title={t("dialogs.lore.permanently.delete")}
                   onClick={() => setHardDeleteTarget({ fieldId: el.id, label: displayFieldLabel(el) })}
                 >
                   <i className="ti ti-x" aria-hidden="true" />
@@ -698,21 +697,21 @@ export function LoreTemplateEditorModal({
         </div>
 
         <div className="modal-footer">
-          <button className="modal-btn" onClick={onCancel}>Cancel</button>
-          <button className="modal-btn modal-btn-primary" onClick={() => onSave(local)}>Save</button>
+          <button className="modal-btn" onClick={onCancel}>{t("dialogs.lore.cancel")}</button>
+          <button className="modal-btn modal-btn-primary" onClick={() => onSave(local)}>{t("dialogs.lore.save")}</button>
         </div>
       </div>
       {hardDeleteTarget && (
         <ModalOverlay layer="confirmation" className="modal-overlay">
-          <div className="modal-box modal-danger" style={{ width: 400 }}>
-            <p className="modal-title">Permanently delete field?</p>
+          <div className="modal-box modal-danger dialog-size-field-delete">
+            <p className="modal-title">{t("dialogs.lore.permanently.delete.field")}</p>
             <p className="modal-danger-text">
-              <strong style={{ color: '#cc8888' }}>{hardDeleteTarget.label}</strong> will be removed from the template and its data deleted from every entry in this category. This cannot be undone after you save the category.
+              {richText("dialogs.lore.will.be.removed.from.the.template.and.its.data", { part1: (<strong className="dialog-emphasis-danger">{hardDeleteTarget.label}</strong>) })}
             </p>
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setHardDeleteTarget(null)}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setHardDeleteTarget(null)}>{t("dialogs.lore.cancel")}</button>
               <button className="welcome-btn modal-btn-danger" onClick={() => hardDeleteField(hardDeleteTarget.fieldId)}>
-                Delete permanently
+                {t("dialogs.lore.delete.permanently")}
               </button>
             </div>
           </div>
@@ -814,7 +813,7 @@ export function LoreEntryEditorModal({
     setCropEditor({
       fieldId,
       path: rel,
-      label: activeFields.find(field => field.id === fieldId)?.label ?? 'Image',
+      label: activeFields.find(field => field.id === fieldId)?.label ?? t("dialogs.lore.options.image"),
       fullWidth,
       ignoreEntryCrop,
       useAsEntryIcon: local.entryIconFieldId === fieldId,
@@ -967,70 +966,71 @@ export function LoreEntryEditorModal({
 
   return (
     <>
+
     <ModalOverlay layer="editor" className="modal-overlay">
       <div className="modal-box lore-entry-modal">
-        <p className="modal-title">{local.id ? 'Edit Entry' : 'New Entry'}</p>
+        <p className="modal-title">{local.id ? t("dialogs.lore.edit.entry") : t("dialogs.lore.new.entry")}</p>
 
         <div className="lore-entry-modal-body">
           <div className="lore-entry-field-wrap">
-            <label className="lore-entry-label">Entry Name</label>
+            <label className="lore-entry-label">{t("dialogs.lore.entry.name")}</label>
             <input
               className="modal-input"
               value={local.name}
               onChange={e => setLocal(prev => prev ? { ...prev, name: e.target.value } : prev)}
               onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-              placeholder="Enter name..."
+              placeholder={t("dialogs.lore.enter.name")}
               autoFocus
             />
           </div>
 
           <div className="lore-entry-name-affixes">
             <div className="lore-entry-field-wrap">
-              <label className="lore-entry-label">Prefix</label>
+              <label className="lore-entry-label">{t("dialogs.lore.prefix")}</label>
               <input
                 className="modal-input"
                 value={local.prefix ?? ''}
                 onChange={e => setLocal(prev => prev ? { ...prev, prefix: e.target.value } : prev)}
                 onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-                placeholder="None"
+                placeholder={t("dialogs.lore.none")}
               />
             </div>
             <div className="lore-entry-field-wrap">
-              <label className="lore-entry-label">Suffix</label>
+              <label className="lore-entry-label">{t("dialogs.lore.suffix")}</label>
               <input
                 className="modal-input"
                 value={local.suffix ?? ''}
                 onChange={e => setLocal(prev => prev ? { ...prev, suffix: e.target.value } : prev)}
                 onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-                placeholder="None"
+                placeholder={t("dialogs.lore.none")}
               />
             </div>
           </div>
 
           <div className="lore-entry-field-wrap">
-            <label className="lore-entry-label">Keywords</label>
+            <label className="lore-entry-label">{t("dialogs.lore.keywords")}</label>
             <input
               className="modal-input"
               value={keywordText}
               onChange={e => setKeywordText(e.target.value)}
               onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-              placeholder="Comma-separated aliases..."
+              placeholder={t("dialogs.lore.comma.separated.aliases")}
             />
           </div>
 
           {(category.subcategories ?? []).length > 0 && (
             <div className="lore-entry-field-wrap">
-              <label className="lore-entry-label">Subcategory</label>
+              <label className="lore-entry-label">{t("dialogs.lore.subcategory")}</label>
               <select
                 className="modal-input"
                 value={local.subcategoryId ?? ''}
                 onChange={e => setLocal(prev => prev ? { ...prev, subcategoryId: e.target.value || undefined } : prev)}
                 onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
               >
-                <option value="">Uncategorized</option>
+                <option value="">{t("dialogs.lore.uncategorized")}</option>
                 {orderLoreSubcategories(category.subcategories ?? []).map(subcategory => (
                   <option key={subcategory.id} value={subcategory.id}>
-                    {`${'— '.repeat(subcategory.depth)}${subcategory.name || 'Unnamed subcategory'}`}
+                    {t("dialogs.lore.message", { value1: ('— '.repeat(subcategory.depth)), value2: (subcategory.name || t("dialogs.lore.options.unnamed.subcategory")) })}
                   </option>
                 ))}
               </select>
@@ -1058,7 +1058,7 @@ export function LoreEntryEditorModal({
                           src={projectPath ? convertFileSrc(`${projectPath}/${displayPath}`.replace(/\\/g, '/')) : ''}
                           className="lore-entry-image-preview-button"
                           imageClassName="lore-entry-image-preview"
-                          onOpen={() => openCropEditor(field.id, path, field.label ?? 'Image')}
+                          onOpen={() => openCropEditor(field.id, path, field.label ?? t("dialogs.lore.options.image"))}
                           onReplace={() => handleImagePick(field.id)}
                           alt={field.label ?? 'image'}
                         />
@@ -1066,15 +1066,15 @@ export function LoreEntryEditorModal({
                     )}
                     <div className="lore-entry-image-actions">
                       <button type="button" className="welcome-btn" onClick={() => handleImagePick(field.id)}>
-                        {path ? 'Change image' : 'Select image'}
+                        {path ? t("dialogs.lore.change.image") : t("dialogs.lore.select.image")}
                       </button>
                       {path && (
                         <button
                           type="button"
                           className="welcome-btn"
-                          onClick={() => openCropEditor(field.id, path, field.label ?? 'Image')}
+                          onClick={() => openCropEditor(field.id, path, field.label ?? t("dialogs.lore.options.image"))}
                         >
-                          Edit
+                          {t("dialogs.lore.edit")}
                         </button>
                       )}
                     </div>
@@ -1104,7 +1104,7 @@ export function LoreEntryEditorModal({
                         ...prev, fields: { ...prev.fields, [field.id]: value },
                       } : prev)
                     }}
-                    placeholder={`${field.label ?? 'Description'}...`}
+                  placeholder={t("dialogs.lore.options.value1", { value1: field.label ?? t("dialogs.lore.options.description") })}
                   />
                 </div>
               )
@@ -1115,7 +1115,7 @@ export function LoreEntryEditorModal({
                 <div key={field.id} className="lore-entry-field-wrap">
                   {field.label && <label className="lore-entry-label">{field.label}</label>}
                   <div className="lore-entry-list-editor">
-                    {items.length === 0 && <div className="lore-entry-list-empty">No list entries.</div>}
+                    {items.length === 0 && <div className="lore-entry-list-empty">{t("dialogs.lore.no.list.entries")}</div>}
                     {items.map((item, index) => (
                       <div className="lore-entry-list-row" key={index}>
                         <span className="lore-entry-list-dot" aria-hidden="true" />
@@ -1125,20 +1125,20 @@ export function LoreEntryEditorModal({
                           categories={variableCategories}
                           variables={variables}
                           requireBraces
-                          ariaLabel={`${field.label || 'List'} entry ${index + 1}`}
+                          ariaLabel={t("dialogs.lore.options.value1.entry.value2", { value1: field.label || t("dialogs.lore.options.list"), value2: index + 1 })}
                           onChange={value => setLocal(prev => {
                             if (!prev) return prev
                             const nextItems = [...getLoreListItems(prev.fields[field.id])]
                             nextItems[index] = value
                             return { ...prev, fields: { ...prev.fields, [field.id]: nextItems } }
                           })}
-                          placeholder="List entry..."
+                          placeholder={t("dialogs.lore.list.entry")}
                         />
                         <button
                           type="button"
                           className="lore-entry-list-delete"
-                          title="Delete entry"
-                          aria-label={`Delete list entry ${index + 1}`}
+                          title={t("dialogs.lore.delete.entry")}
+                          aria-label={t("dialogs.lore.options.delete.list.entry.value1", { value1: (index + 1) })}
                           onClick={() => setLocal(prev => prev ? {
                             ...prev,
                             fields: { ...prev.fields, [field.id]: getLoreListItems(prev.fields[field.id]).filter((_, itemIndex) => itemIndex !== index) },
@@ -1156,7 +1156,7 @@ export function LoreEntryEditorModal({
                         fields: { ...prev.fields, [field.id]: [...getLoreListItems(prev.fields[field.id]), ''] },
                       } : prev)}
                     >
-                      <i className="ti ti-plus" aria-hidden="true" /> Insert New Entry
+                      {richText("dialogs.lore.insert.new.entry", { part1: (<i className="ti ti-plus" aria-hidden="true" />) })}
                     </button>
                   </div>
                 </div>
@@ -1175,9 +1175,9 @@ export function LoreEntryEditorModal({
                       fields: { ...prev.fields, [field.id]: event.target.value },
                     } : prev)}
                   >
-                    <option value="">None</option>
+                    <option value="">{t("dialogs.lore.none")}</option>
                     {(field.options ?? []).map(option => (
-                      <option key={option.id} value={option.id}>{option.label || 'Unnamed entry'}</option>
+                      <option key={option.id} value={option.id}>{option.label || t("dialogs.lore.unnamed.entry")}</option>
                     ))}
                   </select>
                 </div>
@@ -1188,9 +1188,7 @@ export function LoreEntryEditorModal({
               return (
                 <fieldset key={field.id} className="lore-entry-field-wrap lore-entry-multi-selection">
                   {field.label && <legend className="lore-entry-label">{field.label}</legend>}
-                  {(field.options ?? []).length === 0
-                    ? <span className="lore-entry-multi-selection-empty">No choices configured.</span>
-                    : (field.options ?? []).map(option => (
+                  {(field.options ?? []).length === 0 ? <span className="lore-entry-multi-selection-empty">{t("dialogs.lore.no.choices.configured")}</span> : (field.options ?? []).map(option => (
                       <label key={option.id} className="lore-entry-multi-selection-option">
                         <input
                           type="checkbox"
@@ -1204,7 +1202,7 @@ export function LoreEntryEditorModal({
                             return { ...prev, fields: { ...prev.fields, [field.id]: nextIds } }
                           })}
                         />
-                        <span>{option.label || 'Unnamed entry'}</span>
+                        <span>{option.label || t("dialogs.lore.unnamed.entry")}</span>
                       </label>
                     ))}
                 </fieldset>
@@ -1215,7 +1213,7 @@ export function LoreEntryEditorModal({
               return (
                 <div key={field.id} className="lore-entry-field-wrap">
                   {field.label && <label className="lore-entry-label">{field.label}</label>}
-                  <input className="modal-input lore-entry-derived-value" value={value} placeholder="Calculated automatically" readOnly aria-readonly="true" />
+                  <input className="modal-input lore-entry-derived-value" value={value} placeholder={t("dialogs.lore.calculated.automatically")} readOnly aria-readonly="true" />
                 </div>
               )
             }
@@ -1227,14 +1225,14 @@ export function LoreEntryEditorModal({
               const parentExists = availableParents.some(candidate => candidate.id === local.parentEntryId)
               return (
                 <div key={field.id} className="lore-entry-field-wrap">
-                  <label className="lore-entry-label">{field.label?.trim() || 'Child Of'}</label>
+                  <label className="lore-entry-label">{field.label?.trim() || t("dialogs.lore.child.of.3")}</label>
                   <select
                     className="modal-input"
                     value={parentExists ? local.parentEntryId : ''}
                     onChange={event => setLocal(prev => prev ? { ...prev, parentEntryId: event.target.value || undefined } : prev)}
                   >
-                    <option value="">Nothing (top level)</option>
-                    {availableParents.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name || 'Unnamed entry'}</option>)}
+                    <option value="">{t("dialogs.lore.nothing.top.level")}</option>
+                    {availableParents.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name || t("dialogs.lore.unnamed.entry")}</option>)}
                   </select>
                 </div>
               )
@@ -1252,7 +1250,7 @@ export function LoreEntryEditorModal({
                     ...prev,
                     fields: { ...prev.fields, [field.id]: value },
                   } : prev)}
-                  placeholder={`${field.label ?? 'Field'}...`}
+                  placeholder={t("dialogs.lore.options.value1", { value1: field.label ?? t("dialogs.lore.options.field") })}
                 />
               </div>
             )
@@ -1260,24 +1258,25 @@ export function LoreEntryEditorModal({
         </div>
 
         <div className="modal-footer">
-          <button className="modal-btn" onClick={onCancel}>Cancel</button>
+          <button className="modal-btn" onClick={onCancel}>{t("dialogs.lore.cancel")}</button>
           <button
             className="modal-btn modal-btn-primary"
             onClick={() => onSave(category.id, {
               ...local,
               keywords: keywordText.split(',').map(keyword => keyword.trim()).filter(Boolean),
             })}
-            style={{ opacity: local.name.trim() ? 1 : 0.4 }}
+            data-name-empty={!local.name.trim()}
           >
-            Save
+            {t("dialogs.lore.save")}
           </button>
         </div>
       </div>
     </ModalOverlay>
+
     {cropEditor && projectPath && (
       <ModalOverlay layer="image" className="modal-overlay">
         <div className="modal-box lore-image-crop-modal">
-          <p className="modal-title">Edit Image</p>
+          <p className="modal-title">{t("dialogs.lore.edit.image")}</p>
           <div className="lore-image-crop-stage">
             <div className="lore-image-crop-frame">
               {cropSourceUrl && (
@@ -1339,7 +1338,7 @@ export function LoreEntryEditorModal({
             </div>
           </div>
           <div className="lore-image-crop-info">
-            Crop the square image used for Lore Book cards, pinned entries, and compact previews.
+            {t("dialogs.lore.crop.the.square.image.used.for.lore.book.cards")}
           </div>
           <div className="lore-image-crop-options">
             <label>
@@ -1347,14 +1346,14 @@ export function LoreEntryEditorModal({
                 const useAsEntryIcon = event.currentTarget.checked
                 setCropEditor(editor => editor ? { ...editor, useAsEntryIcon, hideInEntry: useAsEntryIcon && editor.hideInEntry } : editor)
               }} />
-              <span>Use as entry icon</span>
+              <span>{t("dialogs.lore.use.as.entry.icon")}</span>
             </label>
-            <label title={cropEditor.useAsEntryIcon ? 'Show this image only as the entry icon' : 'Use this image as the entry icon to hide it from the entry'}>
+            <label title={cropEditor.useAsEntryIcon ? t("dialogs.lore.options.show.this.image.only.as.the.entry.icon") : t("dialogs.lore.options.use.this.image.as.the.entry.icon.to.hide.it")}>
               <input type="checkbox" checked={cropEditor.useAsEntryIcon && cropEditor.hideInEntry} disabled={!cropEditor.useAsEntryIcon} onChange={event => {
                 const hideInEntry = event.currentTarget.checked
                 setCropEditor(editor => editor ? { ...editor, hideInEntry } : editor)
               }} />
-              <span>Hide in Entry</span>
+              <span>{t("dialogs.lore.hide.in.entry")}</span>
             </label>
             <label>
               <input
@@ -1365,7 +1364,7 @@ export function LoreEntryEditorModal({
                   setCropEditor(editor => editor ? { ...editor, fullWidth } : editor)
                 }}
               />
-              <span>Full width in entry</span>
+              <span>{t("dialogs.lore.full.width.in.entry")}</span>
             </label>
             <label>
               <input
@@ -1376,18 +1375,19 @@ export function LoreEntryEditorModal({
                   setCropEditor(editor => editor ? { ...editor, ignoreEntryCrop } : editor)
                 }}
               />
-              <span>Ignore crop in entry</span>
+              <span>{t("dialogs.lore.ignore.crop.in.entry")}</span>
             </label>
           </div>
           <div className="modal-footer">
-            <button className="welcome-btn" onClick={() => setCropEditor(null)} disabled={cropSaving}>Cancel</button>
+            <button className="welcome-btn" onClick={() => setCropEditor(null)} disabled={cropSaving}>{t("dialogs.lore.cancel")}</button>
             <button className="welcome-btn" onClick={saveCrop} disabled={cropSaving || !cropRect}>
-              {cropSaving ? 'Saving...' : 'Done'}
+              {cropSaving ? t("dialogs.lore.saving") : t("dialogs.lore.done")}
             </button>
           </div>
         </div>
       </ModalOverlay>
     )}
+
     </>
   )
 }

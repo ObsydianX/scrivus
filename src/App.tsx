@@ -1,3 +1,4 @@
+import { t, richText } from './localization'
 import { ModalOverlay, PopupOverlay, OverlayHost } from './components/Overlay'
 import { deleteLoreEntryImages } from './storage'
 import { createLoreImageValue, getLoreImageFullWidth, getLoreImageIgnoreEntryCrop, shouldHideLoreImageInEntry } from './loreImages'
@@ -484,7 +485,7 @@ export default function App() {
   const [confirmDeleteTab, setConfirmDeleteTab] = useState<number | null>(null)
   const [editorSplitTabIndex, setEditorSplitTabIndex] = useState<number | null>(null)
   const editorSplitTabBySceneRef = useRef<Record<number, number | null>>({})
-  
+
 
   // ── Lore Book state ──
   const [loreBook, setLoreBook] = useState<LoreBook>({ categories: [] })
@@ -1547,7 +1548,7 @@ export default function App() {
     document.addEventListener('mouseup', handleMouseUp)
     return () => document.removeEventListener('mouseup', handleMouseUp)
   }, [revisionActiveId, revisionPendingComment])
-  
+
 
   // #endregion
 
@@ -2854,7 +2855,7 @@ export default function App() {
   }
 
   // #endregion
-  
+
   // #region === HANDLERS: TRASH ===
 
   // Reads trash sidecar files so deleted scenes/folders can be listed.
@@ -6658,8 +6659,11 @@ export default function App() {
 
     const content = (
       <>
+
         <span className="welcome-update-title">{title}</span>
+
         <span className="welcome-update-version">{versionText}</span>
+
       </>
     )
 
@@ -6821,7 +6825,7 @@ export default function App() {
     return (
       <ModalOverlay className="modal-overlay">
         <div className="modal-box goal-modal">
-          <p className="modal-title">Writing Goals</p>
+          <p className="modal-title">{t("dialogs.app.writing.goals")}</p>
           <div className="goal-modal-grid">
             <div className="goal-modal-panel">
           <div className="goal-progress-list">
@@ -6852,7 +6856,7 @@ export default function App() {
           </div>
           <div className="goal-fields">
             <label className="modal-field">
-              <span className="modal-label">Monthly target</span>
+              <span className="modal-label">{t("dialogs.app.monthly.target")}</span>
               <input
                 className="modal-input"
                 inputMode="numeric"
@@ -6862,7 +6866,7 @@ export default function App() {
               />
             </label>
             <label className="modal-field">
-              <span className="modal-label">Daily target</span>
+              <span className="modal-label">{t("dialogs.app.daily.target")}</span>
               <input
                 className="modal-input"
                 inputMode="numeric"
@@ -6872,7 +6876,7 @@ export default function App() {
               />
             </label>
             <label className="modal-field">
-              <span className="modal-label">Session target</span>
+              <span className="modal-label">{t("dialogs.app.session.target")}</span>
               <input
                 className="modal-input"
                 inputMode="numeric"
@@ -6882,7 +6886,7 @@ export default function App() {
               />
             </label>
             <label className="modal-field">
-              <span className="modal-label">Current scene target</span>
+              <span className="modal-label">{t("dialogs.app.current.scene.target")}</span>
               <input
                 className="modal-input"
                 inputMode="numeric"
@@ -6901,8 +6905,8 @@ export default function App() {
                   type="button"
                   className="goal-heatmap-nav"
                   onClick={() => setHeatmapMonth(month => new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-                  title="Previous month"
-                  aria-label="Previous month"
+                  title={t("dialogs.app.previous.month")}
+                  aria-label={t("dialogs.app.previous.month")}
                 >
                   <i className="ti ti-chevron-left" aria-hidden="true" />
                 </button>
@@ -6911,8 +6915,8 @@ export default function App() {
                   type="button"
                   className="goal-heatmap-nav"
                   onClick={() => setHeatmapMonth(month => new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-                  title="Next month"
-                  aria-label="Next month"
+                  title={t("dialogs.app.next.month")}
+                  aria-label={t("dialogs.app.next.month")}
                 >
                   <i className="ti ti-chevron-right" aria-hidden="true" />
                 </button>
@@ -6942,15 +6946,15 @@ export default function App() {
               <div className="goal-heatmap-key">
                 <div className="goal-heatmap-gradient" aria-hidden="true" />
                 <div className="goal-heatmap-key-labels">
-                  <span>100 words</span>
-                  <span>2,000 words</span>
+                  <span>{t("dialogs.app.100.words")}</span>
+                  <span>{t("dialogs.app.2.000.words")}</span>
                 </div>
               </div>
             </div>
           </div>
           <div className="modal-footer">
-            <button className="welcome-btn" onClick={() => setShowGoalModal(false)}>Cancel</button>
-            <button className="welcome-btn" onClick={saveGoals}>Save</button>
+            <button className="welcome-btn" onClick={() => setShowGoalModal(false)}>{t("dialogs.app.cancel")}</button>
+            <button className="welcome-btn" onClick={saveGoals}>{t("dialogs.app.save")}</button>
           </div>
           {heatmapTooltip && (
             <PopupOverlay kind="tooltip"
@@ -6958,7 +6962,7 @@ export default function App() {
               style={{ left: heatmapTooltip.x + 12, top: heatmapTooltip.y + 12 }}
             >
               <strong>{heatmapTooltip.dateKey}</strong>
-              <span>{heatmapTooltip.words.toLocaleString()} {heatmapTooltip.words === 1 ? 'word' : 'words'}</span>
+              <span>{heatmapTooltip.words.toLocaleString()} {heatmapTooltip.words === 1 ? t("dialogs.app.word") : t("dialogs.app.words")}</span>
             </PopupOverlay>
           )}
         </div>
@@ -7094,15 +7098,17 @@ export default function App() {
 
   const renderSharedModals = () => (
     <>
+
       {(openingProject || creatingProject) && (
         <ModalOverlay className="modal-overlay modal-overlay-blocking">
           <div className="modal-box opening-project-modal">
             <p className="opening-project-title">
-              {creatingProject ? 'Creating project' : 'Opening project'}<span className="compile-loading-ellipsis" aria-hidden="true">...</span>
+              {creatingProject ? t("dialogs.app.creating.project") : t("dialogs.app.opening.project")}<span className="compile-loading-ellipsis" aria-hidden="true">...</span>
             </p>
           </div>
         </ModalOverlay>
       )}
+
       {showNewProject && !creatingProject && (
         <NewProjectModal
           name={newProjectName}
@@ -7113,6 +7119,7 @@ export default function App() {
           onCreate={createProject}
         />
       )}
+
       {showProjectSettings && project && (
         <ProjectSettingsModal
           settings={normalizeProjectSettings(project.settings)}
@@ -7159,6 +7166,7 @@ export default function App() {
           onSave={saveProjectSettings}
         />
       )}
+
       {showStyles && (
         <StylesModal
           styles={styles}
@@ -7187,25 +7195,28 @@ export default function App() {
           }}
         />
       )}
+
       <ConfirmDeleteModal
         target={confirmDelete}
         onCancel={() => setConfirmDelete(null)}
         onConfirm={permanentlyDelete}
       />
+
       <ConfirmBinDeleteModal
         target={confirmBinDelete}
         onCancel={() => setConfirmBinDelete(null)}
         onConfirm={id => { deleteNode(id); setConfirmBinDelete(null) }}
       />
+
       {confirmBulkBinDelete && (
         <ModalOverlay className="modal-overlay">
-          <div className="modal-box" style={{ width: 380 }}>
-            <p className="modal-title">Move to trash?</p>
+          <div className="modal-box dialog-size-compact">
+            <p className="modal-title">{t("dialogs.app.move.to.trash")}</p>
             <p className="modal-danger-text">
-              <strong style={{ color: '#d4d4d4' }}>{confirmBulkBinDelete.label}</strong> will be moved to the trash.
+              {richText("dialogs.app.will.be.moved.to.the.trash", { part1: (<strong className="dialog-emphasis">{confirmBulkBinDelete.label}</strong>) })}
             </p>
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setConfirmBulkBinDelete(null)}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setConfirmBulkBinDelete(null)}>{t("dialogs.app.cancel")}</button>
               <button
                 className="welcome-btn"
                 onClick={async () => {
@@ -7213,18 +7224,19 @@ export default function App() {
                   setConfirmBulkBinDelete(null)
                 }}
               >
-                Move to trash
+                {t("dialogs.app.move.to.trash.2")}
               </button>
             </div>
           </div>
         </ModalOverlay>
       )}
+
       {bulkRenameTarget && (
         <ModalOverlay className="modal-overlay">
-          <div className="modal-box" style={{ width: 420 }}>
-            <p className="modal-title">Bulk rename selected scenes</p>
+          <div className="modal-box dialog-size-standard">
+            <p className="modal-title">{t("dialogs.app.bulk.rename.selected.scenes")}</p>
             <p className="modal-danger-text">
-              Enter the first name in the sequence. The name must end with a number.
+              {t("dialogs.app.enter.the.first.name.in.the.sequence.the.name")}
             </p>
             <input
               className="modal-input"
@@ -7237,21 +7249,22 @@ export default function App() {
               }}
             />
             {!parseBulkRenameStart(bulkRenameTarget.value) && (
-              <p className="modal-danger-text">Example: Scene 5</p>
+              <p className="modal-danger-text">{t("dialogs.app.example.scene.5")}</p>
             )}
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setBulkRenameTarget(null)}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setBulkRenameTarget(null)}>{t("dialogs.app.cancel")}</button>
               <button
                 className="welcome-btn"
                 disabled={!parseBulkRenameStart(bulkRenameTarget.value)}
                 onClick={applyBulkRename}
               >
-                Rename {bulkRenameTarget.ids.length} items
+                {t('dialogs.bulkRename.confirm', { count: bulkRenameTarget.ids.length })}
               </button>
             </div>
           </div>
         </ModalOverlay>
       )}
+
       {loreLinkChoice && (
         <PopupOverlay className="lore-link-choice-layer" onMouseDown={() => setLoreLinkChoice(null)}>
           <div
@@ -7262,7 +7275,7 @@ export default function App() {
             }}
             onMouseDown={event => event.stopPropagation()}
           >
-            <div className="lore-link-choice-title">Open lore entry</div>
+            <div className="lore-link-choice-title">{t("dialogs.app.open.lore.entry")}</div>
             <div className="lore-link-choice-list">
               {loreLinkChoice.targets.map(target => (
                 <button
@@ -7282,38 +7295,40 @@ export default function App() {
           </div>
         </PopupOverlay>
       )}
+
       {confirmDeleteManuscript && (
         <ModalOverlay className="modal-overlay">
-          <div className="modal-box modal-danger" style={{ width: 420 }}>
-            <p className="modal-title">Delete manuscript?</p>
+          <div className="modal-box modal-danger dialog-size-standard">
+            <p className="modal-title">{t("dialogs.app.delete.manuscript")}</p>
             <p className="modal-danger-text">
-              <strong style={{ color: '#cc8888' }}>{confirmDeleteManuscript.name}</strong> will be removed from this project&apos;s manuscript list. Its scenes and folders will be moved to Trash.
+              {richText("dialogs.app.will.be.removed.from.this.project.s.manuscript.list", { part1: (<strong className="dialog-emphasis-danger">{confirmDeleteManuscript.name}</strong>) })}
             </p>
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setConfirmDeleteManuscript(null)}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setConfirmDeleteManuscript(null)}>{t("dialogs.app.cancel")}</button>
               <button
                 className="welcome-btn modal-btn-danger"
                 onClick={() => deleteManuscript(confirmDeleteManuscript.id)}
               >
-                Delete manuscript
+                {t("dialogs.app.delete.manuscript.2")}
               </button>
             </div>
           </div>
         </ModalOverlay>
       )}
+
       {showExportWorld && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box world-bundle-modal">
-            <p className="modal-title">Export World</p>
+            <p className="modal-title">{t("dialogs.app.export.world")}</p>
             <p className="modal-danger-text">
-              Choose which worldbuilding components to package into a `.scrivusworld` file.
+              {t("dialogs.app.choose.which.worldbuilding.components.to.package.into.a.scrivusworld")}
             </p>
             <div className="world-bundle-options">
               {([
-                ['loreBook', 'Lore Book', 'Categories, entries, templates, and Lore images'],
-                ['canvas', 'Canvas', 'Canvas nodes, connections, colors, and labels'],
-                ['atlas', 'Atlas', 'Maps, markers, categories, and map images'],
-                ['dictionary', 'Dictionary', 'Project-specific spelling dictionary'],
+                ['loreBook', t("dialogs.app.options.lore.book"), t("dialogs.app.options.categories.entries.templates.and.lore.images")],
+                ['canvas', t("dialogs.app.options.canvas"), t("dialogs.app.options.canvas.nodes.connections.colors.and.labels")],
+                ['atlas', t("dialogs.app.options.atlas"), t("dialogs.app.options.maps.markers.categories.and.map.images")],
+                ['dictionary', t("dialogs.app.options.dictionary"), t("dialogs.app.options.project.specific.spelling.dictionary")],
               ] as const).map(([key, label, description]) => (
                 <label key={key} className="world-bundle-option">
                   <input
@@ -7332,32 +7347,33 @@ export default function App() {
               ))}
             </div>
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setShowExportWorld(false)} disabled={worldBundleBusy}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setShowExportWorld(false)} disabled={worldBundleBusy}>{t("dialogs.app.cancel")}</button>
               <button
                 className="welcome-btn"
                 onClick={exportWorldBundle}
                 disabled={worldBundleBusy || !hasWorldBundleSelection(worldExportSelection)}
               >
-                {worldBundleBusy ? 'Exporting...' : 'Export'}
+                {worldBundleBusy ? t("dialogs.app.exporting") : t("dialogs.app.export")}
               </button>
             </div>
           </div>
         </ModalOverlay>
       )}
+
       {pendingReviewChapters && (
         <ModalOverlay className="modal-overlay modal-overlay-top">
-          <div className="modal-box" style={{ width: 420 }}>
-            <p className="modal-title">Create Review Package</p>
+          <div className="modal-box dialog-size-standard">
+            <p className="modal-title">{t("dialogs.app.create.review.package")}</p>
             <p className="modal-danger-text">
-              Add an optional reviewer name or label for this review round.
+              {t("dialogs.app.add.an.optional.reviewer.name.or.label.for.this")}
             </p>
             <label className="modal-field">
-              <span className="modal-label">Reviewer</span>
+              <span className="modal-label">{t("dialogs.app.reviewer")}</span>
               <input
                 className="modal-input"
                 value={reviewerNameDraft}
                 onChange={event => setReviewerNameDraft(event.target.value)}
-                placeholder="Editor name or review label"
+                placeholder={t("dialogs.app.editor.name.or.review.label")}
                 autoFocus
                 disabled={reviewPackageBusy}
               />
@@ -7365,41 +7381,45 @@ export default function App() {
             <div className="modal-footer">
               {reviewPackageBusy ? (
                 <span className="modal-progress-text">
-                  Creating review package...
+                  {t("dialogs.app.creating.review.package")}
                 </span>
               ) : (
                 <>
+
                 <button
                   className="welcome-btn"
                   onClick={() => setPendingReviewChapters(null)}
                 >
-                  Cancel
+                  {t("dialogs.app.cancel")}
                 </button>
+
                 <button
                   className="welcome-btn"
                   onClick={() => { void confirmCreateReviewPackage() }}
                 >
-                  Create
+                  {t("dialogs.app.create")}
                 </button>
+
                 </>
               )}
             </div>
           </div>
         </ModalOverlay>
       )}
+
       {worldImportBundle && (
         <ModalOverlay className="modal-overlay">
           <div className="modal-box world-bundle-modal">
-            <p className="modal-title">Import World</p>
+            <p className="modal-title">{t("dialogs.app.import.world")}</p>
             <p className="modal-danger-text">
-              Choose which components to replace in this project from `{worldImportBundle.manifest.projectName}`.
+              {richText("dialogs.app.choose.which.components.to.replace.in.this.project.from", { part1: (worldImportBundle.manifest.projectName) })}
             </p>
             <div className="world-bundle-options">
               {([
-                ['loreBook', 'Lore Book', 'Categories, entries, templates, and Lore images'],
-                ['canvas', 'Canvas', 'Canvas nodes, connections, colors, and labels'],
-                ['atlas', 'Atlas', 'Maps, markers, categories, and map images'],
-                ['dictionary', 'Dictionary', 'Project-specific spelling dictionary'],
+                ['loreBook', t("dialogs.app.options.lore.book"), t("dialogs.app.options.categories.entries.templates.and.lore.images")],
+                ['canvas', t("dialogs.app.options.canvas"), t("dialogs.app.options.canvas.nodes.connections.colors.and.labels")],
+                ['atlas', t("dialogs.app.options.atlas"), t("dialogs.app.options.maps.markers.categories.and.map.images")],
+                ['dictionary', t("dialogs.app.options.dictionary"), t("dialogs.app.options.project.specific.spelling.dictionary")],
               ] as const).map(([key, label, description]) => (
                 <label key={key} className="world-bundle-option">
                   <input
@@ -7413,40 +7433,43 @@ export default function App() {
                   />
                   <span>
                     <strong>{label}</strong>
-                    <small>{worldImportBundle.available[key] ? description : 'Not included in this world bundle'}</small>
+                    <small>{worldImportBundle.available[key] ? description : t("dialogs.app.not.included.in.this.world.bundle")}</small>
                   </span>
                 </label>
               ))}
             </div>
             {worldImportReplacementLabels.length > 0 && (
               <p className="modal-danger-text world-bundle-warning">
-                Importing will replace existing {worldImportReplacementLabels.join(', ')} data in this project.
+                {richText("dialogs.app.importing.will.replace.existing.data.in.this.project", { part1: (worldImportReplacementLabels.join(', ')) })}
               </p>
             )}
             <div className="modal-footer">
-              <button className="welcome-btn" onClick={() => setWorldImportBundle(null)} disabled={worldBundleBusy}>Cancel</button>
+              <button className="welcome-btn" onClick={() => setWorldImportBundle(null)} disabled={worldBundleBusy}>{t("dialogs.app.cancel")}</button>
               <button
                 className="welcome-btn modal-btn-danger"
                 onClick={importWorldBundle}
                 disabled={worldBundleBusy || !hasWorldBundleSelection(worldImportSelection)}
               >
-                {worldBundleBusy ? 'Importing...' : 'Import Selected'}
+                {worldBundleBusy ? t("dialogs.app.importing") : t("dialogs.app.import.selected")}
               </button>
             </div>
           </div>
         </ModalOverlay>
       )}
+
       <AppMessageModal
         message={appMessage}
         onClose={() => setAppMessage(null)}
         aboveCompile={showCompile}
       />
+
       <ProjectRecoveryModal
         target={projectRecovery}
         onRestoreLatest={restoreRecoveryBackup}
         onOpenBackupFolder={openRecoveryBackupFolder}
         onDismiss={() => setProjectRecovery(null)}
       />
+
       <AboutModal
         open={showAbout}
         version={SCRIVUS_VERSION}
@@ -7457,6 +7480,7 @@ export default function App() {
         onClose={() => setShowAbout(false)}
         onOpenGithub={() => openUrl(SCRIVUS_GITHUB_URL)}
       />
+
       {showPreferences && (
         <PreferencesModal
           binderWordCountDisplay={binderWordCountDisplay}
@@ -7475,7 +7499,9 @@ export default function App() {
           onSave={savePreferences}
         />
       )}
+
       {showGoalModal && <GoalModal />}
+
       <RestoreBackupModal
         open={restoreBackupOpen}
         backups={availableBackups}
@@ -7484,12 +7510,14 @@ export default function App() {
         onCancel={() => setRestoreBackupOpen(false)}
         onRestore={restoreSelectedBackup}
       />
+
       <ConfirmEmptyTrashModal
         open={confirmEmptyTrash}
         trashItems={trashItems}
         onCancel={() => setConfirmEmptyTrash(false)}
         onConfirm={() => { emptyTrash(); setConfirmEmptyTrash(false) }}
       />
+
       {confirmDeleteTab !== null && (
         <ConfirmDeleteTabModal
           tabName={sceneTabs[confirmDeleteTab]?.name}
@@ -7497,7 +7525,9 @@ export default function App() {
           onConfirm={() => deleteTab(confirmDeleteTab)}
         />
       )}
+
       {!floating.current('lorebook') && Object.entries(loreModals).map(([name, modal]) => <Fragment key={name}>{modal}</Fragment>)}
+
       {showCompile && (
         <CompileModal
           loading={compileLoading}
@@ -7528,6 +7558,7 @@ export default function App() {
           onCreateReviewPackage={createReviewPackageFromCompile}
         />
       )}
+
     </>
   )
 

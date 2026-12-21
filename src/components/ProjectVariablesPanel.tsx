@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { useRef, useState } from 'react'
 import type { ProjectSettings } from '../types'
 import { evaluateProjectExpression, isValidProjectVariableName } from '../projectExpressions'
@@ -204,9 +205,9 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
   return (
     <div className="project-variables-workspace">
       <aside className="project-variables-sidebar">
-        <div className="project-variables-sidebar-label">Categories</div>
+        <div className="project-variables-sidebar-label">{t("dialogs.variables.categories")}</div>
         <button className={`project-variables-nav-item${selectedCategoryId === 'all' ? ' active' : ''}`} onClick={() => { setSelectedCategoryId('all'); setVariableCategoryId('') }}>
-          <span>All variables</span><span>{allCount}</span>
+          <span>{t("dialogs.variables.all.variables")}</span><span>{allCount}</span>
         </button>
         {settings.variableCategories.map(category => (
           <div
@@ -222,7 +223,7 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
               <input
                 className="project-variables-nav-name-input"
                 value={categoryNameDrafts[category.id] ?? category.name}
-                aria-label="Category name"
+                aria-label={t("dialogs.variables.category.name")}
                 onFocus={() => setCategoryNameDrafts(drafts => ({ ...drafts, [category.id]: category.name }))}
                 onChange={event => setCategoryNameDrafts(drafts => ({
                   ...drafts,
@@ -248,17 +249,17 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
               />
             ) : <button onClick={() => { setSelectedCategoryId(category.id); setVariableCategoryId(category.id) }}>{category.name}</button>}
             <span>{category.variableNames.length}</span>
-            {selectedCategoryId === category.id && category.variableNames.length === 0 && <button className="project-variables-nav-delete" title={`Delete ${category.name} category`} onClick={() => removeCategory(category.id)}><i className="ti ti-x" /></button>}
+            {selectedCategoryId === category.id && category.variableNames.length === 0 && <button className="project-variables-nav-delete" title={t('dialogs.variables.deleteCategory', { name: category.name })} onClick={() => removeCategory(category.id)}><i className="ti ti-x" /></button>}
           </div>
         ))}
         <div className="project-variables-category-drop-end" onDragOver={event => { if (draggedCategoryId.current) event.preventDefault() }} onDrop={() => reorderCategory()} />
         {showNewCategory ? (
           <div className="project-variables-sidebar-add">
-            <input className="modal-input" autoFocus value={newCategoryName} onChange={event => setNewCategoryName(withoutWhitespace(event.target.value))} onKeyDown={event => { if (event.key === 'Enter') addCategory(); if (event.key === 'Escape') setShowNewCategory(false) }} placeholder="Category name" />
+            <input className="modal-input" autoFocus value={newCategoryName} onChange={event => setNewCategoryName(withoutWhitespace(event.target.value))} onKeyDown={event => { if (event.key === 'Enter') addCategory(); if (event.key === 'Escape') setShowNewCategory(false) }} placeholder={t("dialogs.variables.category.name")} />
             <button
               className="project-variables-category-add-button"
-              title="Add category"
-              aria-label="Add category"
+              title={t("dialogs.variables.add.category")}
+              aria-label={t("dialogs.variables.add.category")}
               onClick={addCategory}
               disabled={!isValidProjectVariableName(newCategoryName.trim()) || settings.variableCategories.some(category => category.name.toLowerCase() === newCategoryName.trim().toLowerCase())}
             >
@@ -266,16 +267,16 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
             </button>
           </div>
         ) : (
-          <button className="project-variables-new-category" onClick={() => setShowNewCategory(true)}><i className="ti ti-plus" /> New category</button>
+          <button className="project-variables-new-category" onClick={() => setShowNewCategory(true)}>{richText("dialogs.variables.new.category", { part1: (<i className="ti ti-plus" />) })}</button>
         )}
       </aside>
 
       <div className="project-variables-main">
         <div className="project-variables-toolbar">
-          <label className="project-variables-search"><i className="ti ti-search" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search variables" /></label>
+          <label className="project-variables-search"><i className="ti ti-search" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("dialogs.variables.search.variables")} /></label>
         </div>
         <div className="project-variables-new-form">
-          <input className="modal-input" value={variableName} onChange={event => setVariableName(withoutWhitespace(event.target.value))} placeholder="Variable name" />
+          <input className="modal-input" value={variableName} onChange={event => setVariableName(withoutWhitespace(event.target.value))} placeholder={t("dialogs.variables.variable.name")} />
           <VariableAutocompleteInput
             className="modal-input"
             value={variableValue}
@@ -283,14 +284,14 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
             categories={settings.variableCategories}
             variables={settings.variables}
             requireBraces={false}
-            placeholder="Number or expression"
+            placeholder={t("dialogs.variables.number.or.expression")}
             ariaLabel="New variable value or expression"
             onEnter={addVariable}
           />
-          <select className="modal-select" value={variableCategoryId} onChange={event => setVariableCategoryId(event.target.value)}><option value="" disabled>Select category</option>{settings.variableCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
-          <button className="welcome-btn" disabled={!isValidProjectVariableName(variableName.trim()) || !variableValue.trim() || !variableCategoryId} onClick={addVariable}>Add</button>
+          <select className="modal-select" value={variableCategoryId} onChange={event => setVariableCategoryId(event.target.value)}><option value="" disabled>{t("dialogs.variables.select.category")}</option>{settings.variableCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+          <button className="welcome-btn" disabled={!isValidProjectVariableName(variableName.trim()) || !variableValue.trim() || !variableCategoryId} onClick={addVariable}>{t("dialogs.variables.add")}</button>
         </div>
-        <div className="project-variables-columns"><span>Name</span><span>Value or expression</span><span>Resolves to</span></div>
+        <div className="project-variables-columns"><span>{t("dialogs.variables.name")}</span><span>{t("dialogs.variables.value.or.expression")}</span><span>{t("dialogs.variables.resolves.to")}</span></div>
         <div className="project-variables-table">
           {groups.map(group => (
             <section key={group.id} className="project-variables-group" onDragOver={event => { if (draggedVariable.current) event.preventDefault() }} onDrop={() => reorderVariable(group.categoryId)}>
@@ -318,24 +319,24 @@ export function ProjectVariablesPanel({ settings, onChange }: Props) {
                         ariaLabel={`${name} value or expression`}
                       />
                     </span>
-                    <span className="project-variables-resolved">{resolved === null ? <><i className="ti ti-alert-triangle" /> invalid</> : resolved}</span>
+                    <span className="project-variables-resolved">{resolved === null ? <><i className="ti ti-alert-triangle" />  invalid</> : resolved}</span>
                     {selected && (
                       <div className="project-variables-row-detail" onClick={event => event.stopPropagation()}>
                         <label className="project-variables-row-category">
-                          <span>Category</span>
+                          <span>{t("dialogs.variables.category")}</span>
                           <select className="modal-select" value={categoryForVariable(name)} onChange={event => moveVariable(name, event.target.value)}>{settings.variableCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
                         </label>
-                        <button onClick={() => { removeVariable(name); setSelectedVariableName(null) }}><i className="ti ti-trash" /> Delete variable</button>
+                        <button onClick={() => { removeVariable(name); setSelectedVariableName(null) }}>{richText("dialogs.variables.delete.variable", { part1: (<i className="ti ti-trash" />) })}</button>
                       </div>
                     )}
                   </div>
                 )
               })}
-              {group.variableNames.length === 0 && <div className="project-variables-empty">No matching variables.</div>}
+              {group.variableNames.length === 0 && <div className="project-variables-empty">{t("dialogs.variables.no.matching.variables")}</div>}
             </section>
           ))}
         </div>
-        <div className="project-variables-guide">Insert a variable in prose or the Lorebook with <code>{'{{ Category:Variable }}'}</code>. Nested expressions use the same qualified references, such as <code>Basic:Year - JohnDoe:Age</code>.</div>
+        <div className="project-variables-guide">{richText("dialogs.variables.insert.a.variable.in.prose.or.the.lorebook.with", { part1: (<code>{t("dialogs.variables.category.variable")}</code>), part2: (<code>{t("dialogs.variables.basic.year.johndoe.age")}</code>) })}</div>
       </div>
     </div>
   )

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const ts = require('typescript')
 
-for (const name of ['CompileModal', 'ConfirmModals']) {
+for (const name of ['CompileModal', 'ConfirmModals', 'ProjectModals', 'LoreEditorModals', 'ContextMenus', 'ProjectVariablesPanel']) {
   const path = `src/components/${name}.tsx`
   const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   let runtimeStyles = 0

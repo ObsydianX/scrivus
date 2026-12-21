@@ -12797,6 +12797,16 @@ button.lore-image-missing {
 
 
 /* #region === DIALOG PRESENTATION === */
+.legacy-context-menu-separator { height: 1px; background: #3c3c3c; margin: 4px 0; }
+.legacy-context-menu .ctx-menu-item.ctx-menu-item-danger { color: #cc8888; }
+.legacy-context-menu .ctx-menu-item.ctx-menu-item-danger:disabled { color: #4a4a4a; }
+.dialog-preview-prose { display: inline-block; text-indent: 0; }
+.dialog-preview-prose[data-indented='true'] { text-indent: 2em; }
+.lore-template-add-menu { position: fixed; }
+.lore-template-add-menu[data-position-ready='false'] { visibility: hidden; }
+.modal-btn[data-name-empty='true'] { opacity: .4; }
+.dialog-size-standard { width: 420px; }
+.dialog-size-field-delete { width: 400px; }
 .scene-tab-wrapper { display: flex; align-items: stretch; }
 .atlas-delete-dialog { width: 440px; }
 .dialog-size-compact {

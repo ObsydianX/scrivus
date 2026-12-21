@@ -1,3 +1,4 @@
+import { t, richText } from '../localization'
 import { ModalOverlay, type OverlayLayer } from './Overlay'
 import { useEffect, useRef, useState } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -256,14 +257,14 @@ export function ProjectSettingsModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className={`modal-box project-settings-modal${activeTab === 'variables' ? ' variables-layout' : ''}`}>
-        <p className="modal-title">Project Settings</p>
+        <p className="modal-title">{t("dialogs.project.project.settings")}</p>
         <div className="modal-tabs">
           {([
-            ['book', 'Book Info'],
-            ['variables', 'Variables'],
-            ['styles', 'Styles'],
-            ['backups', 'Backups'],
-            ['dictionary', 'Dictionary'],
+            ['book', t("dialogs.project.options.book.info")],
+            ['variables', t("dialogs.project.options.variables")],
+            ['styles', t("dialogs.project.options.styles")],
+            ['backups', t("dialogs.project.options.backups")],
+            ['dictionary', t("dialogs.project.options.dictionary")],
           ] as const).map(([tab, label]) => (
             <button
               key={tab}
@@ -277,7 +278,7 @@ export function ProjectSettingsModal({
 
         {activeTab === 'book' && (
           <div className="modal-fields">
-            <div className="manuscript-book-tabs" role="tablist" aria-label="Manuscripts">
+            <div className="manuscript-book-tabs" role="tablist" aria-label={t("dialogs.project.manuscripts")}>
               {localManuscripts.map(manuscript => (
                 <button
                   key={manuscript.id}
@@ -285,51 +286,54 @@ export function ProjectSettingsModal({
                   className={`manuscript-book-tab${activeBookManuscriptId === manuscript.id ? ' active' : ''}`}
                   onClick={() => setActiveBookManuscriptId(manuscript.id)}
                 >
-                  {manuscript.name || manuscript.title || 'Untitled Manuscript'}
+                  {manuscript.name || manuscript.title || t("dialogs.project.untitled.manuscript")}
                 </button>
               ))}
             </div>
             {activeManuscript && (
               <>
+
                 <div className="modal-field">
-                  <label className="modal-label">Manuscript name</label>
+                  <label className="modal-label">{t("dialogs.project.manuscript.name")}</label>
                   <input
                     className="modal-input"
                     value={activeManuscript.name}
                     onChange={e => patchActiveManuscript({ name: e.target.value })}
                   />
                 </div>
+
                 <div className="modal-field">
-                  <label className="modal-label">Novel title</label>
+                  <label className="modal-label">{t("dialogs.project.novel.title")}</label>
                   <input
                     className="modal-input"
                     value={activeManuscript.title}
                     onChange={e => patchActiveManuscript({ title: e.target.value })}
                   />
                 </div>
+
                 <div className="modal-field">
-                  <label className="modal-label">Subtitle</label>
+                  <label className="modal-label">{t("dialogs.project.subtitle")}</label>
                   <input
                     className="modal-input"
                     value={activeManuscript.subtitle}
                     onChange={e => patchActiveManuscript({ subtitle: e.target.value })}
                   />
                 </div>
+
                 <div className="modal-field">
-                  <label className="modal-label">Author</label>
+                  <label className="modal-label">{t("dialogs.project.author")}</label>
                   <input
                     className="modal-input"
                     value={activeManuscript.author}
                     onChange={e => patchActiveManuscript({ author: e.target.value })}
                   />
                 </div>
+
                 <div className="modal-field">
-                  <label className="modal-label">Cover image</label>
+                  <label className="modal-label">{t("dialogs.project.cover.image")}</label>
                   <div className="cover-image-field">
                     <div className="cover-image-preview">
-                      {coverPreviewSrc
-                        ? <img src={coverPreviewSrc} alt="Book cover preview" draggable={false} />
-                        : <i className="ti ti-photo" aria-hidden="true" />}
+                      {coverPreviewSrc ? <img src={coverPreviewSrc} alt={t("dialogs.project.book.cover.preview")} draggable={false} /> : <i className="ti ti-photo" aria-hidden="true" />}
                     </div>
                     <div className="cover-image-actions">
                       <button
@@ -340,7 +344,7 @@ export function ProjectSettingsModal({
                           if (sourcePath) setActiveCoverAction({ type: 'set', sourcePath })
                         }}
                       >
-                        Choose Image...
+                        {t("dialogs.project.choose.image")}
                       </button>
                       {coverPreviewSrc && (
                         <button
@@ -348,13 +352,14 @@ export function ProjectSettingsModal({
                           className="welcome-btn"
                           onClick={() => setActiveCoverAction(activeManuscript.coverImage ? { type: 'remove' } : { type: 'keep' })}
                         >
-                          Remove
+                          {t("dialogs.project.remove")}
                         </button>
                       )}
-                      <span className="cover-image-hint">Used as the cover for EPUB exports.</span>
+                      <span className="cover-image-hint">{t("dialogs.project.used.as.the.cover.for.epub.exports")}</span>
                     </div>
                   </div>
                 </div>
+
               </>
             )}
           </div>
@@ -381,14 +386,14 @@ export function ProjectSettingsModal({
             {styleTab === 'chapter' && (
               <div className="modal-fields style-editor-grid">
                 <div className="modal-field">
-                  <label className="modal-label">Font</label>
+                  <label className="modal-label">{t("dialogs.project.font")}</label>
                   <select className="modal-select" value={localStyles.chapter.font}
                     onChange={e => setChapterStyle({ font: e.target.value })}>
                     {fonts.map(f => <option key={f} value={f}>{f}</option>)}
                   </select>
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Size (pt)</label>
+                  <label className="modal-label">{t("dialogs.project.size.pt")}</label>
                   <NumberField
                     value={localStyles.chapter.size}
                     min={8}
@@ -398,14 +403,12 @@ export function ProjectSettingsModal({
                 </div>
                 <div className="modal-checkboxes">
                   <label className="modal-checkbox-label">
-                    <input type="checkbox" checked={localStyles.chapter.bold}
-                      onChange={e => setChapterStyle({ bold: e.target.checked })} />
-                    Bold
+                    {richText("dialogs.project.bold", { part1: (<input type="checkbox" checked={localStyles.chapter.bold}
+                      onChange={e => setChapterStyle({ bold: e.target.checked })} />) })}
                   </label>
                   <label className="modal-checkbox-label">
-                    <input type="checkbox" checked={localStyles.chapter.italic}
-                      onChange={e => setChapterStyle({ italic: e.target.checked })} />
-                    Italic
+                    {richText("dialogs.project.italic", { part1: (<input type="checkbox" checked={localStyles.chapter.italic}
+                      onChange={e => setChapterStyle({ italic: e.target.checked })} />) })}
                   </label>
                 </div>
                 <div className="style-preview" style={{
@@ -414,10 +417,10 @@ export function ProjectSettingsModal({
                   fontWeight: localStyles.chapter.bold ? 700 : 400,
                   fontStyle: localStyles.chapter.italic ? 'italic' : 'normal',
                 }}>
-                  Chapter One
+                  {t("dialogs.project.chapter.one")}
                 </div>
                 <button className="welcome-btn style-reset-btn" onClick={() => setChapterStyle(DEFAULT_STYLES.chapter)}>
-                  Reset Chapter Title
+                  {t("dialogs.project.reset.chapter.title")}
                 </button>
               </div>
             )}
@@ -425,14 +428,14 @@ export function ProjectSettingsModal({
             {styleTab === 'body' && (
               <div className="modal-fields style-editor-grid">
                 <div className="modal-field">
-                  <label className="modal-label">Font</label>
+                  <label className="modal-label">{t("dialogs.project.font")}</label>
                   <select className="modal-select" value={localStyles.body.font}
                     onChange={e => setBodyStyle({ font: e.target.value })}>
                     {fonts.map(f => <option key={f} value={f}>{f}</option>)}
                   </select>
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Size (pt)</label>
+                  <label className="modal-label">{t("dialogs.project.size.pt")}</label>
                   <NumberField
                     value={localStyles.body.size}
                     min={8}
@@ -441,17 +444,17 @@ export function ProjectSettingsModal({
                   />
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Alignment</label>
+                  <label className="modal-label">{t("dialogs.project.alignment")}</label>
                   <select className="modal-select" value={localStyles.body.justification}
                     onChange={e => setBodyStyle({ justification: e.target.value as BodyStyle['justification'] })}>
-                    <option value="left">Left</option>
-                    <option value="center">Center</option>
-                    <option value="right">Right</option>
-                    <option value="both">Justified</option>
+                    <option value="left">{t("dialogs.project.left")}</option>
+                    <option value="center">{t("dialogs.project.center")}</option>
+                    <option value="right">{t("dialogs.project.right")}</option>
+                    <option value="both">{t("dialogs.project.justified")}</option>
                   </select>
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Line spacing</label>
+                  <label className="modal-label">{t("dialogs.project.line.spacing")}</label>
                   <NumberField
                     value={localStyles.body.lineSpacing}
                     min={1}
@@ -461,9 +464,8 @@ export function ProjectSettingsModal({
                   />
                 </div>
                 <label className="modal-checkbox-label">
-                  <input type="checkbox" checked={localStyles.body.firstLineIndent}
-                    onChange={e => setBodyStyle({ firstLineIndent: e.target.checked })} />
-                  First line indent
+                  {richText("dialogs.project.first.line.indent", { part1: (<input type="checkbox" checked={localStyles.body.firstLineIndent}
+                    onChange={e => setBodyStyle({ firstLineIndent: e.target.checked })} />) })}
                 </label>
                 <div className="style-preview" style={{
                   fontFamily: localStyles.body.font,
@@ -471,12 +473,12 @@ export function ProjectSettingsModal({
                   textAlign: localStyles.body.justification === 'both' ? 'justify' : localStyles.body.justification,
                   lineHeight: localStyles.body.lineSpacing,
                 }}>
-                  <span style={{ display: 'inline-block', textIndent: localStyles.body.firstLineIndent ? '2em' : '0' }}>
-                    The road out of Calver runs north until it doesn't. Maren had driven it a hundred times in childhood, always watching the tree line blur.
+                  <span className="dialog-preview-prose" data-indented={localStyles.body.firstLineIndent}>
+                    {t("dialogs.project.the.road.out.of.calver.runs.north.until.it")}
                   </span>
                 </div>
                 <button className="welcome-btn style-reset-btn" onClick={() => setBodyStyle(DEFAULT_STYLES.body)}>
-                  Reset Prose
+                  {t("dialogs.project.reset.prose")}
                 </button>
               </div>
             )}
@@ -484,14 +486,14 @@ export function ProjectSettingsModal({
             {styleTab === 'editor' && (
               <div className="modal-fields style-editor-grid">
                 <div className="modal-field">
-                  <label className="modal-label">Editor font</label>
+                  <label className="modal-label">{t("dialogs.project.editor.font")}</label>
                   <select className="modal-select" value={localStyles.editor.font}
                     onChange={e => setEditorStyle({ font: e.target.value })}>
                     {fonts.map(f => <option key={f} value={f}>{f}</option>)}
                   </select>
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Editor size (pt)</label>
+                  <label className="modal-label">{t("dialogs.project.editor.size.pt")}</label>
                   <NumberField
                     value={localStyles.editor.size}
                     min={8}
@@ -500,7 +502,7 @@ export function ProjectSettingsModal({
                   />
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Line height</label>
+                  <label className="modal-label">{t("dialogs.project.line.height")}</label>
                   <NumberField
                     value={localStyles.editor.lineHeight}
                     min={1}
@@ -510,7 +512,7 @@ export function ProjectSettingsModal({
                   />
                 </div>
                 <div className="modal-field">
-                  <label className="modal-label">Writing width (px)</label>
+                  <label className="modal-label">{t("dialogs.project.writing.width.px")}</label>
                   <NumberField
                     value={localStyles.editor.contentWidth}
                     min={480}
@@ -525,10 +527,10 @@ export function ProjectSettingsModal({
                   lineHeight: localStyles.editor.lineHeight,
                   maxWidth: Math.min(localStyles.editor.contentWidth, 520),
                 }}>
-                  Begin writing. The editor can stay comfortable without changing the manuscript style you compile later.
+                  {t("dialogs.project.begin.writing.the.editor.can.stay.comfortable.without.changing")}
                 </div>
                 <button className="welcome-btn style-reset-btn" onClick={() => setEditorStyle(DEFAULT_STYLES.editor)}>
-                  Reset Editor
+                  {t("dialogs.project.reset.editor")}
                 </button>
               </div>
             )}
@@ -542,8 +544,7 @@ export function ProjectSettingsModal({
         {false && (
           <div className="modal-fields project-variables-panel">
             <p className="project-variables-help">
-              Use variables in prose and Lorebook text with expressions such as <code>{'{{ year - character_age }}'}</code>.
-              Variable values can also reference other variables, such as <code>Year - HA_Age</code>. Expressions support +, -, *, /, and parentheses.
+              {richText("dialogs.project.use.variables.in.prose.and.lorebook.text.with.expressions", { part1: (<code>{t("dialogs.project.year.character.age")}</code>), part2: (<code>{t("dialogs.project.year.ha.age")}</code>) })}
             </p>
             <div className="project-variable-category-add-row">
               <input
@@ -551,11 +552,11 @@ export function ProjectSettingsModal({
                 value={newVariableCategoryName}
                 onChange={e => setNewVariableCategoryName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addVariableCategory() } }}
-                placeholder="New category name"
-                aria-label="New variable category name"
+                placeholder={t("dialogs.project.new.category.name")}
+                aria-label={t("dialogs.project.new.variable.category.name")}
               />
               <button type="button" className="welcome-btn" disabled={!newVariableCategoryName.trim()} onClick={addVariableCategory}>
-                Add Category
+                {t("dialogs.project.add.category")}
               </button>
             </div>
             <div className="project-variable-add-row">
@@ -563,24 +564,24 @@ export function ProjectSettingsModal({
                 className="modal-input"
                 value={variableName}
                 onChange={e => setVariableName(e.target.value)}
-                placeholder="Variable name"
-                aria-label="Variable name"
+                placeholder={t("dialogs.project.variable.name")}
+                aria-label={t("dialogs.project.variable.name")}
               />
               <input
                 className="modal-input"
                 value={variableValue}
                 onChange={e => setVariableValue(e.target.value)}
-                placeholder="Number or expression"
-                aria-label="Variable value or expression"
+                placeholder={t("dialogs.project.number.or.expression")}
+                aria-label={t("dialogs.project.variable.value.or.expression")}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addVariable() } }}
               />
               <select
                 className="modal-select"
                 value={variableCategoryId}
                 onChange={e => setVariableCategoryId(e.target.value)}
-                aria-label="Variable category"
+                aria-label={t("dialogs.project.variable.category")}
               >
-                <option value="">Uncategorized</option>
+                <option value="">{t("dialogs.project.uncategorized")}</option>
                 {local.variableCategories.map(category => (
                   <option key={category.id} value={category.id}>{category.name}</option>
                 ))}
@@ -591,11 +592,11 @@ export function ProjectSettingsModal({
                 disabled={!isValidProjectVariableName(variableName.trim()) || !variableValue.trim()}
                 onClick={addVariable}
               >
-                Add
+                {t("dialogs.project.add")}
               </button>
             </div>
             {Object.entries(local.variables).length === 0 && local.variableCategories.length === 0 ? (
-              <div className="dictionary-empty">No project variables defined.</div>
+              <div className="dictionary-empty">{t("dialogs.project.no.project.variables.defined")}</div>
             ) : (
               <div className="project-variable-categories">
                 {[...local.variableCategories, {
@@ -630,7 +631,7 @@ export function ProjectSettingsModal({
                           <span
                             className="project-variable-drag-handle"
                             draggable
-                            title="Drag to reorder category"
+                            title={t("dialogs.project.drag.to.reorder.category")}
                             onDragStart={event => {
                               event.stopPropagation()
                               draggedVariableCategoryIdRef.current = category.id
@@ -663,7 +664,7 @@ export function ProjectSettingsModal({
                           <input
                             className="project-variable-category-name"
                             value={category.name}
-                            aria-label="Variable category name"
+                            aria-label={t("dialogs.project.variable.category.name")}
                             onChange={e => setLocal(prev => ({
                               ...prev,
                               variableCategories: prev.variableCategories.map(item => item.id === category.id
@@ -677,8 +678,8 @@ export function ProjectSettingsModal({
                           <button
                             type="button"
                             className="project-variable-category-remove"
-                            title={`Remove ${category.name} category`}
-                            aria-label={`Remove ${category.name} category`}
+                            title={t("dialogs.project.options.remove.value1.category", { value1: (category.name) })}
+                            aria-label={t("dialogs.project.options.remove.value1.category", { value1: (category.name) })}
                             onClick={() => {
                               if (variableCategoryId === category.id) setVariableCategoryId('')
                               setLocal(prev => ({
@@ -694,7 +695,7 @@ export function ProjectSettingsModal({
                       {!collapsed && (
                         <div className="project-variable-list">
                           {category.variableNames.length === 0 ? (
-                            <div className="project-variable-category-empty">No variables in this category.</div>
+                            <div className="project-variable-category-empty">{t("dialogs.project.no.variables.in.this.category")}</div>
                           ) : category.variableNames.map(name => (
                             <div
                               className={`project-variable-row${draggedVariable?.name === name ? ' dragging' : ''}${variableDropTarget?.name === name && variableDropTarget.categoryId === category.id ? ' drop-target' : ''}`}
@@ -716,7 +717,7 @@ export function ProjectSettingsModal({
                               <span
                                 className="project-variable-drag-handle"
                                 draggable
-                                title="Drag to reorder or move variable"
+                                title={t("dialogs.project.drag.to.reorder.or.move.variable")}
                                 onDragStart={event => {
                                   event.stopPropagation()
                                   const source = { name, categoryId: category.id }
@@ -736,7 +737,7 @@ export function ProjectSettingsModal({
                               <input
                                 className={`modal-input${evaluateProjectExpression(name, local.variables) === null ? ' project-expression-input-invalid' : ''}`}
                                 value={local.variables[name]}
-                                aria-label={`${name} value or expression`}
+                                aria-label={t("dialogs.project.options.value1.value.or.expression", { value1: (name) })}
                                 onChange={e => {
                                   const nextValue = e.target.value
                                   setLocal(prev => ({
@@ -748,15 +749,15 @@ export function ProjectSettingsModal({
                               <select
                                 className="modal-select project-variable-category-select"
                                 value={category.id}
-                                aria-label={`${name} category`}
+                                aria-label={t("dialogs.project.options.value1.category", { value1: (name) })}
                                 onChange={e => moveVariableToCategory(name, e.target.value)}
                               >
-                                <option value="">Uncategorized</option>
+                                <option value="">{t("dialogs.project.uncategorized")}</option>
                                 {local.variableCategories.map(option => (
                                   <option key={option.id} value={option.id}>{option.name}</option>
                                 ))}
                               </select>
-                              <button type="button" title={`Remove ${name}`} aria-label={`Remove ${name}`} onClick={() => removeVariable(name)}>
+                              <button type="button" title={t("dialogs.project.options.remove.value1", { value1: (name) })} aria-label={t("dialogs.project.options.remove.value1", { value1: (name) })} onClick={() => removeVariable(name)}>
                                 <i className="ti ti-x" aria-hidden="true" />
                               </button>
                             </div>
@@ -798,7 +799,7 @@ export function ProjectSettingsModal({
               </div>
             )}
             {variableName.trim() && !isValidProjectVariableName(variableName.trim()) && (
-              <div className="project-variable-error">Names must begin with a letter or underscore and contain only letters, numbers, and underscores.</div>
+              <div className="project-variable-error">{t("dialogs.project.names.must.begin.with.a.letter.or.underscore.and")}</div>
             )}
           </div>
         )}
@@ -816,7 +817,7 @@ export function ProjectSettingsModal({
                     addDictionaryWord()
                   }
                 }}
-                placeholder="Add word..."
+                placeholder={t("dialogs.project.add.word")}
               />
               <button
                 type="button"
@@ -824,13 +825,13 @@ export function ProjectSettingsModal({
                 disabled={!dictionaryInput.trim()}
                 onClick={addDictionaryWord}
               >
-                Add
+                {t("dialogs.project.add")}
               </button>
             </div>
             <div className="dictionary-list-wrap">
               {localDictionary.length === 0 ? (
                 <div className="dictionary-empty">
-                  No manually added words.
+                  {t("dialogs.project.no.manually.added.words")}
                 </div>
               ) : (
                 <div className="dictionary-list">
@@ -839,7 +840,7 @@ export function ProjectSettingsModal({
                       <span>{word}</span>
                       <button
                         type="button"
-                        title="Remove word"
+                        title={t("dialogs.project.remove.word")}
                         onClick={() => setLocalDictionary(prev => prev.filter(item => item !== word))}
                       >
                         <i className="ti ti-x" aria-hidden="true" />
@@ -851,7 +852,7 @@ export function ProjectSettingsModal({
             </div>
             {loreDictionaryWords.length > 0 && (
               <details className="dictionary-lore-words">
-                <summary>From Lore ({loreDictionaryWords.length.toLocaleString()})</summary>
+                <summary>{richText("dialogs.project.from.lore", { part1: (loreDictionaryWords.length.toLocaleString()) })}</summary>
                 <div className="dictionary-list">
                   {loreDictionaryWords.map(word => (
                     <div className="dictionary-word-row" key={word}>{word}</div>
@@ -865,15 +866,14 @@ export function ProjectSettingsModal({
         {activeTab === 'backups' && (
           <div className="modal-fields backup-settings-panel">
             <label className="modal-checkbox-label">
-              <input
+              {richText("dialogs.project.enable.automatic.backups", { part1: (<input
                 type="checkbox"
                 checked={local.backups.enabled}
                 onChange={e => setBackupSettings({ enabled: e.target.checked })}
-              />
-              Enable automatic backups
+              />) })}
             </label>
             <div className="modal-field">
-              <label className="modal-label">Backup interval (minutes)</label>
+              <label className="modal-label">{t("dialogs.project.backup.interval.minutes")}</label>
               <NumberField
                 value={local.backups.intervalMinutes}
                 min={1}
@@ -882,7 +882,7 @@ export function ProjectSettingsModal({
               />
             </div>
             <div className="modal-field">
-              <label className="modal-label">Backups to keep</label>
+              <label className="modal-label">{t("dialogs.project.backups.to.keep")}</label>
               <NumberField
                 value={local.backups.retentionCount}
                 min={1}
@@ -891,18 +891,17 @@ export function ProjectSettingsModal({
               />
             </div>
             <label className="modal-checkbox-label">
-              <input
+              {richText("dialogs.project.use.default.backup.location", { part1: (<input
                 type="checkbox"
                 checked={local.backups.useDefaultLocation}
                 onChange={e => setBackupSettings({ useDefaultLocation: e.target.checked })}
-              />
-              Use default backup location
+              />) })}
             </label>
             <div className="modal-field">
-              <label className="modal-label">Backup Folder</label>
+              <label className="modal-label">{t("dialogs.project.backup.folder")}</label>
               <div className="modal-inline-row">
                 <div className={`modal-input modal-path-display${!local.backups.backupFolder ? ' modal-path-empty' : ''}`}>
-                  {local.backups.backupFolder || 'No folder selected'}
+                  {local.backups.backupFolder || t("dialogs.project.no.folder.selected")}
                 </div>
                 <button
                   type="button"
@@ -913,10 +912,10 @@ export function ProjectSettingsModal({
                     if (folder) setBackupSettings({ backupFolder: folder })
                   }}
                 >
-                  Browse...
+                  {t("dialogs.project.browse")}
                 </button>
               </div>
-              {missingBackupFolder && <p className="modal-danger-text">Choose a backup folder before turning off the default location.</p>}
+              {missingBackupFolder && <p className="modal-danger-text">{t("dialogs.project.choose.a.backup.folder.before.turning.off.the.default")}</p>}
             </div>
             <button
               type="button"
@@ -924,20 +923,20 @@ export function ProjectSettingsModal({
               disabled={missingBackupFolder}
               onClick={() => { void onOpenBackupFolder(local.backups) }}
             >
-              Open Backups Folder
+              {t("dialogs.project.open.backups.folder")}
             </button>
             <button
               className="welcome-btn style-reset-btn backup-action-btn"
               onClick={() => setBackupSettings(DEFAULT_BACKUP_SETTINGS)}
             >
-              Reset Backups
+              {t("dialogs.project.reset.backups")}
             </button>
           </div>
         )}
 
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
-          <button className="welcome-btn" disabled={missingBackupFolder} onClick={() => onSave(normalizeProjectSettings(local), localManuscripts, localStyles, localDictionary, coverActions)}>Save</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.project.cancel")}</button>
+          <button className="welcome-btn" disabled={missingBackupFolder} onClick={() => onSave(normalizeProjectSettings(local), localManuscripts, localStyles, localDictionary, coverActions)}>{t("dialogs.project.save")}</button>
         </div>
       </div>
     </ModalOverlay>
@@ -945,26 +944,26 @@ export function ProjectSettingsModal({
 }
 
 export const THEME_OPTIONS: { id: ThemeId; name: string; swatches: string[] }[] = [
-  { id: 'dark', name: 'Dark', swatches: ['#1e1e1e', '#252526', '#d4d4d4'] },
-  { id: 'light', name: 'Light', swatches: ['#f6f7f8', '#ffffff', '#46515f'] },
-  { id: 'contrastLight', name: 'High Contrast Light', swatches: ['#ffffff', '#000000', '#005fcc'] },
-  { id: 'contrastDark', name: 'High Contrast Dark', swatches: ['#000000', '#ffffff', '#ffd400'] },
-  { id: 'lavenderLight', name: 'Lavender Light', swatches: ['#f8f3ff', '#eee5fa', '#8a6fc9'] },
-  { id: 'lavenderDark', name: 'Lavender Dark', swatches: ['#191523', '#30273f', '#b89cff'] },
-  { id: 'mintLight', name: 'Mint Light', swatches: ['#effbf5', '#dff2e9', '#4f9d82'] },
-  { id: 'mintDark', name: 'Mint Dark', swatches: ['#101f1a', '#213a32', '#74d3b3'] },
-  { id: 'roseLight', name: 'Rose Light', swatches: ['#fff4f6', '#f8e3e8', '#c56f8a'] },
-  { id: 'roseDark', name: 'Rose Dark', swatches: ['#23151a', '#422832', '#ff9ab8'] },
-  { id: 'skyLight', name: 'Sky Light', swatches: ['#f1f8ff', '#deedf8', '#5f96d6'] },
-  { id: 'skyDark', name: 'Sky Dark', swatches: ['#101b29', '#22354d', '#80bfff'] },
-  { id: 'softPaperLight', name: 'Soft Paper', swatches: ['#fbf7ef', '#eee4d3', '#8f7a5b'] },
-  { id: 'softSageLight', name: 'Soft Sage', swatches: ['#f4f8ef', '#dfe9d5', '#6f8f63'] },
-  { id: 'softPeachLight', name: 'Soft Peach', swatches: ['#fff5ef', '#f4ddd1', '#b9795f'] },
-  { id: 'softLilacLight', name: 'Soft Lilac', swatches: ['#f8f5fb', '#e7deee', '#8d759f'] },
-  { id: 'neonCyber', name: 'Neon Cyber', swatches: ['#05080f', '#00e5ff', '#ff3d9a'] },
-  { id: 'neonViolet', name: 'Neon Violet', swatches: ['#0b0614', '#d45cff', '#ff5c8a'] },
-  { id: 'neonEmber', name: 'Neon Ember', swatches: ['#110806', '#ff7a1a', '#ff4ec7'] },
-  { id: 'neonLagoon', name: 'Neon Lagoon', swatches: ['#03100f', '#39ffcc', '#00b894'] },
+  { id: 'dark', name: t("dialogs.project.options.dark"), swatches: ['#1e1e1e', '#252526', '#d4d4d4'] },
+  { id: 'light', name: t("dialogs.project.options.light"), swatches: ['#f6f7f8', '#ffffff', '#46515f'] },
+  { id: 'contrastLight', name: t("dialogs.project.options.high.contrast.light"), swatches: ['#ffffff', '#000000', '#005fcc'] },
+  { id: 'contrastDark', name: t("dialogs.project.options.high.contrast.dark"), swatches: ['#000000', '#ffffff', '#ffd400'] },
+  { id: 'lavenderLight', name: t("dialogs.project.options.lavender.light"), swatches: ['#f8f3ff', '#eee5fa', '#8a6fc9'] },
+  { id: 'lavenderDark', name: t("dialogs.project.options.lavender.dark"), swatches: ['#191523', '#30273f', '#b89cff'] },
+  { id: 'mintLight', name: t("dialogs.project.options.mint.light"), swatches: ['#effbf5', '#dff2e9', '#4f9d82'] },
+  { id: 'mintDark', name: t("dialogs.project.options.mint.dark"), swatches: ['#101f1a', '#213a32', '#74d3b3'] },
+  { id: 'roseLight', name: t("dialogs.project.options.rose.light"), swatches: ['#fff4f6', '#f8e3e8', '#c56f8a'] },
+  { id: 'roseDark', name: t("dialogs.project.options.rose.dark"), swatches: ['#23151a', '#422832', '#ff9ab8'] },
+  { id: 'skyLight', name: t("dialogs.project.options.sky.light"), swatches: ['#f1f8ff', '#deedf8', '#5f96d6'] },
+  { id: 'skyDark', name: t("dialogs.project.options.sky.dark"), swatches: ['#101b29', '#22354d', '#80bfff'] },
+  { id: 'softPaperLight', name: t("dialogs.project.options.soft.paper"), swatches: ['#fbf7ef', '#eee4d3', '#8f7a5b'] },
+  { id: 'softSageLight', name: t("dialogs.project.options.soft.sage"), swatches: ['#f4f8ef', '#dfe9d5', '#6f8f63'] },
+  { id: 'softPeachLight', name: t("dialogs.project.options.soft.peach"), swatches: ['#fff5ef', '#f4ddd1', '#b9795f'] },
+  { id: 'softLilacLight', name: t("dialogs.project.options.soft.lilac"), swatches: ['#f8f5fb', '#e7deee', '#8d759f'] },
+  { id: 'neonCyber', name: t("dialogs.project.options.neon.cyber"), swatches: ['#05080f', '#00e5ff', '#ff3d9a'] },
+  { id: 'neonViolet', name: t("dialogs.project.options.neon.violet"), swatches: ['#0b0614', '#d45cff', '#ff5c8a'] },
+  { id: 'neonEmber', name: t("dialogs.project.options.neon.ember"), swatches: ['#110806', '#ff7a1a', '#ff4ec7'] },
+  { id: 'neonLagoon', name: t("dialogs.project.options.neon.lagoon"), swatches: ['#03100f', '#39ffcc', '#00b894'] },
 ]
 
 export function PreferencesModal({
@@ -1081,7 +1080,7 @@ export function PreferencesModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box project-settings-modal preferences-modal">
-        <p className="modal-title">Preferences</p>
+        <p className="modal-title">{t("dialogs.project.preferences")}</p>
         <div className="modal-tabs">
           {([
             ['general', 'General'],
@@ -1099,8 +1098,9 @@ export function PreferencesModal({
         <div className="modal-fields">
           {activeTab === 'general' && (
             <>
+
               <div className="modal-field">
-                <label className="modal-label">Reading speed (WPM)</label>
+                <label className="modal-label">{t("dialogs.project.reading.speed.wpm")}</label>
                 <input
                   className="modal-input modal-input-sm"
                   type="text"
@@ -1112,8 +1112,9 @@ export function PreferencesModal({
                   onBlur={normalizeReadingWpmInput}
                 />
               </div>
+
               <div className="modal-field">
-                <label className="modal-label">Default scene word target</label>
+                <label className="modal-label">{t("dialogs.project.default.scene.word.target")}</label>
                 <input
                   className="modal-input modal-input-sm"
                   type="text"
@@ -1126,68 +1127,69 @@ export function PreferencesModal({
                   placeholder="0"
                 />
               </div>
+
               <div className="modal-field">
-                <label className="modal-label" htmlFor="binder-word-count-display">Binder word counts</label>
+                <label className="modal-label" htmlFor="binder-word-count-display">{t("dialogs.project.binder.word.counts")}</label>
                 <select id="binder-word-count-display" className="modal-input" value={localBinderWordCountDisplay} onChange={e => setLocalBinderWordCountDisplay(e.target.value as BinderWordCountDisplay)}>
-                  <option value="off">Off</option>
-                  <option value="acts">Acts only</option>
-                  <option value="chapters">Acts and chapters</option>
-                  <option value="selectedScene">Acts, chapters, and selected scene</option>
-                  <option value="all">All types</option>
+                  <option value="off">{t("dialogs.project.off")}</option>
+                  <option value="acts">{t("dialogs.project.acts.only")}</option>
+                  <option value="chapters">{t("dialogs.project.acts.and.chapters")}</option>
+                  <option value="selectedScene">{t("dialogs.project.acts.chapters.and.selected.scene")}</option>
+                  <option value="all">{t("dialogs.project.all.types")}</option>
                 </select>
               </div>
+
               <div className="modal-field preferences-numbering-field" role="group" aria-labelledby="preferences-numbering-label">
-                <span id="preferences-numbering-label" className="modal-label">Automatic Numbering</span>
+                <span id="preferences-numbering-label" className="modal-label">{t("dialogs.project.automatic.numbering")}</span>
               <label className="modal-checkbox-label">
-                <input
+                {richText("dialogs.project.increment.scene.chapter.and.act.numbers.when.adding.new", { part1: (<input
                   type="checkbox"
                   checked={localIncrementNewNodeNumbers}
                   onChange={e => setLocalIncrementNewNodeNumbers(e.target.checked)}
-                />
-                Increment scene, chapter, and act numbers when adding new binder items
+                />) })}
               </label>
               </div>
+
                 <section className="modal-field">
-                  <span className="modal-label">Read-only Edge Glow</span>
+                  <span className="modal-label">{t("dialogs.project.read.only.edge.glow")}</span>
                   <label className="modal-checkbox-label">
-                    <input type="checkbox" checked={localReviseGlowEnabled} onChange={e => setLocalReviseGlowEnabled(e.target.checked)} />
-                    Highlight read-only text in Revise and split view
+                    {richText("dialogs.project.highlight.read.only.text.in.revise.and.split.view", { part1: (<input type="checkbox" checked={localReviseGlowEnabled} onChange={e => setLocalReviseGlowEnabled(e.target.checked)} />) })}
                   </label>
                   <label className="gradient-intensity-control">
-                    <span>Intensity <output>{localReviseGlowIntensity}%</output></span>
-                    <input aria-label="Read-only glow intensity" type="range" min={0} max={100} step={1} value={localReviseGlowIntensity} disabled={!localReviseGlowEnabled} onChange={e => setLocalReviseGlowIntensity(Number(e.target.value))} />
+                    <span>{richText("dialogs.project.intensity", { part1: (<output>{localReviseGlowIntensity}%</output>) })}</span>
+                    <input aria-label={t("dialogs.project.read.only.glow.intensity")} type="range" min={0} max={100} step={1} value={localReviseGlowIntensity} disabled={!localReviseGlowEnabled} onChange={e => setLocalReviseGlowIntensity(Number(e.target.value))} />
                   </label>
                 </section>
+
             </>
           )}
           {activeTab === 'themes' && (
             <div className="modal-field">
               <div className="preferences-theme-sections">
                 <section className="preferences-theme-section">
-                  <h3>Light Themes</h3>
+                  <h3>{t("dialogs.project.light.themes")}</h3>
                   <div className="theme-grid preferences-theme-grid">
                     {lightThemes.map(renderThemeOption)}
                   </div>
                 </section>
                 <section className="preferences-theme-section">
-                  <h3>Dark Themes</h3>
+                  <h3>{t("dialogs.project.dark.themes")}</h3>
                   <div className="theme-grid preferences-theme-grid">
                     {darkThemes.map(renderThemeOption)}
                   </div>
                 </section>
 
                 <section className="preferences-theme-section">
-                  <h3>Gradient Overlay</h3>
+                  <h3>{t("dialogs.project.gradient.overlay")}</h3>
                   <label className="modal-checkbox-label">
-                    <input
+                    {richText("dialogs.project.tint.the.app.with.a.subtle.gradient.always.off", { part1: (<input
                       type="checkbox"
                       checked={localGradientOverlayEnabled}
                       onChange={e => setLocalGradientOverlayEnabled(e.target.checked)}
-                    />
-                    Tint the app with a subtle gradient (always off in high-contrast themes)
+                    />) })}
                   </label>
                   <label className="gradient-intensity-control">
-                    <span>Intensity <output>{localGradientOverlayIntensity}%</output></span>
+                    <span>{richText("dialogs.project.intensity", { part1: (<output>{localGradientOverlayIntensity}%</output>) })}</span>
                     <input
                       type="range"
                       min={0}
@@ -1199,13 +1201,12 @@ export function PreferencesModal({
                     />
                   </label>
                   <label className="modal-checkbox-label">
-                    <input
+                    {richText("dialogs.project.slowly.drift.the.gradient.across.the.window", { part1: (<input
                       type="checkbox"
                       checked={localGradientOverlayAnimated}
                       disabled={!localGradientOverlayEnabled}
                       onChange={e => setLocalGradientOverlayAnimated(e.target.checked)}
-                    />
-                    Slowly drift the gradient across the window
+                    />) })}
                   </label>
                 </section>
               </div>
@@ -1213,8 +1214,8 @@ export function PreferencesModal({
           )}
         </div>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
-          <button className="welcome-btn" onClick={() => onSave(localTheme, localIncrementNewNodeNumbers, normalizeReadingWpmInput(), normalizeDefaultSceneTargetInput(), localGradientOverlayEnabled, localGradientOverlayAnimated, localGradientOverlayIntensity, localBinderWordCountDisplay, localReviseGlowEnabled, localReviseGlowIntensity)}>Save</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.project.cancel")}</button>
+          <button className="welcome-btn" onClick={() => onSave(localTheme, localIncrementNewNodeNumbers, normalizeReadingWpmInput(), normalizeDefaultSceneTargetInput(), localGradientOverlayEnabled, localGradientOverlayAnimated, localGradientOverlayIntensity, localBinderWordCountDisplay, localReviseGlowEnabled, localReviseGlowIntensity)}>{t("dialogs.project.save")}</button>
         </div>
       </div>
     </ModalOverlay>
@@ -1249,7 +1250,7 @@ export function StylesModal({
   return (
     <ModalOverlay className="modal-overlay" layer={overlayLayer}>
       <div className="modal-box">
-        <p className="modal-title">Styles</p>
+        <p className="modal-title">{t("dialogs.project.styles")}</p>
         <div className="modal-tabs">
           {(['chapter', 'body'] as const).map(tab => (
             <button
@@ -1265,28 +1266,26 @@ export function StylesModal({
         {activeTab === 'chapter' && (
           <div className="modal-fields">
             <div className="modal-field">
-              <label className="modal-label">Font</label>
+              <label className="modal-label">{t("dialogs.project.font")}</label>
               <select className="modal-select" value={local.chapter.font}
                 onChange={e => setLocal(p => ({ ...p, chapter: { ...p.chapter, font: e.target.value } }))}>
                 {fonts.map(f => <option key={f} value={f}>{f}</option>)}
               </select>
             </div>
             <div className="modal-field">
-              <label className="modal-label">Size (pt)</label>
+              <label className="modal-label">{t("dialogs.project.size.pt")}</label>
               <input className="modal-input modal-input-sm" type="number" min={8} max={72}
                 value={local.chapter.size}
                 onChange={e => setLocal(p => ({ ...p, chapter: { ...p.chapter, size: Number(e.target.value) } }))} />
             </div>
             <div className="modal-checkboxes">
               <label className="modal-checkbox-label">
-                <input type="checkbox" checked={local.chapter.bold}
-                  onChange={e => setLocal(p => ({ ...p, chapter: { ...p.chapter, bold: e.target.checked } }))} />
-                Bold
+                {richText("dialogs.project.bold", { part1: (<input type="checkbox" checked={local.chapter.bold}
+                  onChange={e => setLocal(p => ({ ...p, chapter: { ...p.chapter, bold: e.target.checked } }))} />) })}
               </label>
               <label className="modal-checkbox-label">
-                <input type="checkbox" checked={local.chapter.italic}
-                  onChange={e => setLocal(p => ({ ...p, chapter: { ...p.chapter, italic: e.target.checked } }))} />
-                Italic
+                {richText("dialogs.project.italic", { part1: (<input type="checkbox" checked={local.chapter.italic}
+                  onChange={e => setLocal(p => ({ ...p, chapter: { ...p.chapter, italic: e.target.checked } }))} />) })}
               </label>
             </div>
             <div className="modal-preview" style={{
@@ -1295,7 +1294,7 @@ export function StylesModal({
               fontWeight: local.chapter.bold ? 700 : 400,
               fontStyle: local.chapter.italic ? 'italic' : 'normal',
             }}>
-              Chapter One
+              {t("dialogs.project.chapter.one")}
             </div>
           </div>
         )}
@@ -1303,35 +1302,34 @@ export function StylesModal({
         {activeTab === 'body' && (
           <div className="modal-fields">
             <div className="modal-field">
-              <label className="modal-label">Font</label>
+              <label className="modal-label">{t("dialogs.project.font")}</label>
               <select className="modal-select" value={local.body.font}
                 onChange={e => setLocal(p => ({ ...p, body: { ...p.body, font: e.target.value } }))}>
                 {fonts.map(f => <option key={f} value={f}>{f}</option>)}
               </select>
             </div>
             <div className="modal-field">
-              <label className="modal-label">Size (pt)</label>
+              <label className="modal-label">{t("dialogs.project.size.pt")}</label>
               <input className="modal-input modal-input-sm" type="number" min={8} max={72}
                 value={local.body.size}
                 onChange={e => setLocal(p => ({ ...p, body: { ...p.body, size: Number(e.target.value) } }))} />
             </div>
             <div className="modal-field">
-              <label className="modal-label">Justification</label>
+              <label className="modal-label">{t("dialogs.project.justification")}</label>
               <select className="modal-select" value={local.body.justification}
                 onChange={e => setLocal(p => ({ ...p, body: { ...p.body, justification: e.target.value as BodyStyle['justification'] } }))}>
-                <option value="left">Left</option>
-                <option value="center">Center</option>
-                <option value="right">Right</option>
-                <option value="both">Justified</option>
+                <option value="left">{t("dialogs.project.left")}</option>
+                <option value="center">{t("dialogs.project.center")}</option>
+                <option value="right">{t("dialogs.project.right")}</option>
+                <option value="both">{t("dialogs.project.justified")}</option>
               </select>
             </div>
             <label className="modal-checkbox-label">
-              <input type="checkbox" checked={local.body.firstLineIndent}
-                onChange={e => setLocal(p => ({ ...p, body: { ...p.body, firstLineIndent: e.target.checked } }))} />
-              First line indent
+              {richText("dialogs.project.first.line.indent", { part1: (<input type="checkbox" checked={local.body.firstLineIndent}
+                onChange={e => setLocal(p => ({ ...p, body: { ...p.body, firstLineIndent: e.target.checked } }))} />) })}
             </label>
             <div className="modal-field">
-              <label className="modal-label">Line spacing</label>
+              <label className="modal-label">{t("dialogs.project.line.spacing")}</label>
               <input className="modal-input modal-input-sm" type="number" min={0} max={72} step={0.5}
                 value={local.body.lineSpacing}
                 onChange={e => setLocal(p => ({ ...p, body: { ...p.body, lineSpacing: Number(e.target.value) } }))} />
@@ -1341,18 +1339,18 @@ export function StylesModal({
               fontSize: local.body.size * 0.75,
               textAlign: local.body.justification === 'both' ? 'justify' : local.body.justification,
             }}>
-              <span style={{ display: 'inline-block', textIndent: local.body.firstLineIndent ? '2em' : '0' }}>
-                The road out of Calver runs north until it doesn't. Maren had driven it a hundred times in childhood, always in the passenger seat, watching the tree line blur.
+              <span className="dialog-preview-prose" data-indented={local.body.firstLineIndent}>
+                {t("dialogs.project.the.road.out.of.calver.runs.north.until.it.2")}
               </span>
             </div>
           </div>
         )}
 
         <div className="modal-footer-split">
-          <button className="welcome-btn" onClick={() => onSaveAsDefault(local)}>Save as default</button>
+          <button className="welcome-btn" onClick={() => onSaveAsDefault(local)}>{t("dialogs.project.save.as.default")}</button>
           <div className="modal-footer-actions">
-            <button className="welcome-btn" onClick={onCancel}>Cancel</button>
-            <button className="welcome-btn" onClick={() => onApply(local)}>Apply</button>
+            <button className="welcome-btn" onClick={onCancel}>{t("dialogs.project.cancel")}</button>
+            <button className="welcome-btn" onClick={() => onApply(local)}>{t("dialogs.project.apply")}</button>
           </div>
         </div>
       </div>
@@ -1378,9 +1376,9 @@ export function NewProjectModal({
   return (
     <ModalOverlay className="modal-overlay">
       <div className="modal-box modal-box-sm">
-        <p className="modal-title">New Project</p>
+        <p className="modal-title">{t("dialogs.project.new.project")}</p>
         <div className="modal-field">
-          <label className="modal-label">Project name</label>
+          <label className="modal-label">{t("dialogs.project.project.name")}</label>
           <input
             className="modal-input"
             type="text"
@@ -1388,26 +1386,26 @@ export function NewProjectModal({
             value={name}
             onChange={e => onNameChange(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') onCreate() }}
-            placeholder="My Novel"
+            placeholder={t("dialogs.project.my.novel")}
           />
-          <p className="modal-danger-text">Scrivus will create a .scrivus project package in the selected location.</p>
+          <p className="modal-danger-text">{t("dialogs.project.scrivus.will.create.a.scrivus.project.package.in.the")}</p>
         </div>
         <div className="modal-field">
-          <label className="modal-label">Location</label>
+          <label className="modal-label">{t("dialogs.project.location")}</label>
           <div className="modal-inline-row">
             <div className={`modal-input modal-path-display${!parent ? ' modal-path-empty' : ''}`}>
-              {parent || 'No folder selected'}
+              {parent || t("dialogs.project.no.folder.selected")}
             </div>
-            <button className="welcome-btn btn-nowrap" onClick={onBrowse}>Browse...</button>
+            <button className="welcome-btn btn-nowrap" onClick={onBrowse}>{t("dialogs.project.browse")}</button>
           </div>
         </div>
         <div className="modal-footer">
-          <button className="welcome-btn" onClick={onCancel}>Cancel</button>
+          <button className="welcome-btn" onClick={onCancel}>{t("dialogs.project.cancel")}</button>
           <button
             className={`welcome-btn modal-btn-create${name.trim() && parent ? '' : ' is-disabled-visual'}`}
             onClick={onCreate}
           >
-            Create
+            {t("dialogs.project.create")}
           </button>
         </div>
       </div>
