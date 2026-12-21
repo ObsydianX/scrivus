@@ -10145,6 +10145,8 @@ body.atlas-dragging * {
 }
 
 .welcome-icon {
+  object-fit: contain;
+  flex-shrink: 0;
   font-size: 48px;
   color: var(--text-muted);
   margin-top: 36px;

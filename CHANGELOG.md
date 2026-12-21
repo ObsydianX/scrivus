@@ -2,6 +2,10 @@
 
 All notable Scrivus changes are tracked here.
 
+## 0.3.6
+
+- Changed: Updated the Scrivus logo across the app, desktop icons, installer, and website.
+
 ## 0.3.5
 
 - New Feature: Shift-click Lore, Canvas, or Atlas to open it in a separate window for use on another monitor. Its main-window tab dims while it floats. Shift-click the tab again or close the floating window to dock it.

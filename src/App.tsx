@@ -7550,7 +7550,7 @@ export default function App() {
   if (!startupLoaded) {
     return (
       <div id="app" className="app-startup" aria-label="Loading Scrivus">
-        <i className="ti ti-feather welcome-icon" aria-hidden="true" />
+        <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
         {tintIntensity > 0 && <GradientOverlay animated={gradientOverlayAnimated} intensity={tintIntensity} />}
       </div>
     )
@@ -7567,7 +7567,7 @@ export default function App() {
         {renderSharedModals()}
 
         <div className="welcome-scroll">
-          <i className="ti ti-feather welcome-icon" aria-hidden="true" />
+          <img className="welcome-icon" src="/scrivus.svg" width="64" height="64" alt="Scrivus" />
           <p className="welcome-label">No project open</p>
           <div className={`welcome-action-stack${recentProjects.length ? ' welcome-actions-spaced' : ''}`}>
             <div className="welcome-actions">

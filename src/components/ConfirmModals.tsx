@@ -212,7 +212,7 @@ export function AboutModal({
     <div className="modal-overlay" style={{ zIndex: 200 }}>
       <div className="modal-box about-modal">
         <div className="modal-message-header">
-          <i className="ti ti-feather" aria-hidden="true" />
+          <img src="/scrivus.svg" width="32" height="32" alt="" />
           <p className="modal-title">About Scrivus</p>
         </div>
         <div className="about-content">

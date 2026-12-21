@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="210 -60 1140 1140" width="1024" height="1024">
+<title>Scrivus manuscript emblem</title>
+<defs>
+<linearGradient id="teal" x1=".72" y1="0" x2=".25" y2="1"><stop stop-color="#a1f9e8"/><stop offset=".27" stop-color="#14d8d0"/><stop offset=".65" stop-color="#008c91"/><stop offset="1" stop-color="#00363f"/></linearGradient>
+<linearGradient id="gold" x1=".8" y1="0" x2=".15" y2="1"><stop stop-color="#fff4cc"/><stop offset=".48" stop-color="#f8d478"/><stop offset="1" stop-color="#b77a24"/></linearGradient>
+<linearGradient id="arc" x1=".6" y1="0" x2=".15" y2="1"><stop stop-color="#35eee5"/><stop offset=".5" stop-color="#00b8b7"/><stop offset="1" stop-color="#00363f"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#001c28" stop-opacity=".85"/><stop offset="1" stop-color="#001c28" stop-opacity="0"/></linearGradient>
+</defs>
+<g id="sweeping-arc">
+<path fill="url(#arc)" d="M360 782 C172 551 267 288 478 155 C640 54 835 77 978 165 C795 76 609 116 455 229 C300 343 253 562 360 782Z"/>
+<path fill="#9afff4" opacity=".65" d="M262 505 C263 305 414 157 580 108 C722 66 862 96 978 165 C830 87 692 85 579 119 C410 170 278 321 262 505Z"/>
+<path fill="url(#gold)" d="M360 782 C204 621 252 430 397 285 C502 180 644 141 783 142 C634 149 506 206 407 310 C288 436 272 624 360 782Z"/>
+<path fill="url(#arc)" d="M375 746 C300 601 329 452 436 328 C349 463 331 607 386 711Z"/>
+</g>
+<g id="bottom-page">
+<path fill="url(#gold)" d="M336 884 C511 698 850 442 1111 555 C1194 570 1256 592 1300 616 C1166 686 1067 799 1009 914 C758 773 530 739 336 884Z"/>
+<path fill="url(#teal)" d="M336 884 C527 694 846 439 1111 555 C1160 563 1207 577 1246 584 C1128 653 1046 747 997 852 C749 738 526 727 336 884Z"/>
+<path fill="#fff0bd" opacity=".65" d="M336 884 C530 739 758 773 1009 914 C1067 799 1166 686 1300 616 L1285 613 C1155 685 1061 793 1005 902 C758 764 530 734 336 884Z"/>
+</g>
+<g id="third-page">
+<path fill="url(#teal)" d="M336 884 C503 683 762 422 1048 451 C1129 453 1202 476 1256 505 C1129 556 1036 694 989 817 C737 694 520 715 336 884Z"/>
+<path fill="url(#shade)" d="M336 884 C503 683 762 422 1048 451 C1129 453 1202 476 1256 505 C1129 556 1036 694 989 817 C737 694 520 715 336 884Z"/>
+<path fill="#26e2d8" opacity=".5" d="M336 884 C520 715 737 694 989 817 C1036 694 1129 556 1256 505 L1240 500 C1117 552 1026 682 982 804 C735 684 520 707 336 884Z"/>
+</g>
+<g id="second-page">
+<path fill="url(#teal)" d="M336 884 C489 637 727 362 978 350 C1067 345 1146 354 1211 376 C1093 434 1001 598 958 743 C724 648 511 686 336 884Z"/>
+<path fill="url(#shade)" d="M336 884 C489 637 727 362 978 350 C1067 345 1146 354 1211 376 C1093 434 1001 598 958 743 C724 648 511 686 336 884Z"/>
+<path fill="#43f1e3" opacity=".65" d="M336 884 C511 686 724 648 958 743 C1001 598 1093 434 1211 376 L1198 374 C1080 434 992 590 950 730 C720 638 511 679 336 884Z"/>
+</g>
+<g id="top-page">
+<path fill="url(#gold)" d="M336 884 C413 603 535 402 738 288 C862 217 1010 176 1128 178 C1006 249 930 421 893 621 C667 550 468 669 336 884Z"/>
+<path fill="url(#teal)" d="M336 884 C413 603 535 402 738 288 C862 217 1000 192 1057 195 C961 278 893 426 857 565 C651 522 468 653 336 884Z"/>
+<path fill="#a2fff0" opacity=".48" d="M336 884 C413 603 535 402 738 288 C862 217 1000 192 1057 195 C936 200 827 241 746 298 C544 416 428 612 336 884Z"/>
+<path fill="#fff4d0" opacity=".8" d="M336 884 C468 653 651 522 857 565 L860 559 C652 516 466 648 336 884Z"/>
+<path fill="#fff4d0" opacity=".55" d="M336 884 C468 669 667 550 893 621 C930 421 1006 249 1128 178 L1119 182 C998 255 925 421 888 611 C667 543 468 665 336 884Z"/>
+</g>
+</svg>
