@@ -42,7 +42,9 @@
     "check:remaining-dialogs": "node scripts/check-remaining-dialogs.mjs",
     "check:navigation": "node scripts/check-navigation.mjs",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "generate:theme-map": "node scripts/generate-theme-map.cjs",
+    "check:custom-themes": "node scripts/check-custom-theme-startup.cjs && node scripts/check-custom-themes.mjs && node scripts/check-theme-preview.mjs && node scripts/check-theme-builder-ui.mjs && node scripts/check-custom-theme-floating.mjs && node scripts/check-theme-management.mjs"
   },
   "dependencies": {
     "@tabler/icons-webfont": "^3.44.0",

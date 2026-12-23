@@ -7423,25 +7423,25 @@ input[type="checkbox"]:disabled {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  --word-cloud-color-0: #83e3d3;
-  --word-cloud-color-1: #a2c9ff;
-  --word-cloud-color-2: #ffbc96;
-  --word-cloud-color-3: #e2b8ff;
-  --word-cloud-color-4: #f5d985;
-  --word-cloud-color-5: #ffaacb;
-  --word-cloud-color-6: #b4e691;
-  --word-cloud-color-7: #92dff5;
+  --word-cloud-color-0: var(--custom-word-cloud-color-0, #83e3d3);
+  --word-cloud-color-1: var(--custom-word-cloud-color-1, #a2c9ff);
+  --word-cloud-color-2: var(--custom-word-cloud-color-2, #ffbc96);
+  --word-cloud-color-3: var(--custom-word-cloud-color-3, #e2b8ff);
+  --word-cloud-color-4: var(--custom-word-cloud-color-4, #f5d985);
+  --word-cloud-color-5: var(--custom-word-cloud-color-5, #ffaacb);
+  --word-cloud-color-6: var(--custom-word-cloud-color-6, #b4e691);
+  --word-cloud-color-7: var(--custom-word-cloud-color-7, #92dff5);
 }
 
 :root:is([data-theme='light'], [data-theme$='Light']) .word-cloud-stage {
-  --word-cloud-color-0: #075e56;
-  --word-cloud-color-1: #245392;
-  --word-cloud-color-2: #903819;
-  --word-cloud-color-3: #653c8c;
-  --word-cloud-color-4: #695000;
-  --word-cloud-color-5: #93254f;
-  --word-cloud-color-6: #366118;
-  --word-cloud-color-7: #135c70;
+  --word-cloud-color-0: var(--custom-word-cloud-color-0, #075e56);
+  --word-cloud-color-1: var(--custom-word-cloud-color-1, #245392);
+  --word-cloud-color-2: var(--custom-word-cloud-color-2, #903819);
+  --word-cloud-color-3: var(--custom-word-cloud-color-3, #653c8c);
+  --word-cloud-color-4: var(--custom-word-cloud-color-4, #695000);
+  --word-cloud-color-5: var(--custom-word-cloud-color-5, #93254f);
+  --word-cloud-color-6: var(--custom-word-cloud-color-6, #366118);
+  --word-cloud-color-7: var(--custom-word-cloud-color-7, #135c70);
 }
 
 .word-cloud-viewport {
@@ -11601,10 +11601,10 @@ button.welcome-update-notice:focus-visible {
 .metadata-field input, .metadata-field select, .metadata-field textarea,
 .inspector-textarea { border-radius: 7px; }
 #statusbar {
-  --status-bg: var(--panel-bg);
-  --status-border: var(--border-main);
-  --status-text: var(--text-soft);
-  --status-muted: var(--text-muted);
+  --status-bg: var(--custom-status-bg, var(--panel-bg));
+  --status-border: var(--custom-status-border, var(--border-main));
+  --status-text: var(--custom-status-text, var(--text-soft));
+  --status-muted: var(--custom-status-muted, var(--text-muted));
   min-height: 34px;
   font-variant-numeric: tabular-nums;
 }

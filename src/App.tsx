@@ -1,3 +1,4 @@
+import { applyTheme, themes as customThemes } from './customThemes'
 import { t, richText, formatNumber, formatTime, formatDate } from './localization'
 import { workspaceLabel } from './navigationLabels'
 import { ModalOverlay, PopupOverlay, OverlayHost } from './components/Overlay'
@@ -560,7 +561,7 @@ export default function App() {
   ]
 
   function normalizeTheme(theme: unknown): ThemeId {
-    return typeof theme === 'string' && THEME_IDS.includes(theme as ThemeId) ? theme as ThemeId : 'dark'
+    return typeof theme === 'string' && (THEME_IDS.includes(theme as ThemeId) || customThemes().some(t => t.id === theme)) ? theme as ThemeId : 'dark'
   }
 
   const DEFAULT_SETTINGS = {
@@ -1368,7 +1369,11 @@ export default function App() {
   }, [zoom]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = previewTheme ?? appTheme
+    const refresh = () => { if (appTheme.startsWith("custom:") && !customThemes().some(t => t.id === appTheme)) setAppTheme(loadSettings().theme); applyTheme(previewTheme ?? appTheme) }
+    refresh()
+    window.addEventListener("custom-themes-changed", refresh)
+    window.addEventListener("storage", refresh)
+    return () => { window.removeEventListener("custom-themes-changed", refresh); window.removeEventListener("storage", refresh) }
   }, [appTheme, previewTheme])
 
   useEffect(() => {

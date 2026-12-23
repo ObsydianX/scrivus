@@ -1,3 +1,4 @@
+import { applyTheme, themes } from '../customThemes'
 import { t } from '../localization'
 import { workspaceLabel } from '../navigationLabels'
 import { OverlayHost, ModalOverlay } from './Overlay'
@@ -36,7 +37,7 @@ const components = {
 type Props = Record<string, unknown>
 type Surface = keyof typeof components
 type Surfaces = Partial<Record<Surface, ReactElement<Props>>>
-type Appearance = { theme: string; tintIntensity: number; tintAnimated: boolean }
+type Appearance = { theme: string; customTheme?: import('../customThemes').CustomTheme; tintIntensity: number; tintAnimated: boolean }
 type Snapshot = Appearance & { ack: number; surfaces: { name: Surface; props: Props; actions: string[] }[] }
 type Request = { type: 'ready' } | { type: 'action'; id: number; surface: Surface; name: string; args: unknown[] }
 type Reply = { type: 'snapshot'; snapshot: Snapshot } | { type: 'result'; id: number; value?: unknown; error?: string }
@@ -139,7 +140,7 @@ export function FloatingWorkspaceHost({ session, surfaces, appearance }: {
   const lastPublished = useRef<Snapshot | null>(null)
 
   const publish = (full = false) => {
-    const snapshot: Snapshot = { ...latest.current.appearance, ack: ack.current, surfaces: [] }
+    const snapshot: Snapshot = { ...latest.current.appearance, customTheme: themes().find(t => t.id === latest.current.appearance.theme), ack: ack.current, surfaces: [] }
     for (const [name, element] of Object.entries(latest.current.surfaces)) {
       const props: Props = {}
       const actions = []
@@ -157,7 +158,7 @@ export function FloatingWorkspaceHost({ session, surfaces, appearance }: {
     }
     // Preserve unchanged prop identities in the child. In particular, the
     // Lore editors reset their local drafts when their source entry changes.
-    let changed = snapshot.ack !== previous.ack || snapshot.theme !== previous.theme ||
+    let changed = snapshot.ack !== previous.ack || snapshot.theme !== previous.theme || JSON.stringify(snapshot.customTheme) !== JSON.stringify(previous.customTheme) ||
       snapshot.tintIntensity !== previous.tintIntensity || snapshot.tintAnimated !== previous.tintAnimated ||
       snapshot.surfaces.length !== previous.surfaces.length
     const updates = snapshot.surfaces.map(surface => {
@@ -180,6 +181,8 @@ export function FloatingWorkspaceHost({ session, surfaces, appearance }: {
 
   useLayoutEffect(() => {
     const connection = new BroadcastChannel(session.label)
+    const refreshTheme = () => publish(true)
+    window.addEventListener("custom-themes-changed", refreshTheme)
     channel.current = connection
     connection.onmessage = async ({ data }: MessageEvent<Request>) => {
       if (data.type === 'ready') {
@@ -204,6 +207,7 @@ export function FloatingWorkspaceHost({ session, surfaces, appearance }: {
     return () => {
       channel.current = null
       lastPublished.current = null
+      window.removeEventListener("custom-themes-changed", refreshTheme)
       connection.close()
     }
   }, [session])
@@ -226,6 +230,7 @@ export function getFloatingWorkspaceSession() {
 
 export function FloatingWorkspaceWindow({ session }: { session: string }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
+  useEffect(() => { if (!snapshot) return; const refresh = () => applyTheme(snapshot.theme); window.addEventListener('storage', refresh); return () => window.removeEventListener('storage', refresh) }, [snapshot?.theme])
   const [error, setError] = useState('')
   const [pendingEdit, setPendingEdit] = useState<{ id: number; prop: 'atlas' | 'map'; value: unknown } | null>(null)
   const channel = useRef<BroadcastChannel | null>(null)
@@ -238,7 +243,7 @@ export function FloatingWorkspaceWindow({ session }: { session: string }) {
     const requests = pending.current
     connection.onmessage = ({ data }: MessageEvent<Reply>) => {
       if (data.type === 'snapshot') {
-        document.documentElement.dataset.theme = data.snapshot.theme
+        applyTheme(data.snapshot.theme, data.snapshot.customTheme)
         setPendingEdit(edit => edit && edit.id > data.snapshot.ack ? edit : null)
         setSnapshot(previous => ({
           ...data.snapshot,

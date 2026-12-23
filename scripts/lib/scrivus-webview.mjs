@@ -5,7 +5,7 @@ import { join } from 'node:path'
 export async function connectScrivus({ workspace } = {}) {
   const endpoint = process.env.SCRIVUS_DEBUG_URL ?? 'http://127.0.0.1:9237'
   const targets = await fetch(`${endpoint}/json/list`).then(response => response.json())
-  const target = targets.find(item => item.type === 'page' && (workspace
+  const target = targets.find(item => item.type === 'page' && /^(https?:|tauri:)/.test(item.url) && (workspace
     ? item.url.includes(`workspace=${workspace}`)
     : !item.url.includes('workspace=')))
   if (!target) throw new Error('Open the Scrivus development app with remote debugging enabled.')

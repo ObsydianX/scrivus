@@ -338,3 +338,9 @@ All notable Scrivus changes are tracked here.
 - Added automatic project backups with configurable interval, retention, manual backup, and restore flows.
 - Added the Backups tab in Project Settings.
 - Added lore/editor linking with keyword highlights and Ctrl-click navigation.
+
+### Custom theme builder
+
+- Added local custom themes in Preferences, with shared panel frames, linked-color editing, scoped previews, HSL/opacity controls, readability guidance and palette reuse.
+- Added duplicate/edit/delete and validated .scrivustheme import/export, first-paint application and floating-window synchronization.
+- Preserved built-in palettes and added override fallbacks for status-bar and Word Cloud colors. See docs/CUSTOM_THEMES.md for the generated linked-color map and verification.

@@ -242,6 +242,7 @@ export type BackupSettings = {
 }
 
 export type ThemeId =
+  | `custom:${string}`
   | 'dark'
   | 'light'
   | 'contrastLight'

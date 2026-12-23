@@ -1,3 +1,6 @@
+import { ThemeMenu } from './ThemeMenu'
+import { CustomThemeList } from './CustomThemeList'
+import { ThemeBuilder } from './ThemeBuilder'
 import { t, richText, formatNumber } from '../localization'
 import { ModalOverlay, type OverlayLayer } from './Overlay'
 import { useEffect, useRef, useState } from 'react'
@@ -1009,6 +1012,8 @@ export function PreferencesModal({
   ) => void
 }) {
   const [localBinderWordCountDisplay, setLocalBinderWordCountDisplay] = useState(binderWordCountDisplay)
+  const [builderTint, setBuilderTint] = useState<boolean | null>(null)
+  const [builderBase, setBuilderBase] = useState<string | null>(null)
   const [localTheme, setLocalTheme] = useState<ThemeId>(theme)
   const [localIncrementNewNodeNumbers, setLocalIncrementNewNodeNumbers] = useState(incrementNewNodeNumbers)
   const [localReadingWpm, setLocalReadingWpm] = useState(String(readingWpm))
@@ -1034,9 +1039,9 @@ export function PreferencesModal({
   }, [reviseGlowEnabled, reviseGlowIntensity, binderWordCountDisplay, theme, incrementNewNodeNumbers, readingWpm, defaultSceneTargetWordCount, gradientOverlayEnabled, gradientOverlayAnimated, gradientOverlayIntensity])
 
   useEffect(() => {
-    onPreviewIntensity(localGradientOverlayEnabled ? localGradientOverlayIntensity : 0)
+    onPreviewIntensity((builderTint ?? localGradientOverlayEnabled) ? localGradientOverlayIntensity : 0)
     return () => onPreviewIntensity(null)
-  }, [localGradientOverlayEnabled, localGradientOverlayIntensity, onPreviewIntensity])
+  }, [builderTint, localGradientOverlayEnabled, localGradientOverlayIntensity, onPreviewIntensity])
 
   useEffect(() => {
     onPreviewReviseGlowIntensity(localReviseGlowEnabled ? localReviseGlowIntensity : 0)
@@ -1063,10 +1068,11 @@ export function PreferencesModal({
   )
   const darkThemes = THEME_OPTIONS.filter(theme => !lightThemes.includes(theme))
   const renderThemeOption = (theme: typeof THEME_OPTIONS[number]) => (
-    <button
+    <div className="theme-choice" key={theme.id}><button
       key={theme.id}
       className={`theme-option${localTheme === theme.id ? ' active' : ''}`}
       onClick={() => setLocalTheme(theme.id)}
+      onContextMenu={e => { e.preventDefault(); setBuilderBase(theme.id) }}
     >
       <span className="theme-swatches">
         {theme.swatches.map(color => (
@@ -1074,11 +1080,12 @@ export function PreferencesModal({
         ))}
       </span>
       <span>{theme.name}</span>
-    </button>
+    </button><ThemeMenu label={"Options for " + theme.name}><button role="menuitem" onClick={() => setBuilderBase("new:"+theme.id)}>Duplicate and edit</button></ThemeMenu></div>
   )
 
   return (
     <ModalOverlay className="modal-overlay">
+      {builderBase && <ThemeBuilder initialTint={localGradientOverlayEnabled} onTintPreview={setBuilderTint} base={builderBase} onSave={setLocalTheme} onClose={() => setBuilderBase(null)} />}
       <div className="modal-box project-settings-modal preferences-modal">
         <p className="modal-title">{t("dialogs.project.preferences")}</p>
         <div className="modal-tabs">
@@ -1165,7 +1172,7 @@ export function PreferencesModal({
           )}
           {activeTab === 'themes' && (
             <div className="modal-field">
-              <div className="preferences-theme-sections">
+              <div className="preferences-theme-sections"><CustomThemeList key={builderBase ?? "list"} active={localTheme} onSelect={setLocalTheme} onEdit={setBuilderBase} />
                 <section className="preferences-theme-section">
                   <h3>{t("dialogs.project.light.themes")}</h3>
                   <div className="theme-grid preferences-theme-grid">
