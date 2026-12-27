@@ -104,7 +104,7 @@ export function InspectorPanel({
     if (activeSceneId === null) return []
     const text = htmlToPlainText(sceneContent)
     return loreBook.categories.flatMap(category => category.entries.map(entry => ({
-      category, entry, count: countLoreMentions(text, entry.name, entry.keywords),
+      category, entry, count: countLoreMentions(text, entry.name, entry.keywords, entry.disabledNameTerms, entry.prefix, entry.suffix),
     }))).filter(item => item.count > 0).sort((a, b) => b.count - a.count || a.entry.name.localeCompare(b.entry.name))
   }, [loreBook, sceneContent, activeSceneId])
   const peek = mentions.find(item => item.entry.id === peekId)

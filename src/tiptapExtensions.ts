@@ -1,3 +1,4 @@
+import { loreTermPattern } from './loreTermPattern'
 import { t } from './localization'
 import { Extension, Mark, Node as TiptapNode } from '@tiptap/core'
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
@@ -223,9 +224,6 @@ export const SpellcheckExtension = Extension.create<{
   },
 })
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 function getLoreLinkVariants(match: LoreLinkMatch): LoreLinkMatch[] {
   const keyword = match.keyword.trim()
@@ -270,7 +268,7 @@ export const LoreLinkExtension = Extension.create<{
           targets: LoreLinkMatch[]
         }> = []
         for (const match of matches) {
-          const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])(${escapeRegExp(match.keyword)})(?=$|[^\\p{L}\\p{N}_])`, 'giu')
+          const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])(${loreTermPattern(match.keyword)})(?=$|[^\\p{L}\\p{N}_])`, 'giu')
           let result: RegExpExecArray | null
           while ((result = pattern.exec(node.text)) !== null) {
             const prefixLength = result[1]?.length ?? 0

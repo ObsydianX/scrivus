@@ -1,4 +1,6 @@
+import { loreTermPattern } from './loreTermPattern'
 import { parseSceneTabs } from './sceneTabs'
+import { getLoreMatchTerms } from './loreMatchTerms'
 import { t } from './localization'
 import { readSceneFile } from './storage'
 import { collectDocs, findNode } from './tree'
@@ -17,9 +19,6 @@ export type LoreBacklink = {
 const MIN_TERM_LENGTH = 3
 const MAX_EXCERPT_RADIUS = 58
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 function getTermVariants(term: string) {
   const trimmed = term.trim()
@@ -30,19 +29,14 @@ function getTermVariants(term: string) {
   return Array.from(variants)
 }
 
-function getEntryTerms(name: string, keywords: string[] | undefined) {
-  const terms = new Set<string>()
-  ;[name, ...(keywords ?? [])].forEach(term => {
-    const clean = term.trim()
-    if (clean.length >= MIN_TERM_LENGTH) terms.add(clean)
-  })
-  return Array.from(terms).sort((a, b) => b.length - a.length)
+function getEntryTerms(name: string, keywords: string[] | undefined, disabledNameTerms?: string[], prefix = '', suffix = '') {
+  return getLoreMatchTerms(name, keywords, disabledNameTerms, prefix, suffix).filter(term => term.length >= MIN_TERM_LENGTH)
 }
 
 function buildTermPattern(terms: string[]) {
   const variants = terms.flatMap(getTermVariants).sort((a, b) => b.length - a.length)
   if (variants.length === 0) return null
-  return new RegExp(`(^|[^\\p{L}\\p{N}_])(${variants.map(escapeRegExp).join('|')})(?=$|[^\\p{L}\\p{N}_])`, 'giu')
+  return new RegExp(`(^|[^\\p{L}\\p{N}_])(${variants.map(loreTermPattern).join('|')})(?=$|[^\\p{L}\\p{N}_])`, 'giu')
 }
 
 function buildExcerpt(text: string, index: number, length: number) {
@@ -51,8 +45,8 @@ function buildExcerpt(text: string, index: number, length: number) {
   return `${start > 0 ? '...' : ''}${text.slice(start, end).trim()}${end < text.length ? '...' : ''}`
 }
 
-export function countLoreMentions(text: string, name: string, keywords?: string[]) {
-  const pattern = buildTermPattern(getEntryTerms(name, keywords))
+export function countLoreMentions(text: string, name: string, keywords?: string[], disabledNameTerms?: string[], prefix = '', suffix = '') {
+  const pattern = buildTermPattern(getEntryTerms(name, keywords, disabledNameTerms, prefix, suffix))
   if (!pattern) return 0
   let count = 0
   while (pattern.exec(text)) count += 1
@@ -69,7 +63,7 @@ export async function buildLoreBacklinks(
   const docs = manuscript?.type === 'folder' ? collectDocs(manuscript) : []
   const entries = loreBook.categories.flatMap(category => category.entries)
   const patterns = entries
-    .map(entry => ({ entry, pattern: buildTermPattern(getEntryTerms(entry.name, entry.keywords)) }))
+    .map(entry => ({ entry, pattern: buildTermPattern(getEntryTerms(entry.name, entry.keywords, entry.disabledNameTerms, entry.prefix, entry.suffix)) }))
     .filter((item): item is { entry: typeof entries[number]; pattern: RegExp } => item.pattern !== null)
 
   const backlinks: Record<string, LoreBacklink[]> = {}

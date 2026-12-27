@@ -1,5 +1,6 @@
 import { t, richText } from '../localization'
 import { loreFieldTypeLabel } from '../displayLabels'
+import { LoreKeywordField } from './LoreKeywordField'
 import { ModalOverlay, PopupOverlay } from './Overlay'
 import { LoreImageButton } from './LoreImageButton'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
@@ -746,7 +747,7 @@ export function LoreEntryEditorModal({
   onDeleteImage: (imagePath: string) => Promise<void>
 }) {
   const [local, setLocal] = useState<LoreEntry | null>(entry)
-  const [keywordText, setKeywordText] = useState('')
+
   const [cropEditor, setCropEditor] = useState<CropEditorState | null>(null)
   const [cropRect, setCropRect] = useState<CropRect | null>(null)
   const [cropSaving, setCropSaving] = useState(false)
@@ -759,7 +760,6 @@ export function LoreEntryEditorModal({
 
   useEffect(() => {
     setLocal(entry)
-    setKeywordText(entry?.keywords?.join(', ') ?? '')
   }, [entry])
 
   useEffect(() => {
@@ -1008,16 +1008,7 @@ export function LoreEntryEditorModal({
             </div>
           </div>
 
-          <div className="lore-entry-field-wrap">
-            <label className="lore-entry-label">{t("dialogs.lore.keywords")}</label>
-            <input
-              className="modal-input"
-              value={keywordText}
-              onChange={e => setKeywordText(e.target.value)}
-              onKeyDown={e => { if (e.key === 'z' || e.key === 'y') e.stopPropagation() }}
-              placeholder={t("dialogs.lore.comma.separated.aliases")}
-            />
-          </div>
+          <LoreKeywordField key={local.id} entry={local} onChange={setLocal} />
 
           {(category.subcategories ?? []).length > 0 && (
             <div className="lore-entry-field-wrap">
@@ -1264,7 +1255,6 @@ export function LoreEntryEditorModal({
             className="modal-btn modal-btn-primary"
             onClick={() => onSave(category.id, {
               ...local,
-              keywords: keywordText.split(',').map(keyword => keyword.trim()).filter(Boolean),
             })}
             data-name-empty={!local.name.trim()}
           >

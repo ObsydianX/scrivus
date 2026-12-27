@@ -115,6 +115,7 @@ import {
 import { htmlFragmentText, parseHtmlFragment } from './html'
 import { allocateNextId, generateLoreId, getNextIdValue, setNextIdValue } from './idCounter'
 import { buildLoreBacklinks, type LoreBacklink } from './loreBacklinks'
+import { getLoreMatchTerms } from './loreMatchTerms'
 import { normalizeLoreSubcategories } from './loreSubcategories'
 import { escapeAttr } from './text'
 import { getLoreImageCroppedPath, getLoreImagePath } from './loreImages'
@@ -1113,7 +1114,7 @@ export default function App() {
     const matches: LoreLinkMatch[] = []
     loreBook.categories.forEach(category => {
       category.entries.forEach(entry => {
-        const keywords = [entry.name, ...(entry.keywords ?? [])]
+        const keywords = getLoreMatchTerms(entry.name, entry.keywords, entry.disabledNameTerms, entry.prefix, entry.suffix)
         keywords.forEach(keyword => {
           const normalized = keyword.trim()
           if (normalized.length < 2) return
@@ -1286,7 +1287,13 @@ export default function App() {
       const isReloadShortcut = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && key === 'r')
       const isDevtoolsShortcut = e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key))
       const isBrowserFindShortcut = (e.ctrlKey || e.metaKey) && !e.altKey && key === 'g'
-      if (!isBrowserFindShortcut && !(import.meta.env.PROD && (isReloadShortcut || isDevtoolsShortcut))) return
+      // Keep browser commands from escaping the desktop app. Plain Ctrl+P
+      // belongs to Preferences and is handled by the app command listener.
+      const isBrowserOnlyShortcut = (e.ctrlKey || e.metaKey) && !e.altKey && (
+        (e.shiftKey && key === 'p') ||
+        ['d', 'l', 'u', 'j'].includes(key)
+      )
+      if (!isBrowserFindShortcut && !isBrowserOnlyShortcut && !(import.meta.env.PROD && (isReloadShortcut || isDevtoolsShortcut))) return
       e.preventDefault()
       e.stopPropagation()
     }

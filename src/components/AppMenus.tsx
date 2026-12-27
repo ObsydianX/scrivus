@@ -96,6 +96,8 @@ export function AppMenus({
   onAbout: () => void
   onCheckForUpdates: () => void
 }) {
+  const anyMenuOpen = fileMenuOpen || editMenuOpen || projectMenuOpen || worldMenuOpen || reviewMenuOpen || helpMenuOpen
+
   const MenuLabel = ({ label, shortcut }: { label: string; shortcut?: string }) => (
     <>
 
@@ -110,7 +112,7 @@ export function AppMenus({
     <>
 
       <div className={`menu-item${fileMenuOpen ? ' open' : ''}`} ref={fileMenuRef}>
-        <button onClick={onFileMenuToggle}>{t("navigation.menus.file")}</button>
+        <button onMouseEnter={() => { if (anyMenuOpen && !fileMenuOpen) onFileMenuToggle() }} onClick={onFileMenuToggle}>{t("navigation.menus.file")}</button>
         {fileMenuOpen && (
           <div className="menu-dropdown">
             <button onClick={onNewProject}>
@@ -134,7 +136,7 @@ export function AppMenus({
 
 
       <div className={`menu-item${editMenuOpen ? ' open' : ''}`} ref={editMenuRef}>
-        <button onClick={onEditMenuToggle}>{t("navigation.menus.edit")}</button>
+        <button onMouseEnter={() => { if (anyMenuOpen && !editMenuOpen) onEditMenuToggle() }} onClick={onEditMenuToggle}>{t("navigation.menus.edit")}</button>
         {editMenuOpen && (
           <div className="menu-dropdown">
             <button onClick={onUndo} disabled={!projectOpen || !canUndo}>
@@ -167,7 +169,7 @@ export function AppMenus({
 
 
       <div className={`menu-item${projectMenuOpen ? ' open' : ''}`} ref={projectMenuRef}>
-        <button onClick={onProjectMenuToggle}>{t("navigation.menus.project")}</button>
+        <button onMouseEnter={() => { if (anyMenuOpen && !projectMenuOpen) onProjectMenuToggle() }} onClick={onProjectMenuToggle}>{t("navigation.menus.project")}</button>
         {projectMenuOpen && (
           <div className="menu-dropdown">
             <button onClick={onCompile} disabled={!projectOpen || reviewMode}>{t("navigation.menus.compile")}</button>
@@ -182,7 +184,7 @@ export function AppMenus({
 
 
       <div className={`menu-item${worldMenuOpen ? ' open' : ''}`} ref={worldMenuRef}>
-        <button onClick={onWorldMenuToggle}>{t("navigation.menus.world")}</button>
+        <button onMouseEnter={() => { if (anyMenuOpen && !worldMenuOpen) onWorldMenuToggle() }} onClick={onWorldMenuToggle}>{t("navigation.menus.world")}</button>
         {worldMenuOpen && (
           <div className="menu-dropdown">
             <button onClick={onImportWorldBundle} disabled={!projectOpen || reviewMode}>{t("navigation.menus.import.world")}</button>
@@ -194,7 +196,7 @@ export function AppMenus({
 
 
       <div className={`menu-item${reviewMenuOpen ? ' open' : ''}`} ref={reviewMenuRef}>
-        <button onClick={onReviewMenuToggle}>{t("navigation.menus.review")}</button>
+        <button onMouseEnter={() => { if (anyMenuOpen && !reviewMenuOpen) onReviewMenuToggle() }} onClick={onReviewMenuToggle}>{t("navigation.menus.review")}</button>
         {reviewMenuOpen && (
           <div className="menu-dropdown">
             <button onClick={onImportReviewComments} disabled={!projectOpen || reviewMode}>{t("navigation.menus.import.review.comments")}</button>
@@ -206,7 +208,7 @@ export function AppMenus({
 
 
       <div className={`menu-item${helpMenuOpen ? ' open' : ''}`} ref={helpMenuRef}>
-        <button onClick={onHelpMenuToggle}>{t("navigation.menus.help")}</button>
+        <button onMouseEnter={() => { if (anyMenuOpen && !helpMenuOpen) onHelpMenuToggle() }} onClick={onHelpMenuToggle}>{t("navigation.menus.help")}</button>
         {helpMenuOpen && (
           <div className="menu-dropdown">
             <button onClick={onCheckForUpdates}>{t("navigation.menus.check.for.updates")}</button>

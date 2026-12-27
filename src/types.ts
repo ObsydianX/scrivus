@@ -165,6 +165,7 @@ export type LoreEntry = {
   pinned?: boolean
   parentEntryId?: string
   subcategoryId?: string
+  disabledNameTerms?: string[]
   keywords?: string[]
   fields: Record<string, LoreFieldValue>
 }
