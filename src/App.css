@@ -9563,7 +9563,9 @@ body.atlas-dragging * {
 
 .about-modal {
   width: min(720px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  height: min(720px, calc(100dvh - 40px));
+  max-height: calc(100dvh - 40px);
+  box-sizing: border-box;
   overflow: hidden;
 }
 
@@ -9576,6 +9578,7 @@ body.atlas-dragging * {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding-right: 4px;
   scrollbar-color: var(--border-soft) var(--panel-bg);
   scrollbar-width: thin;
@@ -9588,6 +9591,45 @@ body.atlas-dragging * {
 .about-modal .modal-footer {
   flex-shrink: 0;
 }
+
+.about-modal > .modal-message-header,
+.about-content > * { flex-shrink: 0; }
+
+.about-markdown {
+  margin-top: 10px;
+  padding: 14px;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  user-select: text;
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--border-soft) var(--panel-bg);
+  scrollbar-width: thin;
+}
+.about-markdown :is(h1, h2, h3, h4, h5, h6) { line-height: 1.3; margin: 18px 0 10px; font-weight: 600; }
+.about-markdown h1 { font-size: 20px; }
+.about-markdown h2 { font-size: 17px; }
+.about-markdown :is(h3, h4, h5, h6) { font-size: 14px; }
+.about-content .about-markdown p { margin: 0 0 10px; }
+.about-markdown :is(ul, ol) { margin: 0 0 12px; padding-left: 22px; }
+.about-markdown li { margin-bottom: 7px; }
+.about-markdown > :first-child { margin-top: 0; }
+.about-markdown > :last-child { margin-bottom: 0; }
+.about-markdown code { font: 12px/1.6 ui-monospace, Consolas, monospace; padding: 1px 4px; border-radius: 3px; background: var(--panel-bg-2); }
+.about-markdown pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.about-markdown pre code { display: block; padding: 10px; }
+.about-markdown blockquote { margin: 12px 0; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--text-muted); }
+.about-markdown table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 12px 0; }
+.about-markdown :is(th, td) { padding: 7px; border: 1px solid var(--border-soft); text-align: left; }
+.about-markdown hr { border: 0; border-top: 1px solid var(--border-soft); margin: 16px 0; }
+.about-markdown img { max-width: 100%; height: auto; }
 
 .draft-diff-modal {
   display: flex;

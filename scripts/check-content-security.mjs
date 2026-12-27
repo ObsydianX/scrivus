@@ -15,14 +15,14 @@ function load(file) {
   file=resolve(file)
   if(cache.has(file)) return cache.get(file).exports
   const module={exports:{}};cache.set(file,module)
-  const code=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText
+  const code=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}}).outputText
   const localRequire=id=>{
-    if(id.includes('localization')) return {t:key=>key}
+    if(id.includes('localization')) return {t:key=>key,richText:key=>key}
     if(id==='./storage') return {readSceneFile:async()=>''}
     if(id==='./constants') return {SCRIVUS_VERSION:'test',ATLAS_MAX_SIDE:8192,ATLAS_WARNING_MEGAPIXELS:50,DEFAULT_SCENE_METADATA:{},normalizeMindMap:x=>x,normalizeAtlas:x=>x}
     if(id==='@tauri-apps/plugin-fs') return {readFile:async()=>importBytes,writeFile:async()=>{},exists:async()=>false,mkdir:async()=>{}}
     if(id==='@tauri-apps/api/path') return {join:async(...parts)=>parts.join('/'),resolve:async(...parts)=>resolve(...parts),dirname:async value=>dirname(value)}
-    if(id.startsWith('.')) return load(resolve(dirname(file),id+'.ts'))
+    if(id.startsWith('.')) { const target=resolve(dirname(file),id);return load(existsSync(target+'.ts')?target+'.ts':target+'.tsx') }
     return require(id)
   }
   new Function('require','module','exports',code)(localRequire,module,module.exports)
@@ -34,6 +34,8 @@ const {loadSafeArchive}=load('src/archiveSafety.ts')
 const {loadReviewPackage}=load('src/reviewPackages.ts')
 const {loadWorldBundle}=load('src/worldBundles.ts')
 const {parseWordDocxProject}=load('src/wordImport.ts')
+// Fixtures change only when explicitly regenerated; tests use fresh in-memory data.
+function writeFixture(path, bytes) { if (!existsSync(path) || process.argv.includes('--update-fixtures')) writeFileSync(path, bytes) }
 const payload=readFileSync('scripts/fixtures/security/untrusted.html','utf8')
 function verify(html) {
   const root=document.createElement('div');root.innerHTML=html
@@ -47,11 +49,11 @@ verify(sanitizeHtml(payload)) // paste transform and final rendering boundary
 verify(parseSceneTabs(payload)[0].content) // existing/imported scene boundary
 const review=new JSZip();review.file('scrivus-review.json',JSON.stringify({kind:'scrivusreview',version:1,reviewId:'test'}));review.file('snapshot.json',JSON.stringify({reviewId:'test',scenes:[{sceneId:1,fileId:'scene-1',content:payload}]}))
 const reviewBytes=await review.generateAsync({type:'uint8array'})
-writeFileSync('scripts/fixtures/security/untrusted.scrivusreview',reviewBytes)
+writeFixture('scripts/fixtures/security/untrusted.scrivusreview',reviewBytes)
 verify((await loadReviewPackage(reviewBytes)).snapshot.scenes[0].content)
 const evil=new JSZip();evil.file('../../evil.txt','must not extract')
 const evilBytes=await evil.generateAsync({type:'uint8array'})
-writeFileSync('scripts/fixtures/security/traversal.zip',evilBytes)
+writeFixture('scripts/fixtures/security/traversal.zip',evilBytes)
 await assert.rejects(()=>loadSafeArchive(evilBytes),/Unsafe/)
 await assert.rejects(()=>loadWorldBundle(evilBytes),/Unsafe/)
 const oversized=new JSZip();oversized.file('large.txt','small');const oversizedBytes=await oversized.generateAsync({type:'uint8array'})
@@ -67,7 +69,7 @@ docx.file('word/document.xml', wordXml.replace('</w:body>', wordTargets.map((_, 
 const relationships = await docx.file('word/_rels/document.xml.rels').async('string')
 docx.file('word/_rels/document.xml.rels', relationships.replace('</Relationships>', wordTargets.map((target, i) => `<Relationship Id="unsafe${i}" Target="${target}" TargetMode="External"/>`).join('') + '</Relationships>'))
 importBytes=await docx.generateAsync({type:'uint8array'})
-writeFileSync('scripts/fixtures/security/untrusted.docx',importBytes)
+writeFixture('scripts/fixtures/security/untrusted.docx',importBytes)
 let id=10
 const imported=await parseWordDocxProject('fixture.docx',()=>id++,()=>`scene-${id++}`)
 const content=imported.sceneFiles.map(file=>file.content).join('')
@@ -94,7 +96,7 @@ world.file('scrivus-world.json',JSON.stringify({kind:'scrivusworld',version:1,co
 world.file('data/lorebook.json',JSON.stringify({categories:[{id:'c',name:'<script>label</script>',template:[{id:'portrait',type:'image'}],entries:[{id:'e',name:'<img onerror=evil>',fields:{portrait:{path:'https://example.org/tracker.png'}}}]}]}))
 world.file('data/atlas.json',JSON.stringify({maps:[{imagePath:'https://example.org/tracker.png',name:'<script>label</script>'}]}))
 const worldBytes=await world.generateAsync({type:'uint8array'})
-writeFileSync('scripts/fixtures/security/untrusted.scrivusworld',worldBytes)
+writeFixture('scripts/fixtures/security/untrusted.scrivusworld',worldBytes)
 const worldData=(await loadWorldBundle(worldBytes)).data
 assert.equal(worldData.loreBook.categories[0].entries[0].fields.portrait,'[Image not imported]')
 assert.equal(worldData.atlas.maps[0].imagePath,'')
@@ -136,7 +138,7 @@ for(const reviewId of ['../x','..\\x','a/b','C:x','x.','']) {
   const comments=new JSZip();comments.file('scrivus-comments.json',JSON.stringify({kind:'scrivuscomments',version:1,reviewId}));comments.file('comments.json','[]')
   await assert.rejects(()=>comments.generateAsync({type:'uint8array'}).then(loadReviewCommentsPackage),/Invalid review ID/)
 }
-writeFileSync('scripts/fixtures/security/unsafe-review-id.scrivusreview',await reviewBytesFor('../SCRIVUS-SECURITY-TEST-review-folder'))
+writeFixture('scripts/fixtures/security/unsafe-review-id.scrivusreview',await reviewBytesFor('../SCRIVUS-SECURITY-TEST-review-folder'))
 const validReview=await loadReviewPackage(await reviewBytesFor('valid_review-1'))
 const reviewTree=buildReviewTree(validReview.snapshot)
 const flatten=nodes=>nodes.flatMap(node=>[node,...(node.type==='folder'?flatten(node.children):[])])
@@ -196,3 +198,20 @@ assert.equal(isCoverImagePath('cover/cover-123.jpg'),true)
 assert.equal(isCoverImagePath('cover/../outside.png'),false)
 assert.equal(isCoverImagePath('https://example.org/cover.png'),false)
 console.log('PASS: cover preview accepts generated filenames and rejects external/traversal paths')
+
+const React=require('react')
+const {MarkdownContent}=load('src/components/MarkdownContent.tsx')
+const renderStatic=require('react-dom/server').renderToStaticMarkup
+const markdown=renderStatic(React.createElement(MarkdownContent,{text:'# Document\n\n## Section\n\nA **strong** word and `code`.\n\n- First\n- Second\n\n[Unsafe](javascript:alert(1))\n\n'+payload}))
+const markdownRoot=document.createElement('div');markdownRoot.innerHTML=markdown
+assert.ok(markdownRoot.querySelector('h1'));assert.ok(markdownRoot.querySelector('h2'));assert.ok(markdownRoot.querySelector('ul li'));assert.ok(markdownRoot.querySelector('strong'));assert.ok(markdownRoot.querySelector('code'))
+assert.equal(markdownRoot.querySelectorAll('script,[onerror],iframe').length,0)
+assert.ok(![...markdownRoot.querySelectorAll('a')].some(a=>a.getAttribute('href').startsWith('javascript:')))
+assert.ok(markdownRoot.textContent.includes('Image not imported'))
+const {AboutModal}=load('src/components/ConfirmModals.tsx')
+const aboutHtml=renderStatic(React.createElement(AboutModal,{open:true,version:'test',changelog:'# Release notes',projectFormatCompatibility:'## Compatibility',privacyNote:'**Privacy**',thirdPartyLicenses:'# Literal licenses\n<script>literal text</script>',onClose:()=>{},onOpenGithub:()=>{}}))
+const aboutRoot=document.createElement('div');aboutRoot.innerHTML=aboutHtml
+assert.equal(aboutRoot.querySelectorAll('.about-markdown').length,3)
+assert.equal(aboutRoot.querySelectorAll('.about-licenses > pre').length,1)
+assert.ok(aboutRoot.querySelector('.about-licenses > pre').textContent.includes('<script>literal text</script>'))
+console.log('PASS: sanitized Markdown headings/lists/emphasis/code, unsafe HTML/link/image removal, three rendered documents and literal licenses')

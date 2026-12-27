@@ -5142,17 +5142,15 @@ export default function App() {
       const result = await checkForScrivusUpdate(SCRIVUS_VERSION)
       setWelcomeUpdateStatus(result)
       if (result.status === 'available') {
-        showMessage(
-          t("messages.App.scrivus.is.available.you.are.currently.running", { value1: String(result.latestVersion), value2: String(result.currentVersion) }),
-          t("messages.App.update.available"),
-          'info',
-          {
-            label: t("messages.App.view.release"),
-            onClick: () => {
-              void requestExternalLink(result.releaseUrl)
-            },
-          },
-        )
+        setAppMessage({
+          title: t("messages.App.update.available"),
+          body: t("messages.App.scrivus.is.available.you.are.currently.running", { value1: String(result.latestVersion), value2: String(result.currentVersion) }),
+          kind: 'info',
+          links: [
+            { label: 'View release on GitHub', url: result.releaseUrl },
+            { label: 'scrivus.dev', url: 'https://scrivus.dev/' },
+          ],
+        })
         return
       }
 

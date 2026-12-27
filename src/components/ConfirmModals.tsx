@@ -5,6 +5,7 @@ import { collectDocs } from '../tree'
 import type { ProjectBackup } from '../backups'
 import type { LoreCategory, LoreEntry, TreeNode } from '../types'
 import { formatLoreEntryName } from '../loreEntryNames'
+import { MarkdownContent } from './MarkdownContent'
 
 
 export type AppMessage = {
@@ -13,6 +14,7 @@ export type AppMessage = {
   kind: 'info' | 'warning' | 'error'
   wide?: boolean
   details?: string
+  links?: { label: string; url: string }[]
   action?: { label: string; onClick: () => void; primary?: boolean }
 }
 
@@ -142,6 +144,7 @@ export function AppMessageModal({
           <p className="modal-title">{message.title}</p>
         </div>
         <p className="modal-danger-text app-message-body">{message.body}</p>
+        {message.links && <div className="about-external-links">{message.links.map(link => <a key={link.url} href={link.url}>{link.label}</a>)}</div>}
         {message.details && <details key={message.body + message.details} className="message-details"><summary>Show details</summary><pre>{message.details}</pre></details>}
         <div className="modal-footer">
           {message.action && (
@@ -229,15 +232,15 @@ export function AboutModal({
           </div>
           <details className="about-licenses">
             <summary>{t("dialogs.confirm.release.notes")}</summary>
-            <pre>{changelog}</pre>
+            <MarkdownContent text={changelog} />
           </details>
           <details className="about-licenses">
             <summary>{t("dialogs.confirm.project.compatibility")}</summary>
-            <pre>{projectFormatCompatibility}</pre>
+            <MarkdownContent text={projectFormatCompatibility} />
           </details>
           <details className="about-licenses">
             <summary>{t("dialogs.confirm.privacy")}</summary>
-            <pre>{privacyNote}</pre>
+            <MarkdownContent text={privacyNote} />
           </details>
           <details className="about-licenses">
             <summary>{t("dialogs.confirm.third.party.licenses")}</summary>

@@ -8,10 +8,16 @@ Your projects are stored on your computer in the project folders you choose. Scr
 
 ## Update Checks
 
-When you use Help > Check for Updates, Scrivus contacts GitHub Releases to ask for the latest published Scrivus version. This request does not include your project contents or writing data.
+On the welcome screen and when you use Help > Check for Updates, Scrivus contacts GitHub Releases to ask for the latest published Scrivus version. This request does not include your project contents or writing data. These checks contact GitHub, not scrivus.dev.
 
 GitHub may receive normal request metadata such as your IP address, user agent, time of request, and network details. GitHub handles that data under GitHub's own privacy practices.
 
 ## Backups
 
 Scrivus backups are created locally in the app data folder on your computer. Scrivus does not upload backups.
+
+## Website and External Links
+
+Scrivus includes links to [scrivus.dev](https://scrivus.dev/) and the [GitHub project](https://github.com/ObsydianX/scrivus). Opening these links requires confirmation and uses your default web browser. Mail links also require confirmation and use your mail application.
+
+Opening a website connects your browser to that site. The site and its hosting providers may receive normal request information, such as your IP address, browser details, and the page you requested. Their own privacy practices apply. Scrivus does not send your manuscript, project files, or writing data when you open these links.
