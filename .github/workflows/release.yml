@@ -55,6 +55,10 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Prepare changelog release notes
+        id: release_notes
+        run: node scripts/release-notes.mjs
+
       - name: Pre-fetch Rust dependencies
         shell: bash
         env:
@@ -76,6 +80,7 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: Scrivus v__VERSION__
+          releaseBody: ${{ steps.release_notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
