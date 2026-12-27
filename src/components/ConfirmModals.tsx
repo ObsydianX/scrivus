@@ -6,12 +6,14 @@ import type { ProjectBackup } from '../backups'
 import type { LoreCategory, LoreEntry, TreeNode } from '../types'
 import { formatLoreEntryName } from '../loreEntryNames'
 
+
 export type AppMessage = {
   title: string
   body: string
   kind: 'info' | 'warning' | 'error'
   wide?: boolean
-  action?: { label: string; onClick: () => void }
+  details?: string
+  action?: { label: string; onClick: () => void; primary?: boolean }
 }
 
 type ConfirmDeleteTarget = {
@@ -140,9 +142,10 @@ export function AppMessageModal({
           <p className="modal-title">{message.title}</p>
         </div>
         <p className="modal-danger-text app-message-body">{message.body}</p>
+        {message.details && <details key={message.body + message.details} className="message-details"><summary>Show details</summary><pre>{message.details}</pre></details>}
         <div className="modal-footer">
           {message.action && (
-            <button className="welcome-btn" onClick={() => { message.action?.onClick(); onClose() }}>
+            <button className={`welcome-btn${message.action.primary ? ' modal-btn-primary' : ''}`} onClick={() => { message.action?.onClick(); onClose() }}>
               {message.action.label}
             </button>
           )}
@@ -195,6 +198,7 @@ export function AboutModal({
   thirdPartyLicenses,
   onClose,
   onOpenGithub,
+  onOpenWebsite,
 }: {
   open: boolean
   version: string
@@ -204,9 +208,11 @@ export function AboutModal({
   thirdPartyLicenses: string
   onClose: () => void
   onOpenGithub: () => void
+  onOpenWebsite?: () => void
 }) {
   if (!open) return null
   return (
+    <>
     <ModalOverlay layer="confirmation" className="modal-overlay">
       <div className="modal-box about-modal">
         <div className="modal-message-header">
@@ -217,7 +223,10 @@ export function AboutModal({
           <p>{richText("dialogs.confirm.scrivus", { part1: (version) })}</p>
           <p>{t("dialogs.confirm.made.by.obsydianx")}</p>
           <p className="about-muted">{t("dialogs.confirm.application.license.mit")}</p>
-          <button className="about-link" onClick={onOpenGithub}>{t("dialogs.confirm.github.page")}</button>
+          <div className="about-external-links">
+            <button className="about-link" onClick={onOpenGithub}>{t("dialogs.confirm.github.page")}</button>
+            {onOpenWebsite && <button className="about-link" onClick={onOpenWebsite}>scrivus.dev</button>}
+          </div>
           <details className="about-licenses">
             <summary>{t("dialogs.confirm.release.notes")}</summary>
             <pre>{changelog}</pre>
@@ -240,6 +249,7 @@ export function AboutModal({
         </div>
       </div>
     </ModalOverlay>
+    </>
   )
 }
 

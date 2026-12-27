@@ -4,48 +4,36 @@ All notable Scrivus changes are tracked here.
 
 ## 0.3.6
 
-- Developer: Added an opt-in symbol test language covering every catalog key and plural form to reveal untranslated UI text. Inline variables, expression examples, rich elements, user content, and saved language settings are preserved; normal launches remain English.
-
-- Changed: Matched Lore's category and entry-browser header buttons to Write and Revise, with borderless styling, consistent hover colors, and collapse controls at the right edge of each header.
-- Developer: Added isolated regression checks for Lore panel collapse and reclaimed entry space, Outline column combinations, Canvas/Atlas property cards, navigation/shared controls, and the remaining dialog states and actions.
-
-- Changed: Completed app-owned UI text extraction for the remaining workspaces, status/progress messages, native-picker labels, generated feedback, and error messages. English remains the default; user content, stored identifiers, and document conventions retain their existing values.
-- Developer: Added source-wide localization/placeholder coverage guards and workspace regression comparisons. Centralized UI number/date formatting, added plural-category fallback support, and removed unused catalog entries.
-
-- Changed: Localized navigation menus, welcome/update-indicator text, workspace switching and float/dock hints, command-palette controls/details, quick-theme labels, and shared view/minimap/image controls. Workspace names share one label mapping; IDs, shortcuts, and actions are unchanged. English remains the default.
-
-- Changed: Localized Draft Comparison, Word Cloud, Lore Presence, and Atlas import/replace/delete dialog text, tooltips, accessibility labels, and plural summaries in the English catalog. English remains the default; user-authored text and stored identifiers are preserved.
-
-- Changed: Finished fixed dialog/context-menu styling cleanup: menu separators and destructive states, preview indentation, Lore popup readiness, and Save-button presentation are CSS-owned. Expanded English localization to dialog components and shared tab, Binder, spellcheck, and editor menus, including local option/accessibility labels.
-- Developer: Added baseline comparisons for Project/Lore dialogs and shared context menus, including preview, disabled, and hover states; expanded catalog interpolation checks.
-
-- Developer: Added an English localization catalog and typed message-key helper with named placeholders, English plural forms, and safe React rich-text interpolation. Initial coverage includes bulk trash/rename, manuscript deletion, review-package creation, and Lore field deletion dialogs.
-- Changed: Moved the scoped dialogs' fixed widths and emphasis colors into App.css. Bulk rename now uses the singular “item” when one item is selected.
-
-- Changed: Moved Lore navigation indentation, scene-tab wrapper layout, delete-comment button color, and Atlas delete-map dialog width/emphasis into App.css while retaining their existing values.
-
-- Changed: Canvas selection properties and Atlas place cards use a shared property-panel frame for grid structure, scrolling, and card presentation, preserving workspace-specific placement, dimensions, and controls.
-
-- Changed: Centralized Outline column widths, minimum table width, and tree indentation in App.css. Outline header controls now use the shared toolbar frame and tools layer.
-
-- Changed: Shared Binder, Inspector, and revision-comments header-action structure. Centralized collapsed orientation, tree/checklist spacing, and drag-state presentation in App.css.
-
-- Changed: Lore category navigation and the entry browser now use shared semantic panel frames and collapse independently to give the entry more room. Pinned entry names truncate to one line with an ellipsis; hovering shows the full name.
-
+- New Feature: Added a custom theme builder in Preferences > Themes. Create a theme or duplicate a built-in theme, edit colors with sliders and hex values, and preview Write, Revise, Canvas, Atlas, and Word Cloud before saving.
+- New Feature: Added local custom theme management, including importing and exporting themes, linked colors that follow their base colors, individual color resets, and readability feedback in the builder.
+- New Feature: Added automatic Lore keyword tags generated from name parts, adjacent name combinations, prefixes, and suffixes. Generational suffixes such as Jr. and III attach only to the full name. Toggle individual tags to control editor links and scene mentions; choices persist when saving and reopening an entry.
+- Changed: Replaced the Lore keyword input with a single tag-style field containing automatic names, custom keywords, and an Add a keyword input. Enter or comma adds a custom keyword, duplicate keywords are ignored regardless of case, and Backspace in an empty input removes the last custom keyword. Disabled name tags use a broken-link icon and strikethrough; the field and chip controls support keyboard focus.
+- Changed: Lore links and mention counts now share automatic name matching. Matching remains case-insensitive and treats comma-space and space separators equivalently, so names such as “Adam Carrington, the Bold” match the generated title variant. Existing longest-match handling and the Ctrl-click chooser for ambiguous links are preserved.
+- Changed: Pinned the category name and icon selector above the Category editor's scrolling template. Moved Add element to the left side of the fixed Cancel/Save footer so the controls remain accessible in large templates.
+- Changed: Menu headings now switch their open menu on hover after a menu is opened. Added minimum button sizes to keep the File bar controls from shrinking or wrapping.
+- Changed: Removed the quick theme selector button from the header in favor of Preferences > Themes. Moved Focus before Jump To and removed its empty slot outside Write.
+- Changed: Removed drop shadows from dialogs, menus, tooltips, floating panels, and workspace controls for consistent presentation in dark themes. Uniform dialog backdrop dimming, borders, focus indicators, and selection highlights remain.
 - Changed: Updated the Scrivus logo across the app, desktop icons, installer, and website.
-- Changed: Consolidated duplicate dark-theme colors without changing the appearance of any of the 20 themes. Documented the shared teal completion-status fallback.
 - Changed: Added shared panel and toolbar frames with centralized workspace layout rules. Opening or closing side panels no longer shifts or rewraps manuscript text; window resizing remains responsive.
 - Changed: Search and Find and Replace now temporarily use the right-hand Inspector slot. Closing them restores the previous panel state. Search uses the same slot in Revise, temporarily replacing comments.
-- Developer: Added a development-only layer inspector (Ctrl+Alt+Shift+L) and layout regression checks with screenshot capture.
-- Changed: Centralized overlay stacking in App.css and added a shared overlay host for dialogs, context menus, and hints. Popups follow their owning dialog's layer, and workspace containers no longer clip global overlays.
-- Developer: Extended layer inspection to menus, dialogs, and hints; added overlay regression checks and documented remaining inline-style cleanup candidates.
-- Changed: Shared Canvas and Atlas view-control docks and property fields, plus workspace content-header frames. Preserved each workspace's zoom, reset, fit, and editing behavior while consolidating their styling in App.css.
+- Changed: Lore category navigation and the entry browser now collapse independently to give entries more room. Their header actions match Write and Revise, with consistent hover styling and collapse controls at the right edge. Pinned entry names truncate to one line; hovering shows the full name.
+- Changed: Shared Binder, Inspector, and revision-comments header actions, plus workspace header frames, Canvas/Atlas view controls and property panels, and Atlas's Places sidebar. Centralized Outline column dimensions, Lore indentation, and fixed dialog/context-menu styling while preserving their workspace-specific behavior.
+- Changed: Centralized overlay stacking so popups follow their owning dialog's layer and workspace containers no longer clip global dialogs, menus, or hints.
+- Changed: Extracted existing app-owned UI text into an English localization catalog across navigation, workspaces, dialogs, context menus, progress messages, native-picker labels, and accessibility labels. English remains the default; user content and stored identifiers retain their existing values.
+- Changed: Consolidated duplicate dark-theme colors without changing the appearance of the built-in themes.
 - Fixes: Soft Paper, Soft Sage, Soft Peach, and Soft Lilac now apply before first paint instead of briefly starting in the default dark theme.
-- Developer: Added startup-theme checks and an isolated 100-case theme/scaling matrix for shared panel geometry and existing root theme variables.
-- Changed: Moved fixed confirmation, message, recovery, backup, and Compile dialog styling into App.css. Message and selection states now use CSS variants; preview typography and hierarchy indentation remain runtime inputs.
-- Developer: Added inline-style policy checks and baseline comparisons for 19 dialog states across dark, Soft Paper, and high-contrast dark themes.
-- Fixes: Assigned the stats bar and read-only edge glow to the workspace surface layer. Layer inspection now includes workspace canvases, minimaps, property cards, and Lore navigation; disabling all layers leaves only the inspector visible.
-- Changed: Atlas's Places sidebar now uses the shared panel frame, preserving its appearance, collapse behavior, and map-specific controls.
+- Fixes: Assigned the stats bar and read-only edge glow to the workspace surface layer so they follow workspace layer visibility correctly.
+- Fixes: Suppressed additional browser-only shortcuts, including Ctrl+Shift+P, so they do not open browser commands inside the desktop app. Scrivus shortcuts remain available.
+- Changed: Added scrivus.dev beside the GitHub link in About. External HTTP, HTTPS, and mail links now always show a confirmation before opening another application. Prose links use theme colors; plain clicks edit text and Ctrl-click (Cmd-click on Mac) opens the confirmation.
+- Changed: Treat pasted, imported, and stored rich text as untrusted. Shared HTML sanitization removes scripts, unsafe link targets, event handlers, embedded active content, and resource-loading styles. Remote images become an Image not imported note; embedded raster images are retained, including supported DOCX images.
+- Changed: Restricted native URL-opening permissions, filesystem scopes, application navigation, and link-created windows. Project folders may need a one-time access renewal after the security update; the dialog explains the request and validates the selected folder before granting recursive file and image access.
+- Changed: Added archive path, entry-count, and compressed/expanded-size validation for World, review, comments, and DOCX imports. Unsafe or damaged packages now show plain-language errors with technical details behind Show details. Size messages use MB and GB.
+- Changed: World package Atlas maps now use the same image checks as direct imports: a maximum of 8,192 pixels per side and a warning above 50 megapixels. Dimensions are read from the actual image assets before project writes; archive size limits remain in place.
+- Fixes: Rejected unsafe review identifiers before creating review-session folders. Review binder folders now receive IDs above the imported scene IDs, and duplicate or invalid scene IDs are rejected.
+- Fixes: Replaced passive wheel handlers in Canvas and Lore's image and hierarchy viewers so zooming no longer produces preventDefault console warnings while preserving ordinary hierarchy scrolling.
+- Developer: Tightened production and development Content Security Policy, added malicious-content and archive fixtures, and updated dependencies to resolve the lockfile's reported security advisories. Development uses full-page reload instead of the inline React Fast Refresh preamble.
+- Developer: Added a development-only layer inspector (Ctrl+Alt+Shift+L), shared styling policies, and regression checks for workspace layouts, overlays, dialogs, navigation, startup themes, theme scaling, custom themes, and Lore matching.
+- Developer: Added typed localization helpers, plural and number/date formatting support, coverage guards, and an opt-in symbol test language to reveal untranslated UI text. Normal launches remain English.
 
 ## 0.3.5
 

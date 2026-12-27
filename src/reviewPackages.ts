@@ -1,3 +1,6 @@
+import { validateReviewId, validateReviewSnapshot } from './reviewSafety'
+import { loadSafeArchive } from './archiveSafety'
+import { sanitizeHtml } from './sanitizeHtml'
 import { t } from './localization'
 import JSZip from 'jszip'
 import { SCRIVUS_VERSION } from './constants'
@@ -117,7 +120,7 @@ export async function createReviewPackage(snapshot: ReviewSnapshot) {
 }
 
 export async function loadReviewPackage(bytes: Uint8Array): Promise<ReviewPackage> {
-  const zip = await JSZip.loadAsync(bytes)
+  const zip = await loadSafeArchive(bytes)
   const manifestFile = zip.file(REVIEW_MANIFEST_PATH)
   const snapshotFile = zip.file(SNAPSHOT_PATH)
   if (!manifestFile || !snapshotFile) throw new Error(t("messages.reviewPackages.this.is.not.a.scrivus.review.package"))
@@ -125,10 +128,13 @@ export async function loadReviewPackage(bytes: Uint8Array): Promise<ReviewPackag
   if (manifest.kind !== 'scrivusreview' || manifest.version !== 1) {
     throw new Error(t("messages.reviewPackages.unsupported.scrivus.review.package.format"))
   }
+  validateReviewId(manifest.reviewId)
   const snapshot = JSON.parse(await snapshotFile.async('string')) as ReviewSnapshot
+  validateReviewSnapshot(snapshot)
   if (snapshot.reviewId !== manifest.reviewId) {
     throw new Error(t("messages.reviewPackages.review.package.metadata.does.not.match.its.snapshot"))
   }
+  snapshot.scenes = snapshot.scenes.map(scene => ({ ...scene, content: sanitizeHtml(scene.content) }))
   return { manifest, snapshot }
 }
 
@@ -158,7 +164,7 @@ export async function createReviewCommentsPackage(snapshot: ReviewSnapshot, comm
 }
 
 export async function loadReviewCommentsPackage(bytes: Uint8Array): Promise<ReviewCommentsPackage> {
-  const zip = await JSZip.loadAsync(bytes)
+  const zip = await loadSafeArchive(bytes)
   const manifestFile = zip.file(COMMENTS_MANIFEST_PATH)
   const commentsFile = zip.file(COMMENTS_PATH)
   if (!manifestFile || !commentsFile) throw new Error(t("messages.reviewPackages.this.is.not.a.scrivus.comments.package"))
@@ -166,6 +172,8 @@ export async function loadReviewCommentsPackage(bytes: Uint8Array): Promise<Revi
   if (manifest.kind !== 'scrivuscomments' || manifest.version !== 1) {
     throw new Error(t("messages.reviewPackages.unsupported.scrivus.comments.package.format"))
   }
+  validateReviewId(manifest.reviewId)
   const comments = JSON.parse(await commentsFile.async('string')) as RevisionComment[]
+  for (const comment of Array.isArray(comments) ? comments : []) { if (comment.reviewId !== undefined) validateReviewId(comment.reviewId) }
   return { manifest, comments: Array.isArray(comments) ? comments : [] }
 }

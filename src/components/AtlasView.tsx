@@ -1,3 +1,4 @@
+import { isProjectImagePath } from '../imagePaths'
 import { t, richText, formatNumber } from '../localization'
 import { WorkspaceHeader, WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay, ModalOverlay } from './Overlay'
@@ -178,7 +179,7 @@ export function AtlasView({
   const sceneMentions = selectedMarkerLoreLink ? backlinks[selectedMarkerLoreLink.entry.id] ?? [] : []
   useEffect(() => {
     let cancelled = false
-    if (!projectPath || !activeMap) {
+    if (!projectPath || !activeMap || !isProjectImagePath(activeMap.imagePath)) {
       setImageSrc(null)
       return
     }
@@ -739,6 +740,7 @@ export function AtlasView({
 
 
 
+        {activeMap && !isProjectImagePath(activeMap.imagePath) && <small className="about-muted">Image not imported</small>}
         {activeMap && imageSrc && (
           <div className="atlas-map-layer" data-gradient-exclude="" style={{ transform: mapTransform, width: activeMap.imageWidth, height: activeMap.imageHeight }}>
             <img className={activeMap.imageSampling === 'point' ? 'atlas-map-image atlas-map-image-point' : 'atlas-map-image'} src={imageSrc} alt={activeMap.name} draggable={false} />

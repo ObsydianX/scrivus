@@ -1,3 +1,4 @@
+import { assertSafeRelativePath } from './archiveSafety'
 import { t } from './localization'
 import { getLoreImageCleanupPaths } from './loreImages'
 import { invalidateCompileScene } from './compileCache'
@@ -180,6 +181,7 @@ export function getSceneWriteRevision() {
 }
 
 export async function writeSceneFile(projectPath: string, fileId: string, content: string) {
+  assertSafeRelativePath(fileId)
   sceneWriteRevision++
   try {
     invalidateCompileScene(projectPath, fileId)
@@ -197,6 +199,7 @@ export async function writeSceneFile(projectPath: string, fileId: string, conten
 type ReadOptions = { strict?: boolean }
 
 export async function readSceneFile(projectPath: string, fileId: string, options: ReadOptions = {}): Promise<string> {
+  assertSafeRelativePath(fileId)
   try {
     const filePath = await join(projectPath, 'scenes', `${fileId}.md`)
     const fileExists = await exists(filePath)
@@ -391,6 +394,7 @@ export async function copyAtlasImage(projectPath: string, sourcePath: string, ma
 
 export async function deleteAtlasImage(projectPath: string, imagePath: string) {
   try {
+    assertSafeRelativePath(imagePath)
     if (!imagePath.startsWith('atlas/images/')) return
     const filePath = await join(projectPath, imagePath)
     const fileExists = await exists(filePath)
@@ -416,6 +420,7 @@ export async function copyCoverImage(projectPath: string, sourcePath: string): P
 
 export async function deleteCoverImage(projectPath: string, imagePath: string) {
   try {
+    assertSafeRelativePath(imagePath)
     if (!imagePath.startsWith('cover/')) return
     const filePath = await join(projectPath, imagePath)
     const fileExists = await exists(filePath)
@@ -458,6 +463,7 @@ export async function deleteLoreEntryImages(projectPath: string, entries: LoreEn
   const paths = getLoreImageCleanupPaths(entries, remaining, files.filter(file => file.isFile).map(file => file.name))
   const failures: string[] = []
   for (const path of paths) {
+    assertSafeRelativePath(path)
     try {
       const absolute = await join(projectPath, path)
       if (await exists(absolute)) await remove(absolute)

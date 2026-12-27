@@ -1,3 +1,4 @@
+import { sanitizeHtml } from '../sanitizeHtml'
 import { t, richText } from '../localization'
 import { PopupOverlay, ModalOverlay } from './Overlay'
 import { useState, type ReactNode, type RefObject } from 'react'
@@ -206,7 +207,7 @@ function EditorSplitView({
             <div
               id="editor-split-body"
               style={{ fontSize: `calc(var(--editor-body-size, 12pt) * ${zoomScale})` }}
-              dangerouslySetInnerHTML={{ __html: renderRevisionAnnotatedHtml(splitTab.content, activeComments) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(renderRevisionAnnotatedHtml(splitTab.content, activeComments)) }}
               onMouseMove={e => {
                 const target = e.target as HTMLElement
                 const mark = target.closest('[data-comment-id]') as HTMLElement | null

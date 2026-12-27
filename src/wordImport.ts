@@ -1,6 +1,7 @@
+import { loadSafeArchive } from './archiveSafety'
 import { t } from './localization'
 import { readFile } from '@tauri-apps/plugin-fs'
-import JSZip from 'jszip'
+
 import { DEFAULT_SCENE_METADATA } from './constants'
 import { serializeSceneTabs } from './sceneTabs'
 import type { DocNode, FolderNode, TreeNode } from './types'
@@ -120,7 +121,7 @@ function getParagraphListInfo(paragraph: Element, numbering: NumberingInfo): Par
   }
 }
 
-function parseParagraph(paragraph: Element, numbering: NumberingInfo): ParsedParagraph {
+function parseParagraph(paragraph: Element, numbering: NumberingInfo, images: Map<string, string>): ParsedParagraph {
   let html = ''
   let text = ''
 
@@ -131,6 +132,14 @@ function parseParagraph(paragraph: Element, numbering: NumberingInfo): ParsedPar
         const value = child.textContent ?? ''
         html += wrapInline(value, runProperties)
         text += value
+      } else if (child.localName === 'drawing' || child.localName === 'pict') {
+        const blips = descendantsByName(child, 'blip')
+        if (!blips.length) html += '[Image not imported]'
+        for (const blip of blips) {
+          const id = blip.getAttribute('r:embed') ?? ''
+          const src = images.get(id)
+          html += src ? `<img src="${src}" alt="Imported image">` : '[Image not imported]'
+        }
       } else if (child.localName === 'tab') {
         html += ' '
         text += ' '
@@ -174,11 +183,25 @@ export async function parseWordDocxProject(
   createFileId: () => string,
 ): Promise<ImportedManuscriptProject> {
   const bytes = await readFile(docxPath)
-  const zip = await JSZip.loadAsync(bytes)
+  const zip = await loadSafeArchive(bytes)
   const documentXml = await zip.file('word/document.xml')?.async('string')
   if (!documentXml) throw new Error(t("messages.wordImport.the.selected.word.document.is.missing.document.xml"))
   const numberingXml = await zip.file('word/numbering.xml')?.async('string') ?? null
   const numbering = parseNumberingXml(numberingXml)
+  const images = new Map<string, string>()
+  const relsXml = await zip.file('word/_rels/document.xml.rels')?.async('string')
+  if (relsXml) {
+    const rels = new DOMParser().parseFromString(relsXml, 'application/xml')
+    for (const relation of descendantsByName(rels, 'Relationship')) {
+      const target = relation.getAttribute('Target') ?? ''
+      if (relation.getAttribute('TargetMode') === 'External' || !/^media\/[\w .-]+\.(png|jpe?g|gif|webp|bmp)$/i.test(target)) continue
+      const file = zip.file(`word/${target}`)
+      if (file) {
+        const extension = target.split('.').pop()!.toLowerCase().replace('jpg', 'jpeg')
+        images.set(relation.getAttribute('Id') ?? '', `data:image/${extension};base64,${await file.async('base64')}`)
+      }
+    }
+  }
   const doc = new DOMParser().parseFromString(documentXml, 'application/xml')
 
   const manuscript: FolderNode = { id: 1, type: 'folder', label: 'Manuscript', open: true, children: [] }
@@ -301,7 +324,7 @@ export async function parseWordDocxProject(
   }
 
   for (const paragraphElement of descendantsByName(doc, 'p')) {
-    const paragraph = parseParagraph(paragraphElement, numbering)
+    const paragraph = parseParagraph(paragraphElement, numbering, images)
     const kind = headingKind(paragraph.text)
     if (kind === 'act') {
       startAct(paragraph.text)

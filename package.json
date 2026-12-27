@@ -44,7 +44,8 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "generate:theme-map": "node scripts/generate-theme-map.cjs",
-    "check:custom-themes": "node scripts/check-custom-theme-startup.cjs && node scripts/check-custom-themes.mjs && node scripts/check-theme-preview.mjs && node scripts/check-theme-builder-ui.mjs && node scripts/check-custom-theme-floating.mjs && node scripts/check-theme-management.mjs"
+    "check:custom-themes": "node scripts/check-custom-theme-startup.cjs && node scripts/check-custom-themes.mjs && node scripts/check-theme-preview.mjs && node scripts/check-theme-builder-ui.mjs && node scripts/check-custom-theme-floating.mjs && node scripts/check-theme-management.mjs",
+    "check:security": "node scripts/check-content-security.mjs && node scripts/check-external-links.mjs && node scripts/check-dev-csp.mjs"
   },
   "dependencies": {
     "@tabler/icons-webfont": "^3.44.0",
@@ -57,6 +58,7 @@
     "@tiptap/react": "^3.32.1",
     "@tiptap/starter-kit": "^3.32.1",
     "docx": "^9.7.1",
+    "dompurify": "^3.5.2",
     "jszip": "^3.10.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -67,6 +69,7 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
+    "jsdom": "^31.3.0",
     "rollup-plugin-license": "^3.7.1",
     "typescript": "~5.8.3",
     "vite": "^7.0.4"

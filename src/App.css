@@ -13140,3 +13140,19 @@ button.lore-image-missing {
 .lore-keyword-field:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
 .lore-keyword-field input, .lore-keyword-field input:focus, .lore-keyword-field input:focus-visible { border:0; outline:none; box-shadow:none; }
 .lore-keyword-wrap { margin-bottom:16px; }
+
+.about-external-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+.external-link-url { padding:12px; background:var(--panel-bg-2); border:1px solid var(--border-soft); border-radius:6px; font:13px/1.6 ui-monospace,Consolas,monospace; color:var(--text-muted); overflow-wrap:anywhere; min-width:0; }
+.external-link-url strong { color:var(--text-main); font-weight:700; }
+.external-link-dialog { width:520px; }
+.external-link-trust { display:flex; align-items:center; gap:8px; font-size:13px; }
+.trusted-site { display:flex; align-items:center; justify-content:space-between; gap:12px; overflow-wrap:anywhere; }
+#app a, .app-overlay-host a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+#app a:visited, .app-overlay-host a:visited { color:var(--accent); }
+#app a:hover, .app-overlay-host a:hover { color:var(--text-main); }
+#app a:focus-visible, .app-overlay-host a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ProseMirror img { max-width:100%; height:auto; }
+.message-details { font-size:12px; color:var(--text-muted); }
+.message-details summary { cursor:pointer; }
+.message-details pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:180px; overflow-y:auto; }

@@ -20,10 +20,11 @@ const tablerWoff2Only = {
 }
 
 // https://vite.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig(async ({ command }) => ({
   plugins: [
     tablerWoff2Only,
-    react(),
+    // Fast Refresh injects an inline preamble; use external-only modules in dev.
+    ...(command === "build" ? react() : []),
     license({
       thirdParty: {
         output: {
@@ -37,6 +38,7 @@ export default defineConfig(async () => ({
   //
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
+  esbuild: { jsx: "automatic" },
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,

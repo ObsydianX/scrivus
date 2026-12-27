@@ -1,3 +1,11 @@
+import { imageDimensions, checkAtlasDimensions } from './atlasImageChecks'
+import { buildReviewTree } from './reviewTree'
+import { reviewSessionPath } from './reviewSafety'
+import { packageFailure } from './packageErrors'
+import { assertSafeRelativePath } from './archiveSafety'
+import { EmbeddedImageNode } from './tiptapExtensions'
+import { sanitizeHtml } from './sanitizeHtml'
+import { requestExternalLink } from './externalLinks'
 import { applyTheme, themes as customThemes } from './customThemes'
 import { t, richText, formatNumber, formatTime, formatDate } from './localization'
 import { workspaceLabel } from './navigationLabels'
@@ -17,11 +25,11 @@ import { TextSelection } from '@tiptap/pm/state'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { exists, mkdir, readFile, readTextFile, writeFile, writeTextFile } from '@tauri-apps/plugin-fs'
 import { appDataDir, join } from '@tauri-apps/api/path'
-import { isTauri } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { exit } from '@tauri-apps/plugin-process'
 import { Packer, Document, Paragraph, HeadingLevel, AlignmentType, Header, PageBreak, PageNumber, TextRun } from 'docx'
-import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener'
+
 import changelog from '../CHANGELOG.md?raw'
 import projectFormatCompatibility from '../PROJECT_FORMAT.md?raw'
 import privacyNote from '../PRIVACY.md?raw'
@@ -94,7 +102,7 @@ import { backupAccessTarget, folderContains } from './folderAccess'
 import {
   COMPILE_STYLE_PRESETS,
   ATLAS_MAX_SIDE,
-  ATLAS_WARNING_MEGAPIXELS,
+
   DEFAULT_ATLAS,
   DEFAULT_MIND_MAP,
   DEFAULT_PROJECT_SETTINGS,
@@ -186,7 +194,7 @@ import {
   loadReviewPackage,
   type ReviewPackage,
 } from './reviewPackages'
-import type { ReviewSnapshot } from './storage'
+
 import {
   emptyTrashFolder,
   loadTrashItems,
@@ -601,7 +609,12 @@ export default function App() {
     try {
       const raw = localStorage.getItem('scrivus-settings');
       if (!raw) return { ...DEFAULT_SETTINGS };
-      const parsed = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      const stored = JSON.parse(raw);
+      if (Object.prototype.hasOwnProperty.call(stored, 'trustedExternalDomains')) {
+        delete stored.trustedExternalDomains;
+        localStorage.setItem('scrivus-settings', JSON.stringify(stored));
+      }
+      const parsed = { ...DEFAULT_SETTINGS, ...stored };
       return {
         ...parsed,
         theme: normalizeTheme(parsed.theme),
@@ -716,9 +729,10 @@ export default function App() {
   // ── TipTap editor configuration ──
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ underline: false }),
+      StarterKit.configure({ underline: false, link: { openOnClick: false, HTMLAttributes: { title: 'Ctrl+click (Cmd+click on Mac) to open link' } } }),
       Placeholder.configure({ placeholder: t('editor.beginWriting') }),
       UnderlineMark,
+      EmbeddedImageNode,
       PageBreakNode,
       FnrHighlight,
       ProjectExpressionExtension.configure({
@@ -737,6 +751,7 @@ export default function App() {
     content: '',
     immediatelyRender: false,
     editorProps: {
+      transformPastedHTML: sanitizeHtml,
       attributes: {
         spellcheck: 'false',
       },
@@ -1753,7 +1768,7 @@ export default function App() {
 
       const content = tabs[safeIndex]?.content ?? ''
       bodyHtmlRef.current = content
-      editor?.commands.setContent(content, { emitUpdate: false })
+      editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
       const text = htmlFragmentText(content)
       setWordCount(sceneWordCountsRef.current[node.file])
       setCharCount(text.length)
@@ -2090,7 +2105,7 @@ export default function App() {
     }
     const content = updatedTabs[index]?.content ?? ''
     bodyHtmlRef.current = content
-    editor?.commands.setContent(content, { emitUpdate: false })
+    editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
     const text = htmlFragmentText(content)
     setWordCount(countLatestRevisionWords(updatedTabs))
     setCharCount(text.length)
@@ -2160,7 +2175,7 @@ export default function App() {
       sceneActiveTabRef.current[activeIdRef.current] = newIndex
     }
     bodyHtmlRef.current = newTab.content
-    editor?.commands.setContent(newTab.content, { emitUpdate: false })
+    editor?.commands.setContent(sanitizeHtml(newTab.content), { emitUpdate: false })
     const text = htmlFragmentText(newTab.content)
     setWordCount(countLatestRevisionWords(newTabs))
     setCharCount(text.length)
@@ -2228,7 +2243,7 @@ export default function App() {
     }
     const content = newTabs[newIndex]?.content ?? ''
     bodyHtmlRef.current = content
-    editor?.commands.setContent(content, { emitUpdate: false })
+    editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
     if (activeIdRef.current !== null && projectRef.current) {
       const node = findNode(treeRef.current, activeIdRef.current)
       if (node && node.type === 'doc') {
@@ -2525,7 +2540,7 @@ export default function App() {
         setSceneTabs(editorTabs)
         if (activeTabIndexRef.current === safeIndex) {
           bodyHtmlRef.current = wrapped
-          editor?.commands.setContent(wrapped, { emitUpdate: false })
+          editor?.commands.setContent(sanitizeHtml(wrapped), { emitUpdate: false })
         }
       }
     }
@@ -2572,7 +2587,7 @@ export default function App() {
           if (safeEditorIndex !== activeTabIndexRef.current) setActiveTabIndex(safeEditorIndex)
           const content = tabs[safeEditorIndex]?.content ?? ''
           bodyHtmlRef.current = content
-          editor?.commands.setContent(content, { emitUpdate: false })
+          editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
           rawFileRef.current = stripped
         }
         if (comment.sceneId === revisionActiveId) {
@@ -2737,7 +2752,6 @@ export default function App() {
         t("messages.App.exported.to", { value1: String(outputPath) }),
         t("messages.App.lorebook.entry.exported"),
         'info',
-        { label: t("messages.App.show.in.folder"), onClick: () => revealItemInDir(outputPath) },
       )
     } catch (error) {
       showMessage(t("messages.App.lorebook.entry.export.failed", { value1: String(String(error)) }), t("messages.App.export.failed"), 'error')
@@ -3051,7 +3065,7 @@ export default function App() {
     setEditorSplitTabIndex(current => current === result.tabIndex ? null : current)
     const content = tabs[result.tabIndex]?.content ?? ''
     bodyHtmlRef.current = content
-    editor?.commands.setContent(content, { emitUpdate: false })
+    editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
     setCharCount(htmlFragmentText(content).length)
     setTitleValue(formatSceneTabTitle(node.title, tabs, result.tabIndex))
   }
@@ -3127,7 +3141,7 @@ export default function App() {
       const activeNode = findNode(treeRef.current, activeIdRef.current ?? -1)
       if (activeNode && activeNode.type === 'doc' && activeNode.file === fileId) {
         bodyHtmlRef.current = content
-        editor?.commands.setContent(content, { emitUpdate: false })
+        editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
       }
     }
     setFnrUndoSnapshot([])
@@ -3214,7 +3228,7 @@ export default function App() {
       const { result, count } = replaceInHtml(cleanHtml, fnrFind, fnrReplace, true)
       if (count === 0) { setFnrStatus(t("remaining.App.no.match.found.in.current.scene")); return }
       bodyHtmlRef.current = result
-      editor?.commands.setContent(result, { emitUpdate: false })
+      editor?.commands.setContent(sanitizeHtml(result), { emitUpdate: false })
 
       if (fnrReplace.trim()) {
         const q = fnrReplace.toLowerCase()
@@ -3255,7 +3269,7 @@ export default function App() {
           outlineWordCountsRef.current.set(doc.id, countLatestRevisionWords(tabs))
           if (activeIdRef.current === doc.id) {
             bodyHtmlRef.current = result
-            editor?.commands.setContent(result, { emitUpdate: false })
+            editor?.commands.setContent(sanitizeHtml(result), { emitUpdate: false })
           }
           setFnrStatus(t("remaining.App.replaced.1.match"))
           editor?.commands.focus()
@@ -3277,7 +3291,7 @@ export default function App() {
       const { result, count } = replaceInHtml(cleanHtml, fnrFind, fnrReplace)
       if (count === 0) { setFnrStatus(t("remaining.App.no.matches.found.in.current.scene")); return }
       bodyHtmlRef.current = result
-      editor?.commands.setContent(result, { emitUpdate: false })
+      editor?.commands.setContent(sanitizeHtml(result), { emitUpdate: false })
       saveActive()
       totalCount = count
     } else {
@@ -3293,7 +3307,7 @@ export default function App() {
           outlineWordCountsRef.current.set(doc.id, countLatestRevisionWords(tabs))
           if (activeIdRef.current === doc.id) {
             bodyHtmlRef.current = result
-            editor?.commands.setContent(result, { emitUpdate: false })
+            editor?.commands.setContent(sanitizeHtml(result), { emitUpdate: false })
           }
           totalCount += count
         }
@@ -3318,7 +3332,7 @@ export default function App() {
 
   const replaceMisspelledWord = (replacement: string) => {
     if (!editor || !spellcheckMenu) return
-    editor.chain().focus().insertContentAt({ from: spellcheckMenu.from, to: spellcheckMenu.to }, replacement).run()
+    editor.chain().focus().insertContentAt({ from: spellcheckMenu.from, to: spellcheckMenu.to }, { type: 'text', text: replacement }).run()
     setSpellcheckMenu(null)
     refreshSpellcheck()
   }
@@ -3398,7 +3412,7 @@ export default function App() {
         .split('\n')
         .map(line => line.trim() ? `<p>${escapeHtml(line)}</p>` : '<p></p>')
         .join('')
-      editor.chain().focus().insertContent(html).run()
+      editor.chain().focus().insertContent(sanitizeHtml(html)).run()
     } catch {
       // Clipboard access may be unavailable in some browser contexts.
     } finally {
@@ -3771,10 +3785,6 @@ export default function App() {
       body: t("remaining.App.exported.to", { value1: String(outputPath) }),
       kind: 'info',
       wide: true,
-      action: {
-        label: t("remaining.App.show.in.folder"),
-        onClick: () => revealItemInDir(outputPath)
-      },
     })
   }
 
@@ -3843,7 +3853,7 @@ export default function App() {
       setWorldImportBundle(bundle)
       setWorldImportSelection(bundle.available)
     } catch (error) {
-      showMessage(t("messages.App.world.import.failed", { value1: String(String(error)) }), t("messages.App.import.world.failed"), 'error')
+      setAppMessage(packageFailure('World package', error))
     }
   }
 
@@ -3885,7 +3895,7 @@ export default function App() {
       setWorldImportBundle(null)
       showMessage(t("messages.App.selected.world.data.was.imported.into.this.project"), t("messages.App.world.imported"))
     } catch (error) {
-      showMessage(t("messages.App.world.import.failed", { value1: String(String(error)) }), t("messages.App.import.world.failed"), 'error')
+      setAppMessage(packageFailure('World package', error))
     } finally {
       setWorldBundleBusy(false)
     }
@@ -3981,37 +3991,6 @@ export default function App() {
     }
   }
 
-  const buildReviewTree = (snapshot: ReviewSnapshot): TreeNode[] => {
-    const manuscript = createDefaultManuscript(snapshot.manuscriptTitle || snapshot.projectName, 1, DEFAULT_PROJECT_SETTINGS)
-    const folders = new Map<string, FolderNode>()
-    let folderId = Math.max(100000, ...snapshot.scenes.map(scene => scene.sceneId)) + 1
-    snapshot.scenes.forEach(scene => {
-      const chapterTitle = scene.chapterTitle || 'Review'
-      if (!folders.has(chapterTitle)) {
-        folders.set(chapterTitle, {
-          id: folderId++,
-          type: 'folder',
-          label: chapterTitle,
-          open: true,
-          role: 'chapter',
-          children: [],
-        })
-      }
-      folders.get(chapterTitle)!.children.push({
-        id: scene.sceneId,
-        type: 'doc',
-        label: scene.title,
-        title: scene.title,
-        file: scene.fileId,
-        metadata: DEFAULT_SCENE_METADATA,
-      })
-    })
-    return [
-      { id: manuscript.folderId, type: 'folder', label: manuscript.name, open: true, role: 'chapter', children: Array.from(folders.values()) },
-      { id: 2, type: 'folder', label: 'Notes', open: false, children: [] },
-    ]
-  }
-
   const openReviewPackage = async () => {
     setFileMenuOpen(false)
     const selectedPath = await open({
@@ -4022,7 +4001,7 @@ export default function App() {
     setOpeningProject(true)
     try {
       const loaded = await loadReviewPackage(await readFile(selectedPath))
-      const reviewRoot = await join(await appDataDir(), 'review-sessions', loaded.manifest.reviewId)
+      const reviewRoot = await reviewSessionPath(await appDataDir(), loaded.manifest.reviewId)
       await mkdir(reviewRoot, { recursive: true })
       const tree = buildReviewTree(loaded.snapshot)
       for (const scene of loaded.snapshot.scenes) {
@@ -4036,7 +4015,7 @@ export default function App() {
         await writeRevisionFile(reviewRoot, [])
       }
 
-      const manuscript = createDefaultManuscript(loaded.snapshot.manuscriptTitle || loaded.snapshot.projectName, 1, DEFAULT_PROJECT_SETTINGS)
+      const manuscript = createDefaultManuscript(loaded.snapshot.manuscriptTitle || loaded.snapshot.projectName, tree[0].id, DEFAULT_PROJECT_SETTINGS)
       const reviewProject: Project = {
       name: t('review.projectName', { project: loaded.snapshot.projectName }),
         path: reviewRoot,
@@ -4072,7 +4051,7 @@ export default function App() {
       const firstScene = loaded.snapshot.scenes[0]
       if (firstScene) await selectRevisionDoc(firstScene.sceneId)
     } catch (error) {
-      showMessage(t("messages.App.review.package.could.not.be.opened", { value1: String(String(error)) }), t("messages.App.open.review.failed"), 'error')
+      setAppMessage(packageFailure('review package', error))
     } finally {
       setOpeningProject(false)
     }
@@ -4114,7 +4093,7 @@ export default function App() {
 
   const insertCommentMarkersByTextOffset = (html: string, startOffset: number, endOffset: number, id: string) => {
     const container = document.createElement('div')
-    container.innerHTML = html
+    container.innerHTML = sanitizeHtml(html)
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
     let consumed = 0
     let startNode: Text | null = null
@@ -4158,7 +4137,7 @@ export default function App() {
     const normalizedQuote = quote.trim().replace(/\s+/g, ' ')
     if (!normalizedQuote) return null
     const container = document.createElement('div')
-    container.innerHTML = html
+    container.innerHTML = sanitizeHtml(html)
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
     const chars: string[] = []
     const positions: { node: Text; offset: number }[] = []
@@ -4327,7 +4306,7 @@ export default function App() {
         t("messages.App.review.comments.imported"),
       )
     } catch (error) {
-      showMessage(t("messages.App.review.comments.import.failed", { value1: String(String(error)) }), t("messages.App.import.comments.failed"), 'error')
+      setAppMessage(packageFailure('comments package', error))
     } finally {
       setReviewPackageBusy(false)
     }
@@ -4360,6 +4339,7 @@ export default function App() {
         let cover: EpubCoverImage | undefined
         if (settings.coverImage) {
           try {
+            assertSafeRelativePath(settings.coverImage)
             const coverPath = await join(project.path, settings.coverImage)
             if (await exists(coverPath)) {
               const extension = settings.coverImage.split('.').pop()?.toLowerCase() ?? 'jpg'
@@ -4818,7 +4798,7 @@ export default function App() {
         activeTabIndexRef.current = safeTabIndex
         const content = tabs[safeTabIndex]?.content ?? ''
         bodyHtmlRef.current = content
-        editor?.commands.setContent(content, { emitUpdate: false })
+        editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
         setRevisionActiveId(restoredId)
         setRevisionTitle(restoredNode.title)
         setRevisionTabs(tabs)
@@ -4966,7 +4946,22 @@ export default function App() {
   const waitForUiPaint = () =>
     new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
 
+  const requestProjectAccess = (path: string, projectName: string, error: unknown, wrongFolder = false) => {
+    const folderName = path.replace(/\\/g, '/').replace(/\/$/, '').split('/').pop() || projectName
+    setAppMessage({
+      title: `Allow access to ${projectName}`,
+      body: `${wrongFolder ? 'That was a different folder; no access was granted. ' : ''}Scrivus's security update changed how it accesses your files, so it needs your permission to open this project again. This only happens once per project. Choose the ${folderName} folder to continue.`,
+      kind: 'info', details: error instanceof Error ? error.message : String(error),
+      action: { label: 'Choose folder', primary: true, onClick: () => {
+        void invoke<boolean>('renew_project_access', { expectedPath: path }).then(granted => {
+          if (granted) return openProjectFromPath(path, 'That folder does not contain a Scrivus project.', 'Invalid project')
+        }).catch(failure => requestProjectAccess(path, projectName, failure, String(failure).includes('No access was granted')))
+      } },
+    })
+  }
+
   const showProjectRecovery = (path: string, name: string, details: unknown) => {
+    if (backupAccessTarget(details, path)?.kind === 'project') { requestProjectAccess(path, name, details); return }
     setProjectRecovery({
       path,
       name: name.trim() || projectNameFromPath(path),
@@ -5005,6 +5000,10 @@ export default function App() {
       const accessTarget = backupAccessTarget(e, path, settings.backups.useDefaultLocation ? undefined : settings.backups.backupFolder)
       if (accessTarget) {
         const backupAccess = accessTarget.kind === 'backup'
+        if (!backupAccess) {
+          requestProjectAccess(path, projectName, e)
+          return false
+        }
         showMessage(
           backupAccess ? t("messages.App.scrivus.needs.access.to.the.configured.backup.folder.to.create", { value1: String(accessTarget.path), value2: String(String(e)) }) : t("messages.App.scrivus.needs.folder.access.to.create.the.safety.backup.select", { value1: String(String(e)) }),
           backupAccess ? t("messages.App.backup.folder.access.required") : t("messages.App.project.folder.access.required"),
@@ -5150,7 +5149,7 @@ export default function App() {
           {
             label: t("messages.App.view.release"),
             onClick: () => {
-              void openUrl(result.releaseUrl)
+              void requestExternalLink(result.releaseUrl)
             },
           },
         )
@@ -5210,7 +5209,7 @@ export default function App() {
         projectRecovery.name,
         backupSettings.useDefaultLocation ? undefined : backupSettings.backupFolder,
       )
-      await revealItemInDir(backupRoot)
+      showMessage(backupRoot, "Backup folder", "info")
     } catch (e) {
       showMessage(t("messages.App.could.not.open.the.backup.folder", { value1: String(String(e)) }), t("messages.App.backup.folder.failed"), 'warning')
     }
@@ -5480,20 +5479,7 @@ export default function App() {
     }, 350)
   }
 
-  const getImageDimensions = async (sourcePath: string): Promise<{ width: number; height: number }> => {
-    const bytes = await readFile(sourcePath)
-    const blobUrl = URL.createObjectURL(new Blob([bytes]))
-    try {
-      return await new Promise((resolve, reject) => {
-        const image = new Image()
-        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight })
-        image.onerror = () => reject(new Error(t("messages.App.the.selected.image.could.not.be.loaded")))
-        image.src = blobUrl
-      })
-    } finally {
-      URL.revokeObjectURL(blobUrl)
-    }
-  }
+  const getImageDimensions = async (sourcePath: string) => imageDimensions(await readFile(sourcePath))
 
   const chooseAtlasImage = async (): Promise<AtlasImportCandidate | null> => {
     const selectedPath = await open({
@@ -5503,7 +5489,7 @@ export default function App() {
     if (!selectedPath || Array.isArray(selectedPath)) return null
     try {
       const { width, height } = await getImageDimensions(selectedPath as string)
-      const megapixels = (width * height) / 1_000_000
+
       if (width > ATLAS_MAX_SIDE || height > ATLAS_MAX_SIDE) {
         showMessage(
           t("messages.App.this.map.is.x.px.atlas.maps.are.limited.to", { value1: String(formatNumber(width)), value2: String(formatNumber(height)), value3: String(ATLAS_MAX_SIDE.toLocaleString()) }),
@@ -5512,6 +5498,7 @@ export default function App() {
         )
         return null
       }
+      const checked = checkAtlasDimensions(width, height)
       const fileName = (selectedPath as string).split(/[\\/]/).pop() ?? 'Untitled Map'
       const name = fileName.replace(/\.[^.]+$/, '') || 'Untitled Map'
       return {
@@ -5519,8 +5506,8 @@ export default function App() {
         name,
         width,
         height,
-        megapixels,
-        overWarningThreshold: megapixels > ATLAS_WARNING_MEGAPIXELS,
+        megapixels: checked.megapixels,
+        overWarningThreshold: checked.overWarningThreshold,
       }
     } catch (e) {
       showMessage(t("messages.App.failed.to.read.map.image", { value1: String(String(e)) }), t("messages.App.import.failed"), 'error')
@@ -5861,7 +5848,7 @@ export default function App() {
     setIsTrashPreview(true)
     setTitleValue(formatSceneTabTitle(doc.title, tabs, tabs.length - 1))
     bodyHtmlRef.current = content
-    editor?.commands.setContent(content, { emitUpdate: false })
+    editor?.commands.setContent(sanitizeHtml(content), { emitUpdate: false })
     const text = htmlFragmentText(content)
     setWordCount(countLatestRevisionWords(tabs))
     setCharCount(text.length)
@@ -6595,7 +6582,7 @@ export default function App() {
       return (
         <button
           className={`welcome-update-notice${statusClass}`}
-          onClick={() => { void openUrl(welcomeUpdateStatus.releaseUrl) }}
+          onClick={() => { void requestExternalLink(welcomeUpdateStatus.releaseUrl) }}
         >
           {content}
         </button>
@@ -7085,7 +7072,7 @@ export default function App() {
                 project.name,
                 backupSettings.useDefaultLocation ? undefined : backupSettings.backupFolder,
               )
-              await revealItemInDir(backupRoot)
+              showMessage(backupRoot, "Backup folder", "info")
             } catch (e) {
               showMessage(t("messages.App.could.not.open.the.backup.folder", { value1: String(String(e)) }), t("messages.App.backup.folder.failed"), 'warning')
             }
@@ -7392,6 +7379,13 @@ export default function App() {
                 </label>
               ))}
             </div>
+            {worldImportSelection.atlas && worldImportBundle.atlasWarnings.length > 0 && (
+              <div className="world-bundle-warning" role="note">
+                <p>Large Atlas maps can use significant memory and render more slowly. These maps exceed 50 megapixels:</p>
+                <ul>{worldImportBundle.atlasWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+                <p>Import anyway only if you want to continue with these maps.</p>
+              </div>
+            )}
             {worldImportReplacementLabels.length > 0 && (
               <p className="modal-danger-text world-bundle-warning">
                 {richText("dialogs.app.importing.will.replace.existing.data.in.this.project", { part1: (worldImportReplacementLabels.join(', ')) })}
@@ -7404,7 +7398,7 @@ export default function App() {
                 onClick={importWorldBundle}
                 disabled={worldBundleBusy || !hasWorldBundleSelection(worldImportSelection)}
               >
-                {worldBundleBusy ? t("dialogs.app.importing") : t("dialogs.app.import.selected")}
+                {worldBundleBusy ? t("dialogs.app.importing") : worldImportSelection.atlas && worldImportBundle.atlasWarnings.length > 0 ? "Import anyway" : t("dialogs.app.import.selected")}
               </button>
             </div>
           </div>
@@ -7438,7 +7432,8 @@ export default function App() {
         privacyNote={privacyNote}
         thirdPartyLicenses={thirdPartyLicenses}
         onClose={() => setShowAbout(false)}
-        onOpenGithub={() => openUrl(SCRIVUS_GITHUB_URL)}
+        onOpenGithub={() => requestExternalLink(SCRIVUS_GITHUB_URL)}
+        onOpenWebsite={() => requestExternalLink('https://scrivus.dev/')}
       />
 
 

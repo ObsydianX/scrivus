@@ -1,4 +1,5 @@
 import { t } from '../localization'
+import { useNativeWheel } from '../useNativeWheel'
 import { WorkspaceField, WorkspaceViewControls } from './WorkspaceControls'
 import { PopupOverlay } from './Overlay'
 import { PanelFrame, ToolbarFrame } from './PanelFrame'
@@ -572,11 +573,11 @@ export function MindMapView({
     stopDrag()
   }
 
-  const handleWheel = (event: React.WheelEvent<SVGSVGElement>) => {
+  useNativeWheel(svgRef, event => {
     event.preventDefault()
     const direction = event.deltaY > 0 ? -0.1 : 0.1
     updateViewport({ ...viewport, zoom: clampZoom(viewport.zoom + direction) })
-  }
+  })
 
   const handleCanvasContextMenu = (event: React.MouseEvent<SVGSVGElement>) => {
     event.preventDefault()
@@ -740,7 +741,6 @@ export function MindMapView({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          onWheel={handleWheel}
           onContextMenu={handleCanvasContextMenu}
         >
           <g className="mindmap-grid">

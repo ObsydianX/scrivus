@@ -371,3 +371,10 @@ export const CommentEnd = TiptapNode.create({
     return ['x-comment-end', HTMLAttributes]
   },
 })
+
+export const EmbeddedImageNode = TiptapNode.create({
+  name: 'image', group: 'inline', inline: true, atom: true,
+  addAttributes() { return { src: { default: '' }, alt: { default: '' } } },
+  parseHTML() { return [{ tag: 'img[src]' }] },
+  renderHTML({ HTMLAttributes }) { return ['img', HTMLAttributes] },
+})

@@ -1,3 +1,4 @@
+import { sanitizeHtml } from '../sanitizeHtml'
 import { t, richText, formatDate } from '../localization'
 import { PanelFrame, PanelHeader, PanelHeaderActions, ToolbarFrame } from './PanelFrame'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
@@ -271,7 +272,7 @@ export function RevisionView({
             <div
               id="revision-body"
               style={{ fontSize: `calc(var(--editor-body-size, 12pt) * ${zoomScale})` }}
-              dangerouslySetInnerHTML={{ __html: renderProjectExpressionsInHtml(renderRevisionAnnotatedHtml(content, activeComments, activeCommentId), variables) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(renderProjectExpressionsInHtml(renderRevisionAnnotatedHtml(content, activeComments, activeCommentId), variables)) }}
               onClick={e => {
                 const target = e.target as HTMLElement
                 const mark = target.closest('[data-comment-id]') as HTMLElement | null

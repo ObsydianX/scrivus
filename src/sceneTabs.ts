@@ -1,3 +1,4 @@
+import { sanitizeHtml } from './sanitizeHtml'
 import { parseHtmlFragment } from './html'
 import type { SceneTab } from './types'
 
@@ -40,14 +41,14 @@ export function parseSceneTabs(raw: string): SceneTab[] {
     const deletedMatch = line.match(/^<!--DELETED:(.*?):(\d+)-->$/)
     if (tabMatch) {
       if (currentName !== null && !inDeleted) {
-        tabs.push({ name: currentName, content: currentLines.join('\n').trim() })
+        tabs.push({ name: currentName, content: sanitizeHtml(currentLines.join('\n').trim()) })
       }
       currentName = tabMatch[1]
       currentLines = []
       inDeleted = false
     } else if (deletedMatch) {
       if (currentName !== null && !inDeleted) {
-        tabs.push({ name: currentName, content: currentLines.join('\n').trim() })
+        tabs.push({ name: currentName, content: sanitizeHtml(currentLines.join('\n').trim()) })
       }
       currentName = deletedMatch[1]
       currentLines = []
@@ -58,11 +59,11 @@ export function parseSceneTabs(raw: string): SceneTab[] {
   }
 
   if (currentName !== null && !inDeleted) {
-    tabs.push({ name: currentName, content: currentLines.join('\n').trim() })
+    tabs.push({ name: currentName, content: sanitizeHtml(currentLines.join('\n').trim()) })
   }
 
   if (tabs.length === 0 && raw.trim()) {
-    return [{ name: 'First Draft', content: raw.trim() }]
+    return [{ name: 'First Draft', content: sanitizeHtml(raw.trim()) }]
   }
 
   return tabs.length > 0 ? tabs : [{ name: 'First Draft', content: '' }]

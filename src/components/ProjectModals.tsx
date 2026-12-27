@@ -1,3 +1,4 @@
+import { isCoverImagePath } from '../imagePaths'
 import { ThemeMenu } from './ThemeMenu'
 import { CustomThemeList } from './CustomThemeList'
 import { ThemeBuilder } from './ThemeBuilder'
@@ -78,7 +79,7 @@ export function ProjectSettingsModal({
     ? convertFileSrc(activeCoverAction.sourcePath)
     : activeCoverAction.type === 'remove'
       ? null
-      : activeManuscript?.coverImage && projectPath
+      : activeManuscript?.coverImage && isCoverImagePath(activeManuscript.coverImage) && projectPath
         ? convertFileSrc(`${projectPath}/${activeManuscript.coverImage}`.replace(/\\/g, '/'))
         : null
 

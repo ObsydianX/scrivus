@@ -1,3 +1,4 @@
+import { isProjectImagePath } from './imagePaths'
 import type { LoreCategory, LoreEntry, LoreFieldValue, LoreImageCrop, LoreImageCropRect, LoreImageValue } from './types'
 
 export function getLoreEntryIconPath(category: LoreCategory, entry: LoreEntry) {
@@ -24,11 +25,13 @@ export function getLoreListItems(value: LoreFieldValue | undefined) {
 }
 
 export function getLoreImagePath(value: LoreFieldValue | undefined) {
-  return isLoreImageValue(value) ? value.path : typeof value === 'string' ? value : ''
+  const path = isLoreImageValue(value) ? value.path : typeof value === 'string' ? value : ''
+  return isProjectImagePath(path) ? path : ''
 }
 
 export function getLoreImageCroppedPath(value: LoreFieldValue | undefined) {
-  return isLoreImageValue(value) ? value.croppedPath ?? '' : ''
+  const path = isLoreImageValue(value) ? value.croppedPath ?? '' : ''
+  return isProjectImagePath(path) ? path : ''
 }
 
 export function getLoreImageDisplayPath(value: LoreFieldValue | undefined) {

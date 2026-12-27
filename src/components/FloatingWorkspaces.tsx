@@ -4,7 +4,7 @@ import { workspaceLabel } from '../navigationLabels'
 import { OverlayHost, ModalOverlay } from './Overlay'
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactElement } from 'react'
-import { isTauri } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
@@ -94,19 +94,10 @@ export function useFloatingWorkspaces(projectPath: string | null, reportError: (
       return
     }
     const label = `workspace-${id}-${crypto.randomUUID()}`
-    const window = new WebviewWindow(label, {
-      url: `index.html?workspace=${id}&session=${label}`,
-      title: t('floating.title', { workspace: workspaceLabel(id) }),
-      width: 1050,
-      height: 720,
-      minWidth: 640,
-      minHeight: 400,
-      dragDropEnabled: false,
-    })
-    const ready = new Promise<void>((resolve, reject) => {
-      void window.once('tauri://created', () => resolve())
-      void window.once('tauri://error', ({ payload }) => reject(payload))
-    })
+    await invoke('create_workspace', { label, workspace: id, title: t('floating.title', { workspace: workspaceLabel(id) }) })
+    const window = await WebviewWindow.getByLabel(label)
+    if (!window) throw new Error('Workspace window was not created')
+    const ready = Promise.resolve()
     const session = { label, projectPath, window, ready }
     sessionsRef.current = { ...sessionsRef.current, [id]: session }
     setSessions(sessionsRef.current)

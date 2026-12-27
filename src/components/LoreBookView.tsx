@@ -1,4 +1,5 @@
 import { t, richText, formatNumber } from '../localization'
+import { useNativeWheel } from '../useNativeWheel'
 import { WorkspaceHeader } from './WorkspaceControls'
 import { PanelFrame } from './PanelFrame'
 import { ModalOverlay } from './Overlay'
@@ -278,6 +279,11 @@ function LoreBookContent({
   const [viewerPan, setViewerPan] = useState({ x: 0, y: 0 })
   const [hierarchyCategory, setHierarchyCategory] = useState<LoreCategory | null>(null)
   const viewerDragRef = useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null)
+  const viewerStageRef = useRef<HTMLDivElement>(null)
+  useNativeWheel(viewerStageRef, event => {
+    event.preventDefault()
+    setViewerZoom(zoom => Math.min(4, Math.max(0.25, zoom + (event.deltaY < 0 ? 0.1 : -0.1))))
+  })
   const sortedCategories = [...loreBook.categories].sort((a, b) => a.name.localeCompare(b.name))
   const pinnedEntries = sortedCategories
     .flatMap(category => category.entries
@@ -349,6 +355,7 @@ function LoreBookContent({
         </div>
         <div
           className="lore-image-viewer-stage"
+          ref={viewerStageRef}
           onPointerDown={event => {
             event.preventDefault()
             viewerDragRef.current = {
@@ -369,10 +376,6 @@ function LoreBookContent({
           }}
           onPointerUp={() => { viewerDragRef.current = null }}
           onPointerCancel={() => { viewerDragRef.current = null }}
-          onWheel={event => {
-            event.preventDefault()
-            setViewerZoom(zoom => Math.min(4, Math.max(0.25, zoom + (event.deltaY < 0 ? 0.1 : -0.1))))
-          }}
         >
           <LoreImageButton
             src={imageViewer.src} alt={imageViewer.alt} className="lore-viewer-image-button"
@@ -541,7 +544,7 @@ function LoreBookContent({
                 if (field.type === 'image') {
                   if (shouldHideLoreImageInEntry(activeEntry, field.id)) return null
                   const path = getLoreImagePath(value)
-                  if (!path) return null
+                  if (!path) return <small key={field.id} className="about-muted">Image not imported</small>
                   const fullWidth = getLoreImageFullWidth(value)
                   const showOriginal = getLoreImageIgnoreEntryCrop(value)
                   const displayPath = showOriginal ? path : getLoreImageDisplayPath(value)
@@ -942,6 +945,11 @@ function LoreHierarchyModal({
   const [display, setDisplay] = useState(() => normalizeHierarchyDisplay(category.hierarchyDisplay))
   const [savedDisplay, setSavedDisplay] = useState(() => normalizeHierarchyDisplay(category.hierarchyDisplay))
   const viewportRef = useRef<HTMLDivElement>(null)
+  useNativeWheel(viewportRef, event => {
+    if (!event.ctrlKey) return
+    event.preventDefault()
+    setZoom(value => Math.min(2, Math.max(0.25, value + (event.deltaY < 0 ? 0.1 : -0.1))))
+  })
   const stageRef = useRef<HTMLDivElement>(null)
   const didAutoFitRef = useRef(false)
   const panRef = useRef<{ pointerId: number; x: number; y: number; left: number; top: number; moved: boolean } | null>(null)
@@ -1092,11 +1100,6 @@ function LoreHierarchyModal({
           }}
           onPointerUp={endPan}
           onPointerCancel={endPan}
-          onWheel={event => {
-            if (!event.ctrlKey) return
-            event.preventDefault()
-            setZoom(value => Math.min(2, Math.max(0.25, value + (event.deltaY < 0 ? 0.1 : -0.1))))
-          }}
         >
           <div ref={stageRef} className="lore-hierarchy-stage" style={{ zoom }}>
             {display.title?.trim() && <div className="lore-hierarchy-title">{display.title.trim()}</div>}

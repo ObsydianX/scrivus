@@ -1,3 +1,6 @@
+import { loadSafeArchive, assertSafeRelativePath } from './archiveSafety'
+import { isProjectImagePath } from './imagePaths'
+import { imageDimensions, checkAtlasDimensions } from './atlasImageChecks'
 import { t } from './localization'
 import JSZip from 'jszip'
 import { exists, mkdir, readFile, writeFile } from '@tauri-apps/plugin-fs'
@@ -24,6 +27,7 @@ export type WorldBundleData = {
 }
 
 export type LoadedWorldBundle = {
+  atlasWarnings: string[]
   manifest: WorldBundleManifest
   zip: JSZip
   data: WorldBundleData
@@ -69,6 +73,7 @@ function collectAtlasImagePaths(atlas: Atlas) {
 }
 
 async function addAsset(zip: JSZip, projectPath: string, relativePath: string) {
+  assertSafeRelativePath(relativePath)
   const absolutePath = await join(projectPath, relativePath)
   if (!(await exists(absolutePath))) return false
   zip.file(`assets/${relativePath}`, await readFile(absolutePath))
@@ -131,8 +136,8 @@ async function readJsonFile<T>(zip: JSZip, path: string | undefined): Promise<T 
   return JSON.parse(await file.async('string')) as T
 }
 
-export async function loadWorldBundle(bytes: Uint8Array): Promise<LoadedWorldBundle> {
-  const zip = await JSZip.loadAsync(bytes)
+export async function loadWorldBundle(bytes: Uint8Array, decodeImage = imageDimensions): Promise<LoadedWorldBundle> {
+  const zip = await loadSafeArchive(bytes)
   const manifestFile = zip.file(MANIFEST_PATH)
   if (!manifestFile) throw new Error(t("messages.worldBundles.this.is.not.a.scrivus.world.bundle"))
   const manifest = JSON.parse(await manifestFile.async('string')) as WorldBundleManifest
@@ -140,13 +145,39 @@ export async function loadWorldBundle(bytes: Uint8Array): Promise<LoadedWorldBun
     throw new Error(t("messages.worldBundles.unsupported.scrivus.world.bundle.format"))
   }
 
+  for (const path of [...Object.values(manifest.components), ...manifest.assets]) assertSafeRelativePath(path)
   const data: WorldBundleData = {
     loreBook: await readJsonFile<LoreBook>(zip, manifest.components.loreBook),
     canvas: await readJsonFile<MindMap>(zip, manifest.components.canvas),
     atlas: await readJsonFile<Atlas>(zip, manifest.components.atlas),
     dictionary: await readJsonFile<string[]>(zip, manifest.components.dictionary),
   }
+  for (const category of data.loreBook?.categories ?? []) {
+    const imageIds = category.template.filter(field => field.type === 'image').map(field => field.id)
+    for (const entry of category.entries) for (const id of imageIds) {
+      const value = entry.fields[id]
+      if (!value) continue
+      if (typeof value === 'string') {
+        if (!isProjectImagePath(value)) entry.fields[id] = '[Image not imported]'
+      } else if (!Array.isArray(value)) {
+        if (!isProjectImagePath(value.path)) entry.fields[id] = '[Image not imported]'
+        else if (value.croppedPath && !isProjectImagePath(value.croppedPath)) delete value.croppedPath
+      }
+    }
+  }
+  const atlasWarnings: string[] = []
+  for (const map of data.atlas?.maps ?? []) {
+    if (!isProjectImagePath(map.imagePath)) { map.imagePath = ''; continue }
+    const file = zip.file(`assets/${map.imagePath}`)
+    if (!file) throw new Error('Atlas map image is missing from the World package')
+    const dimensions = await decodeImage(await file.async('uint8array'))
+    const checked = checkAtlasDimensions(dimensions.width, dimensions.height)
+    map.imageWidth = checked.width
+    map.imageHeight = checked.height
+    if (checked.overWarningThreshold) atlasWarnings.push(`${map.name}: ${checked.megapixels.toFixed(1)} megapixels`)
+  }
   return {
+    atlasWarnings,
     manifest,
     zip,
     data,
@@ -160,6 +191,7 @@ export async function loadWorldBundle(bytes: Uint8Array): Promise<LoadedWorldBun
 }
 
 async function writeAsset(projectPath: string, relativePath: string, bytes: Uint8Array) {
+  assertSafeRelativePath(relativePath)
   const destination = await join(projectPath, relativePath)
   const directory = relativePath.split('/').slice(0, -1).join('/')
   if (directory) await mkdir(await join(projectPath, directory), { recursive: true })
@@ -172,6 +204,7 @@ export async function writeWorldBundleAssets(projectPath: string, bundle: Loaded
     selection.atlas ? 'atlas/images/' : '',
   ].filter(Boolean)
   for (const assetPath of bundle.manifest.assets) {
+    assertSafeRelativePath(assetPath)
     if (!selectedPrefixes.some(prefix => assetPath.startsWith(prefix))) continue
     const file = bundle.zip.file(`assets/${assetPath}`)
     if (!file) continue
