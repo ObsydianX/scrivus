@@ -16,6 +16,9 @@ dist-ssr
 TODO.md
 _Redesign/
 
+# Personal development launcher
+/Launch Dev.bat
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

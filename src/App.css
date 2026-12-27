@@ -3650,6 +3650,7 @@ button.lore-hierarchy-person {
 }
 
 .lore-template-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4136,6 +4137,10 @@ button.lore-hierarchy-person {
 
 .lore-template-add-wrap {
   position: relative;
+}
+
+.lore-template-modal > .modal-footer > .lore-template-add-wrap {
+  margin-right: auto;
 }
 
 .lore-template-add-btn {
@@ -12262,6 +12267,7 @@ textarea,
 .gradient-intensity-control:has(input:disabled) { opacity: .5; }
 
 .workspace-focus-slot { width: 94px; height: 34px; flex: 0 0 94px; }
+.workspace-focus-slot:empty { display: none; }
 .workspace-focus-button {
   display: flex;
   align-items: center;

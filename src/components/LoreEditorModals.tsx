@@ -383,7 +383,6 @@ export function LoreTemplateEditorModal({
   return (
     <ModalOverlay layer="editor" className="modal-overlay">
       <div className="modal-box lore-template-modal">
-        <div className="lore-template-modal-body">
         <div className="lore-template-header">
           {getLoreCategoryIconClass(local.icon) && <i className={`ti ${getLoreCategoryIconClass(local.icon)} lore-template-category-icon-preview`} aria-hidden="true" />}
           <input
@@ -405,6 +404,7 @@ export function LoreTemplateEditorModal({
           </select>
         </div>
 
+        <div className="lore-template-modal-body">
         <div className="lore-template-entry-name">
           <span className="lore-template-locked-label">{t("dialogs.lore.entry.name")}</span>
           <span className="lore-template-locked-hint">{t("dialogs.lore.set.when.creating.an.entry")}</span>
@@ -628,6 +628,36 @@ export function LoreTemplateEditorModal({
           })}
         </div>
 
+        {removedElements.length > 0 && (
+          <div className="lore-template-removed-section">
+            <p className="lore-template-removed-heading">{t("dialogs.lore.removed.elements")}</p>
+            {removedElements.map(el => (
+              <div key={el.id} className="lore-template-element removed">
+                <span className="lore-template-type-badge">
+                  {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : loreFieldTypeLabel(el.type)}
+                </span>
+                {el.label && <span className="lore-template-removed-label">{el.label}</span>}
+                <button
+                  className="lore-template-restore-btn"
+                  title={t("dialogs.lore.restore")}
+                  onClick={() => restore(el.id)}
+                >
+                  <i className="ti ti-restore" aria-hidden="true" />
+                </button>
+                <button
+                  className="lore-template-hard-delete-btn"
+                  title={t("dialogs.lore.permanently.delete")}
+                  onClick={() => setHardDeleteTarget({ fieldId: el.id, label: displayFieldLabel(el) })}
+                >
+                  <i className="ti ti-x" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        </div>
+
+        <div className="modal-footer">
         <div className="lore-template-add-wrap">
           <button
             ref={addBtnRef}
@@ -669,36 +699,7 @@ export function LoreTemplateEditorModal({
           )}
         </div>
 
-        {removedElements.length > 0 && (
-          <div className="lore-template-removed-section">
-            <p className="lore-template-removed-heading">{t("dialogs.lore.removed.elements")}</p>
-            {removedElements.map(el => (
-              <div key={el.id} className="lore-template-element removed">
-                <span className="lore-template-type-badge">
-                  {el.type === 'textarea' && el.heightMode === 'content' ? t("dialogs.lore.textarea.auto.height") : loreFieldTypeLabel(el.type)}
-                </span>
-                {el.label && <span className="lore-template-removed-label">{el.label}</span>}
-                <button
-                  className="lore-template-restore-btn"
-                  title={t("dialogs.lore.restore")}
-                  onClick={() => restore(el.id)}
-                >
-                  <i className="ti ti-restore" aria-hidden="true" />
-                </button>
-                <button
-                  className="lore-template-hard-delete-btn"
-                  title={t("dialogs.lore.permanently.delete")}
-                  onClick={() => setHardDeleteTarget({ fieldId: el.id, label: displayFieldLabel(el) })}
-                >
-                  <i className="ti ti-x" aria-hidden="true" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-        </div>
 
-        <div className="modal-footer">
           <button className="modal-btn" onClick={onCancel}>{t("dialogs.lore.cancel")}</button>
           <button className="modal-btn modal-btn-primary" onClick={() => onSave(local)}>{t("dialogs.lore.save")}</button>
         </div>

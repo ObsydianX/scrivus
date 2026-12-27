@@ -67,7 +67,6 @@ import {
   PreferencesModal,
   ProjectSettingsModal,
   StylesModal,
-  THEME_OPTIONS,
   type ManuscriptCoverImageActions,
 } from './components/ProjectModals'
 import {
@@ -394,7 +393,6 @@ export default function App() {
   const worldMenuRef = useRef<HTMLDivElement>(null)
   const editMenuRef = useRef<HTMLDivElement>(null)
   const helpMenuRef = useRef<HTMLDivElement>(null)
-  const themeMenuRef = useRef<HTMLDivElement>(null)
   const dragIdRef = useRef<number | null>(null)
   const dropTargetRef = useRef<DropTarget>(null)
   const selectedBinderIdsRef = useRef<Set<number>>(new Set())
@@ -693,7 +691,6 @@ export default function App() {
   const [goals, setGoals] = useState(() => initialSettings.goals)
   const [showGoalModal, setShowGoalModal] = useState(false)
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null)
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false)
   const [zoomOpen, setZoomOpen] = useState(false);
 
 
@@ -1188,25 +1185,12 @@ export default function App() {
       if (helpMenuRef.current && !helpMenuRef.current.contains(e.target as Node)) {
         setHelpMenuOpen(false)
       }
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
-        setThemeMenuOpen(false)
-        setPreviewTheme(null)
-      }
     }
     document.addEventListener('mousedown', handler, true)
     return () => document.removeEventListener('mousedown', handler, true)
   }, [])
 
-  useEffect(() => {
-    if (!themeMenuOpen) return
-    const handler = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setThemeMenuOpen(false)
-      setPreviewTheme(null)
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [themeMenuOpen])
+
 
   useEffect(() => {
     if (!focusMode) return
@@ -1224,7 +1208,6 @@ export default function App() {
     setFileMenuOpen(false)
     setEditMenuOpen(false)
     setHelpMenuOpen(false)
-    setThemeMenuOpen(false)
     setPreviewTheme(null)
     cancelPendingSearch()
     setShowSearch(false)
@@ -6487,7 +6470,6 @@ export default function App() {
       canUndo={Boolean(editor?.can().undo())}
       canRedo={Boolean(editor?.can().redo())}
       onFileMenuToggle={() => {
-        setThemeMenuOpen(false)
         setPreviewTheme(null)
         setEditMenuOpen(false)
         setProjectMenuOpen(false)
@@ -6497,7 +6479,6 @@ export default function App() {
         setFileMenuOpen(v => !v)
       }}
       onProjectMenuToggle={() => {
-        setThemeMenuOpen(false)
         setPreviewTheme(null)
         setFileMenuOpen(false)
         setEditMenuOpen(false)
@@ -6507,7 +6488,6 @@ export default function App() {
         setProjectMenuOpen(v => !v)
       }}
       onWorldMenuToggle={() => {
-        setThemeMenuOpen(false)
         setPreviewTheme(null)
         setFileMenuOpen(false)
         setEditMenuOpen(false)
@@ -6517,7 +6497,6 @@ export default function App() {
         setWorldMenuOpen(v => !v)
       }}
       onReviewMenuToggle={() => {
-        setThemeMenuOpen(false)
         setPreviewTheme(null)
         setFileMenuOpen(false)
         setEditMenuOpen(false)
@@ -6527,7 +6506,6 @@ export default function App() {
         setReviewMenuOpen(v => !v)
       }}
       onEditMenuToggle={() => {
-        setThemeMenuOpen(false)
         setPreviewTheme(null)
         setFileMenuOpen(false)
         setProjectMenuOpen(false)
@@ -6537,7 +6515,6 @@ export default function App() {
         setEditMenuOpen(v => !v)
       }}
       onHelpMenuToggle={() => {
-        setThemeMenuOpen(false)
         setPreviewTheme(null)
         setFileMenuOpen(false)
         setEditMenuOpen(false)
@@ -6580,76 +6557,6 @@ export default function App() {
       onCheckForUpdates={() => { void checkForUpdates() }}
     />
   )
-
-  const ThemeMenu = () => {
-    const activeTheme = THEME_OPTIONS.find(theme => theme.id === (previewTheme ?? appTheme)) ?? THEME_OPTIONS[0]
-    const lightThemes = THEME_OPTIONS.filter(theme => theme.id === 'light' || theme.id.endsWith('Light'))
-    const darkThemes = THEME_OPTIONS.filter(theme => !lightThemes.some(lightTheme => lightTheme.id === theme.id))
-
-    const openThemeMenu = () => {
-      setFileMenuOpen(false)
-      setEditMenuOpen(false)
-      setProjectMenuOpen(false)
-      setWorldMenuOpen(false)
-      setReviewMenuOpen(false)
-      setHelpMenuOpen(false)
-      if (themeMenuOpen) setPreviewTheme(null)
-      setThemeMenuOpen(!themeMenuOpen)
-    }
-
-    const commitTheme = (theme: ThemeId) => {
-      setAppTheme(theme)
-      setPreviewTheme(null)
-      setThemeMenuOpen(false)
-    }
-
-    return (
-      <div className={`theme-menu${themeMenuOpen ? ' open' : ''}`} ref={themeMenuRef}>
-        <button
-          className="theme-menu-trigger"
-          onClick={openThemeMenu}
-          title={t('navigation.theme.title')}
-          aria-label={t('navigation.theme.title')}
-          aria-expanded={themeMenuOpen}
-        >
-          <span className="theme-menu-trigger-swatches" aria-hidden="true">
-            {activeTheme.swatches.map(color => (
-              <span key={color} style={{ background: color }} />
-            ))}
-          </span>
-        </button>
-        {themeMenuOpen && (
-          <div className="theme-menu-dropdown" onMouseLeave={() => setPreviewTheme(null)}>
-            {[darkThemes, lightThemes].map((themes, columnIndex) => (
-              <div
-                key={columnIndex === 0 ? 'dark' : 'light'}
-                className="theme-menu-column"
-                aria-label={t(columnIndex === 0 ? 'navigation.theme.dark' : 'navigation.theme.light')}
-              >
-                {themes.map(theme => (
-                  <button
-                    key={theme.id}
-                    className={`theme-menu-option${appTheme === theme.id ? ' active' : ''}`}
-                    onMouseEnter={() => setPreviewTheme(theme.id)}
-                    onFocus={() => setPreviewTheme(theme.id)}
-                    onClick={() => commitTheme(theme.id)}
-                    title={theme.name}
-                    aria-label={theme.name}
-                  >
-                    <span className="theme-menu-option-swatches" aria-hidden="true">
-                      {theme.swatches.map(color => (
-                        <span key={color} style={{ background: color }} />
-                      ))}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    )
-  }
 
   const WelcomeUpdateNotice = () => {
     const statusClass = welcomeUpdateStatus.status === 'available'
@@ -7651,7 +7558,6 @@ export default function App() {
         <div id="menubar">
           <MenuBarMenus />
           <span className="project-title">{t("ui.app.scrivus")}</span>
-          <ThemeMenu />
         </div>
         {renderSharedModals()}
 
@@ -7846,11 +7752,6 @@ export default function App() {
         <span id="save-indicator">
           {reviewPackage ? (reviewPackageBusy ? 'working...' : '') : saveLabel}
         </span>
-        <CommandPalette items={[
-          ...(['editor', 'revision', 'outline', 'lorebook', 'mindmap', 'atlas'] as const).filter(id => !reviewPackage || id === 'revision' || id === 'outline').map(id => ({ id: `workspace-${id}`, label: workspaceLabel(id), detail: t('navigation.palette.workspace'), icon: 'ti-layout', run: () => handleWorkspaceChange(id) })),
-          ...outlineRows.filter(row => row.type === 'scene').map(row => ({ id: `scene-${row.id}`, label: row.title, detail: t('navigation.palette.sceneDetail', { chapter: row.chapter, synopsis: row.metadata?.synopsis || '' }), icon: 'ti-file-text', run: () => { if (reviewPackage) { setWorkspace('revision'); void selectRevisionDoc(row.id) } else { void openOutlineScene(row.id) } } })),
-          ...(!reviewPackage ? loreBook.categories.flatMap(category => category.entries.map(entry => ({ id: `lore-${category.id}-${entry.id}`, label: entry.name, detail: t('navigation.palette.loreDetail', { category: category.name, keywords: entry.keywords?.join(' ') || '' }), icon: 'ti-book-2', run: () => openLoreEntryById(category.id, entry.id) }))) : []),
-        ]} />
         <div className="workspace-focus-slot">
           {workspace === 'editor' && (
             <button
@@ -7865,7 +7766,11 @@ export default function App() {
             </button>
           )}
         </div>
-        <ThemeMenu />
+        <CommandPalette items={[
+          ...(['editor', 'revision', 'outline', 'lorebook', 'mindmap', 'atlas'] as const).filter(id => !reviewPackage || id === 'revision' || id === 'outline').map(id => ({ id: `workspace-${id}`, label: workspaceLabel(id), detail: t('navigation.palette.workspace'), icon: 'ti-layout', run: () => handleWorkspaceChange(id) })),
+          ...outlineRows.filter(row => row.type === 'scene').map(row => ({ id: `scene-${row.id}`, label: row.title, detail: t('navigation.palette.sceneDetail', { chapter: row.chapter, synopsis: row.metadata?.synopsis || '' }), icon: 'ti-file-text', run: () => { if (reviewPackage) { setWorkspace('revision'); void selectRevisionDoc(row.id) } else { void openOutlineScene(row.id) } } })),
+          ...(!reviewPackage ? loreBook.categories.flatMap(category => category.entries.map(entry => ({ id: `lore-${category.id}-${entry.id}`, label: entry.name, detail: t('navigation.palette.loreDetail', { category: category.name, keywords: entry.keywords?.join(' ') || '' }), icon: 'ti-book-2', run: () => openLoreEntryById(category.id, entry.id) }))) : []),
+        ]} />
       </div>
 
       <BinderSidebar
